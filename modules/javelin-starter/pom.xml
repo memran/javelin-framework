@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-starter</artifactId>
+    <name>Javelin Starter</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

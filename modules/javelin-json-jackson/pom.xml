@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-json-jackson</artifactId>
+    <name>Javelin Jackson JSON</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

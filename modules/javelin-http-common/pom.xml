@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-http-common</artifactId>
+    <name>Javelin HTTP Common</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

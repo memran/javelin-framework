@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-queue</artifactId>
+    <name>Javelin Queue</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

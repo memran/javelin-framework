@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-http-undertow</artifactId>
+    <name>Javelin HTTP Undertow</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

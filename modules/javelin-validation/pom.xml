@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-validation</artifactId>
+    <name>Javelin Validation</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-mail</artifactId>
+    <name>Javelin Mail</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

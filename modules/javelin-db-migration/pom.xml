@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-db-migration</artifactId>
+    <name>Javelin Database Migrations</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>

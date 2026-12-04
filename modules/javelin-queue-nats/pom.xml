@@ -9,6 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>javelin-queue-nats</artifactId>
+    <name>Javelin NATS Queue</name>
     <dependencies>
         <dependency>
             <groupId>io.github.memran</groupId>
