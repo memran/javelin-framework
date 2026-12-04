@@ -13,19 +13,28 @@ import io.javelin.cli.commands.DeployServiceCommand;
 import io.javelin.cli.commands.DeployValidateCommand;
 import io.javelin.cli.commands.DevCommand;
 import io.javelin.cli.commands.DoctorCommand;
+import io.javelin.cli.commands.DockerCommand;
+import io.javelin.cli.commands.LogsCommand;
 import io.javelin.cli.commands.MakeControllerCommand;
+import io.javelin.cli.commands.MakeJobCommand;
 import io.javelin.cli.commands.MakeMiddlewareCommand;
 import io.javelin.cli.commands.MakeProviderCommand;
 import io.javelin.cli.commands.MakeMigrationCommand;
 import io.javelin.cli.commands.MakeModelCommand;
 import io.javelin.cli.commands.MakeModuleCommand;
 import io.javelin.cli.commands.MakeServiceCommand;
+import io.javelin.cli.commands.MakeViewCommand;
 import io.javelin.cli.commands.MigrateCommand;
 import io.javelin.cli.commands.MigrateRollbackCommand;
+import io.javelin.cli.commands.ModuleAddCommand;
+import io.javelin.cli.commands.ModuleListCommand;
+import io.javelin.cli.commands.ModuleRemoveCommand;
+import io.javelin.cli.commands.ModuleUpdateCommand;
 import io.javelin.cli.commands.NativeCommand;
 import io.javelin.cli.commands.NewCommand;
 import io.javelin.cli.commands.ProviderInstallCommand;
 import io.javelin.cli.commands.ProviderListCommand;
+import io.javelin.cli.commands.QueueRetryCommand;
 import io.javelin.cli.commands.QueueStatusCommand;
 import io.javelin.cli.commands.QueueWorkCommand;
 import io.javelin.cli.commands.RoutesListCommand;
@@ -95,8 +104,14 @@ public final class ConsoleKernel implements Runnable {
                 .register("route:list", () -> new RoutesListCommand(context))
                 .register("make:provider", () -> new MakeProviderCommand(context))
                 .register("make:middleware", () -> new MakeMiddlewareCommand(context))
+                .register("make:view", () -> new MakeViewCommand(context))
+                .register("make:job", () -> new MakeJobCommand(context))
                 .register("provider:install", () -> new ProviderInstallCommand(context))
                 .register("provider:list", () -> new ProviderListCommand(context))
+                .register("module:list", () -> new ModuleListCommand(context))
+                .register("module:add", () -> new ModuleAddCommand(context))
+                .register("module:remove", () -> new ModuleRemoveCommand(context))
+                .register("module:update", () -> new ModuleUpdateCommand(context))
                 .register("make:controller", () -> new MakeControllerCommand(context))
                 .register("make:service", () -> new MakeServiceCommand(context))
                 .register("make:model", () -> new MakeModelCommand(context))
@@ -110,10 +125,13 @@ public final class ConsoleKernel implements Runnable {
                 .register("native", () -> new NativeCommand(context))
                 .register("queue:work", () -> new QueueWorkCommand(context))
                 .register("queue:status", () -> new QueueStatusCommand(context))
+                .register("queue:retry", () -> new QueueRetryCommand(context))
                 .register("schedule:run", () -> new ScheduleRunCommand(context))
                 .register("cache:clear", () -> new CacheClearCommand(context))
                 .register("config:cache", () -> new ConfigCacheCommand(context))
                 .register("doctor", () -> new DoctorCommand(context))
+                .register("logs", () -> new LogsCommand(context))
+                .register("docker", () -> new DockerCommand(context))
                 .register("deploy:validate", () -> new DeployValidateCommand(context))
                 .register("deploy:service", () -> new DeployServiceCommand(context))
                 .register("deploy:native-config", () -> new DeployNativeConfigCommand(context))

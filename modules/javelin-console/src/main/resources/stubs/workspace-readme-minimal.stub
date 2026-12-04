@@ -1,0 +1,18 @@
+# {{ project }}
+
+A minimal Javelin application (`minimal` template).
+
+## Run
+
+```bash
+javelin serve
+```
+
+## Layout
+
+- `app/controllers/HomeController.java` — JSON handlers
+- `routes/web.java` — route registration
+- `config/app.yaml` — explicit configuration
+- `tests/` — JUnit tests
+
+Build on this baseline with `javelin make:*` generators and `javelin module:add <name>`.

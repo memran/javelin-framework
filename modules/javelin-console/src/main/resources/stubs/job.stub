@@ -1,0 +1,17 @@
+package {{ package }};
+
+import io.javelin.core.queue.Job;
+
+import java.util.Map;
+
+/** Queued work item. Register the handler with JobHandlerRegistry during boot. */
+public final class {{ class }} {
+    public static final String SUBJECT = "{{ snake }}";
+
+    private {{ class }}() {
+    }
+
+    public static Job of(Map<String, Object> payload) {
+        return Job.of(SUBJECT, payload);
+    }
+}

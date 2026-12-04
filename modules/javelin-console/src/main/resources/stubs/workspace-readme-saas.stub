@@ -1,0 +1,14 @@
+# {{ project }}
+
+A Javelin SaaS starter (`saas` template): Pebble views, local Tailwind/Alpine assets, a dashboard route and an example billing provider.
+
+## Run
+
+```bash
+npm install && npm run build   # or: bun install && bun run build
+javelin serve
+```
+
+Routes: `/` (welcome), `/health`, `/dashboard`.
+
+The starter uses explicit service providers in `config/app.yaml`; register `app.providers.BillingProvider` there when billing is ready. Use `javelin module:add mail` to enable transactional mail and `javelin make:migration` for schema changes.

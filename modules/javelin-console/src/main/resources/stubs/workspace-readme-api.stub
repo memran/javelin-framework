@@ -1,0 +1,21 @@
+# {{ project }}
+
+A JSON API built with Javelin (`api` template).
+
+## Run
+
+```bash
+javelin serve
+```
+
+The API responds at `http://127.0.0.1:8080/` with a JSON payload; `/health` returns a readiness check.
+
+## Layout
+
+- `app/controllers/HomeController.java` — JSON handlers
+- `routes/web.java` — route registration
+- `config/app.yaml` — explicit configuration
+- `database/migrations/` — YAML migrations
+- `tests/` — JUnit tests
+
+Add modules with `javelin module:add <name>`, generate handlers with `javelin make:controller`, and package with `javelin build`.

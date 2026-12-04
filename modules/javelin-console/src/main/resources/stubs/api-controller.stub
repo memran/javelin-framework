@@ -1,0 +1,17 @@
+package app.controllers;
+
+import io.javelin.core.Json;
+import io.javelin.core.Request;
+import io.javelin.core.Response;
+
+import java.util.Map;
+
+public final class HomeController {
+    public Response index(Request request) {
+        return Json.ok(Map.of("app", "{{ project }}", "status", "ok"));
+    }
+
+    public Response health(Request request) {
+        return Json.ok(Map.of("status", "ok"));
+    }
+}

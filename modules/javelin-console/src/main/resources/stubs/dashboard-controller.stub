@@ -1,0 +1,13 @@
+package app.controllers;
+
+import io.javelin.core.Request;
+import io.javelin.core.Response;
+import io.javelin.core.View;
+
+import java.util.Map;
+
+public final class DashboardController {
+    public Response index(Request request) {
+        return View.render("dashboard", Map.of("name", "{{ project }}"));
+    }
+}

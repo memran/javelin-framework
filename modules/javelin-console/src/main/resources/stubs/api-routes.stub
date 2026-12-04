@@ -1,0 +1,18 @@
+package routes;
+
+import app.controllers.HomeController;
+import io.javelin.core.Application;
+import static io.javelin.core.Routes.add;
+import static io.javelin.core.Routes.get;
+
+public final class web {
+    private web() {
+    }
+
+    public static void register(Application app) {
+        HomeController home = app.make(HomeController.class);
+
+        add(app.router(), get("/", home::index));
+        add(app.router(), get("/health", home::health));
+    }
+}
