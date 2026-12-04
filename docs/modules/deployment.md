@@ -75,7 +75,7 @@ The repository includes:
 
 Releases are published from the `v*` tag workflow, but two account prerequisites are outside the repository:
 
-1. **Verify the `io.github.memran.javelin` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. An `io.github.*` namespace is verified through the GitHub account/organization that owns the repository, so sign in to Central with the same GitHub account. No DNS record is needed. Publishing under a namespace you do not control is rejected by Central.
+1. **Verify the `io.github.memran.javelin` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. For a code-hosting namespace, add `io.github.memran` and click *Verify Namespace*. If the portal shows *Verification Pending* with a **Verification Key**, create a temporary **public repository named exactly with that key** under the `memran` GitHub account, wait a few minutes, refresh the namespace page until it shows *Verified*, then delete the temporary repository. A DNS TXT record is only used for domain-based namespaces such as `com.example`, not `io.github.*`. If you registered the portal with an email account instead of GitHub, the verification key flow is how you prove ownership. Publishing under a namespace you do not control is rejected by Central.
 2. **Create a Central user token** (*Account → Generate User Token*) and store it as the GitHub secrets `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`.
 
 Signing requires an ASCII-armored GPG key:
