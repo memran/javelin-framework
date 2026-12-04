@@ -1,53 +1,403 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Javelin Framework</title>
-<style>
-  :root { color-scheme: dark; }
-  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; background: #0b0f14; color: #e7edf3; }
-  main { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-  h1 { font-size: 2.75rem; margin: 0 0 .5rem; }
-  h2 { margin-top: 3rem; font-size: 1.4rem; }
-  p.sub { color: #9fb0c0; margin: 0 0 2rem; }
-  pre { background: #131a23; border: 1px solid #243040; border-radius: .6rem; padding: 1rem 1.2rem; overflow-x: auto; }
-  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-  a { color: #5eead4; }
-  ul { padding-left: 1.2rem; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Javelin — explicit Java framework with a native CLI</title>
+  <meta name="description" content="Javelin is a small, explicit Java 25 framework with composable adapters, service providers, Maven Central modules and a GraalVM native CLI.">
+  <meta name="theme-color" content="#060a0f">
+  <link rel="canonical" href="https://memran.github.io/javelin-framework/">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Javelin — explicit Java framework">
+  <meta property="og:description" content="Composable adapters, explicit providers and a GraalVM native CLI. Java 25. Apache-2.0.">
+  <meta property="og:url" content="https://memran.github.io/javelin-framework/">
+  <meta property="og:image" content="https://memran.github.io/javelin-framework/assets/logo.svg">
+  <meta name="twitter:card" content="summary">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/site.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Javelin Framework",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, Linux, macOS",
+    "url": "https://memran.github.io/javelin-framework/",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
-<main>
-  <h1>Javelin</h1>
-  <p class="sub">A small, explicit Java framework. Modular adapters, service providers, a Laravel-style native CLI.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <h2>Install the CLI</h2>
-  <p>Linux/macOS:</p>
-  <pre><code>curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh</code></pre>
-  <p>Windows PowerShell:</p>
-  <pre><code>irm https://memran.github.io/javelin-framework/install.ps1 | iex</code></pre>
-  <p>The installer downloads a checksum-verified GraalVM native binary, adds it to your PATH and runs <code>javelin doctor</code>. No JVM is needed for the CLI; generated applications require Java 25 and Maven 3.9+.</p>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="Javelin home">
+        <img src="assets/logo.svg" alt="">
+        Javelin <span>Framework</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav-links" aria-expanded="false">
+        <span></span>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#templates">Templates</a>
+        <a href="#modules">Modules</a>
+        <a href="https://github.com/memran/javelin-framework/tree/main/docs">Docs</a>
+        <a href="https://github.com/memran/javelin-framework">GitHub</a>
+      </nav>
+      <a class="btn btn-primary btn-small" href="#install">Install</a>
+    </div>
+  </header>
 
-  <h2>Create an app</h2>
-  <pre><code>javelin new myapp --template=web
-cd myapp
-javelin serve</code></pre>
-  <p>Templates: <code>web</code>, <code>api</code>, <code>minimal</code>, <code>saas</code>. Add modules with <code>javelin module:add mail</code>.</p>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Java 25 · GraalVM CLI · Apache-2.0</p>
+          <h1>Build Java apps<br><span class="grad">without the magic.</span></h1>
+          <p class="lede">
+            Javelin is a small, explicit framework for teams that want to understand every line.
+            Service providers you register yourself. JDK-first adapters. A native CLI that scaffolds,
+            runs and ships real applications.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Get started</a>
+            <a class="btn btn-ghost" href="https://github.com/memran/javelin-framework">View on GitHub</a>
+          </div>
+          <ul class="hero-points">
+            <li>No annotation scanning</li>
+            <li>No hidden singletons</li>
+            <li>No Spring or Hibernate</li>
+          </ul>
+        </div>
 
-  <h2>Modules</h2>
-  <p>Released under the Maven namespace <code>io.github.memran.javelin</code> via Maven Central. Generated projects import <code>javelin-bom</code>, so adapter versions stay aligned.</p>
+        <div class="hero-art">
+          <div class="terminal" aria-label="Javelin CLI example">
+            <div class="terminal-bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span>~/projects</span>
+            </div>
+            <div class="terminal-body">
+              <p><span class="prompt">$</span> <span class="cmd">curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh</span></p>
+              <p class="out">✓ Javelin CLI v1.0.0 installed</p>
+              <p><span class="prompt">$</span> <span class="cmd">javelin new billing --template=api</span></p>
+              <p class="out">✓ Project created: billing (API template)</p>
+              <p><span class="prompt">$</span> <span class="cmd">cd billing && javelin serve</span></p>
+              <p class="ok">Javelin running at http://127.0.0.1:8080</p>
+            </div>
+          </div>
+          <div class="chip chip-a"><span class="pulse"></span> Native CLI · no JVM</div>
+          <div class="chip chip-b">Maven Central · javelin-bom</div>
+        </div>
+      </div>
+    </section>
 
-  <h2>Downloads &amp; docs</h2>
-  <ul>
-    <li><a href="https://github.com/memran/javelin-framework/releases">GitHub Releases — native CLI binaries, template archives, checksums and signatures</a></li>
-    <li><a href="https://github.com/memran/javelin-framework/tree/main/docs">Documentation</a></li>
-    <li><a href="https://github.com/memran/javelin-framework">Source repository</a></li>
-    <li><a href="https://central.sonatype.com/search?q=g%3Aio.github.memran.javelin">Maven Central artifacts</a></li>
-  </ul>
+    <section class="strip" aria-label="Project facts">
+      <div class="wrap strip-grid">
+        <div class="strip-item"><strong>Explicit</strong><span>Providers, routes and adapters</span></div>
+        <div class="strip-item"><strong>30+ modules</strong><span>Data, async, security and ops</span></div>
+        <div class="strip-item"><strong>5 native targets</strong><span>Windows, Linux, macOS</span></div>
+        <div class="strip-item"><strong>Apache-2.0</strong><span>Free and open source</span></div>
+      </div>
+    </section>
 
-  <h2>License</h2>
-  <p>Apache License 2.0.</p>
-</main>
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Why Javelin</p>
+          <h2>Small surface. Clear flow. No surprises.</h2>
+          <p>
+            Javelin keeps startup cheap and dependency graphs shallow. You compose the pieces you need,
+            register them explicitly, and replace adapters without rewriting your application.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 7.2 10.6 16M16 7.2 13.4 16M8.2 6h7.6"/></svg>
+            </span>
+            <h3>Explicit service providers</h3>
+            <p>Register what you need in code. No classpath scanning, reflection tricks or invisible global state.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg>
+            </span>
+            <h3>JDK-first and replaceable</h3>
+            <p>JDK HTTP, Netty and Undertow adapters share one contract. Swap infrastructure without touching handlers.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>
+            </span>
+            <h3>Batteries included</h3>
+            <p>JDBC and migrations, cache, queues, mail, storage, scheduling, events and observability — all opt-in modules.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.8" y="4.2" width="18.4" height="15.6" rx="2.4"/><path d="m7 9 3 3-3 3M12.5 15H17"/></svg>
+            </span>
+            <h3>Native CLI</h3>
+            <p>One GraalVM binary for scaffolding, generators, migrations, queues and Docker. No JVM required for CLI commands.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 20 6v5.5c0 4.6-3.2 7.7-8 9.5-4.8-1.8-8-4.9-8-9.5V6l8-3Z"/><path d="m8.8 12 2.2 2.2 4.2-4.3"/></svg>
+            </span>
+            <h3>Production defaults</h3>
+            <p>Secure headers, request limits, redacted errors, health checks, metrics and deployment validation are built in.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3v5M14 3v5M7 8h10v4a5 5 0 0 1-5 5v4M9.5 21h5"/></svg>
+            </span>
+            <h3>Composable by design</h3>
+            <p>Add modules with <code>module:add</code>, resolve versions through <code>javelin-bom</code>, keep your config intact.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quickstart" id="quickstart">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Quickstart</p>
+          <h2>From install to running app in three steps.</h2>
+          <p>The native CLI checks the environment, downloads a verified binary and verifies itself with <code>javelin doctor</code>.</p>
+        </div>
+
+        <div id="install" class="install reveal">
+          <div class="install-tabs" role="tablist" aria-label="Installer platform">
+            <button type="button" role="tab" aria-selected="true" data-os="unix"
+                    data-command="curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh">Linux / macOS</button>
+            <button type="button" role="tab" aria-selected="false" data-os="windows"
+                    data-command="irm https://memran.github.io/javelin-framework/install.ps1 | iex">Windows</button>
+          </div>
+          <div class="install-line">
+            <code id="install-command">curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh</code>
+            <button class="copy" type="button" data-copy-target="#install-command" aria-label="Copy install command" title="Copy">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step-number">01</span>
+            <h3>Scaffold an app</h3>
+            <p>Pick the file set that matches what you are building.</p>
+            <div class="code-card">
+              <pre><code id="quick-new">javelin new billing --template=api</code></pre>
+              <button class="copy" type="button" data-copy-target="#quick-new" aria-label="Copy scaffold command" title="Copy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="step reveal">
+            <span class="step-number">02</span>
+            <h3>Run it</h3>
+            <p>The API and minimal templates start with no frontend setup.</p>
+            <div class="code-card">
+              <pre><code id="quick-run">cd billing && javelin serve</code></pre>
+              <button class="copy" type="button" data-copy-target="#quick-run" aria-label="Copy run command" title="Copy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="step reveal">
+            <span class="step-number">03</span>
+            <h3>Add what you need</h3>
+            <p>Modules edit your POM and register their provider explicitly.</p>
+            <div class="code-card">
+              <pre><code id="quick-module">javelin module:add mail</code></pre>
+              <button class="copy" type="button" data-copy-target="#quick-module" aria-label="Copy module command" title="Copy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="templates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Templates</p>
+          <h2>Start from the right shape.</h2>
+          <p>Every template produces a project that compiles and runs immediately, with configuration and tests included.</p>
+        </div>
+
+        <div class="template-grid">
+          <article class="template reveal">
+            <code>--template=web</code>
+            <h3>Web</h3>
+            <p>Pebble views, local Tailwind/Alpine assets, Docker Compose and optional nginx or Caddy proxies.</p>
+          </article>
+          <article class="template reveal">
+            <code>--template=api</code>
+            <h3>API</h3>
+            <p>JSON handlers, routes and tests. No frontend or Docker scaffold to strip out.</p>
+          </article>
+          <article class="template reveal">
+            <code>--template=minimal</code>
+            <h3>Minimal</h3>
+            <p>The smallest compiling app: config, one handler, routes and a clean baseline.</p>
+          </article>
+          <article class="template reveal">
+            <code>--template=saas</code>
+            <h3>SaaS</h3>
+            <p>The web set plus a dashboard route and an example billing provider to build on.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules">
+      <div class="wrap split">
+        <div class="reveal">
+          <p class="kicker">Modules</p>
+          <h2 style="margin-top:.65rem; font-size:clamp(1.8rem,3.6vw,2.7rem);">Adapters, not a monolith.</h2>
+          <p style="margin-top:.9rem; color:var(--muted);">
+            Framework modules are published to Maven Central under
+            <code>io.github.memran.javelin</code>. Generated projects import <code>javelin-bom</code>,
+            so versions stay aligned and your POM stays small.
+          </p>
+          <div class="code-card snippet">
+            <pre><code id="module-install">javelin module:add queue-rabbitmq
+javelin module:add observability</code></pre>
+            <button class="copy" type="button" data-copy-target="#module-install" aria-label="Copy module commands" title="Copy">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+          </div>
+          <p style="margin-top:1rem; color:var(--faint); font-size:.88rem;">
+            <code>module:remove</code> and <code>module:update</code> preserve your configuration and roll back on failure.
+          </p>
+        </div>
+
+        <div class="module-groups reveal">
+          <div class="module-group">
+            <h3>HTTP &amp; views</h3>
+            <div class="pills"><span>http-jdk</span><span>http-netty</span><span>http-undertow</span><span>view-pebble</span><span>json-jackson</span></div>
+          </div>
+          <div class="module-group">
+            <h3>Data &amp; storage</h3>
+            <div class="pills"><span>db-jdbc</span><span>db-migration</span><span>cache-caffeine</span><span>cache-valkey</span><span>storage</span></div>
+          </div>
+          <div class="module-group">
+            <h3>Async &amp; delivery</h3>
+            <div class="pills"><span>queue-file</span><span>queue-database</span><span>queue-valkey</span><span>queue-rabbitmq</span><span>queue-nats</span><span>scheduler</span><span>events</span><span>mail</span></div>
+          </div>
+          <div class="module-group">
+            <h3>Security &amp; operations</h3>
+            <div class="pills"><span>security</span><span>validation</span><span>observability</span><span>deployment</span><span>provider-loader</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section architecture">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Architecture</p>
+          <h2>A request path you can read.</h2>
+          <p>HTTP adapters feed one kernel. Routing, middleware and handlers stay explicit, with no framework magic between them.</p>
+        </div>
+
+        <div class="diagram reveal" aria-label="Request flow">
+          <span class="node accent">HTTP adapter</span>
+          <span class="arrow">→</span>
+          <span class="node">HttpKernel</span>
+          <span class="arrow">→</span>
+          <span class="node">Router</span>
+          <span class="arrow">→</span>
+          <span class="node">Middleware</span>
+          <span class="arrow">→</span>
+          <span class="node">Controller</span>
+          <span class="arrow">→</span>
+          <span class="node accent">Response</span>
+        </div>
+
+        <div class="code-card snippet reveal">
+          <pre><code id="provider-snippet">public final class AppServiceProvider implements ServiceProvider {
+    @Override
+    public void register(Application app) {
+        app.singleton(InvoiceService.class, InvoiceService::new);
+    }
+
+    @Override
+    public void boot(Application app) {
+        web.register(app);
+    }
+}</code></pre>
+          <button class="copy" type="button" data-copy-target="#provider-snippet" aria-label="Copy provider example" title="Copy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div class="cta-card reveal">
+          <h2>Ship the application, not the framework.</h2>
+          <p>
+            Install the CLI once, generate a real project, and keep the dependencies and behavior you can explain.
+            Javelin is free, open source and published through Maven Central and GitHub Releases.
+          </p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="#install">Install Javelin</a>
+            <a class="btn btn-ghost" href="https://github.com/memran/javelin-framework/releases">Browse releases</a>
+            <a class="btn btn-ghost" href="https://github.com/memran/javelin-framework/tree/main/docs">Read the docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="./"><img src="assets/logo.svg" alt=""> Javelin Framework</a>
+          <p>A small, explicit Java framework with composable adapters and a native CLI.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <a href="https://github.com/memran/javelin-framework">GitHub</a>
+          <a href="https://github.com/memran/javelin-framework/releases">Releases</a>
+          <a href="https://github.com/memran/javelin-framework/blob/main/LICENSE">License</a>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <a href="https://github.com/memran/javelin-framework/tree/main/docs">Documentation</a>
+          <a href="https://github.com/memran/javelin-framework/blob/main/docs/quick-start.md">Quick start</a>
+          <a href="https://github.com/memran/javelin-framework/blob/main/docs/cli-reference.md">CLI reference</a>
+        </div>
+        <div class="footer-col">
+          <h3>Artifacts</h3>
+          <a href="https://central.sonatype.com/search?q=g%3Aio.github.memran.javelin">Maven Central</a>
+          <a href="https://github.com/memran/javelin-framework/blob/main/docs/deployment.md">Deployment</a>
+          <a href="https://github.com/memran/javelin-framework/tree/main/modules">Modules</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Javelin Framework · Apache License 2.0</span>
+        <span>Built with plain HTML, CSS and no cookies.</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796353464.302884,
-    "seen": 1796353677.4163558,
-    "ast_hash": "998e3525a68352706f8d9086a194ff67",
+    "mtime": 1796407473.8544343,
+    "seen": 1796407488.440256,
+    "ast_hash": "0081434d5b6bb054bbdf5bdaaa3367f1",
     "semantic_hash": ""
   },
   "agents.md": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "docs/modules/deployment.md": {
-    "mtime": 1796354879.5936668,
-    "seen": 1796354892.6165328,
-    "ast_hash": "728b3c1ccdd4382c419da3f2f9aacd44",
+    "mtime": 1796407436.013705,
+    "seen": 1796407488.4402826,
+    "ast_hash": "a1f2453d22fd37fc5d9ec8143b3c1e01",
     "semantic_hash": ""
   },
   "docs/modules/observability.md": {
@@ -3150,15 +3150,39 @@
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
-    "mtime": 1796353876.150685,
-    "seen": 1796353897.6042557,
-    "ast_hash": "1c956d2b4437100c380b3f98317828de",
+    "mtime": 1796407218.4391751,
+    "seen": 1796407488.4394677,
+    "ast_hash": "aaefe8f4f410c51f3a65c89dcd3823b2",
     "semantic_hash": ""
   },
   "site/index.html": {
-    "mtime": 1796353483.160827,
-    "seen": 1796353677.4164546,
-    "ast_hash": "6612d2ff3aeeb6803623aec321ff22e6",
+    "mtime": 1796407363.5784545,
+    "seen": 1796407488.4403348,
+    "ast_hash": "609c91f0904a6449fa42c37a4ebfcf2d",
+    "semantic_hash": ""
+  },
+  "site/assets/site.js": {
+    "mtime": 1796407182.3359034,
+    "seen": 1796407488.440254,
+    "ast_hash": "c201b79dfdf3789527140bf573f56612",
+    "semantic_hash": ""
+  },
+  "site/404.html": {
+    "mtime": 1796407402.393178,
+    "seen": 1796407488.4403331,
+    "ast_hash": "6ebf70970b591a5e4baf0cf4f6f6cca1",
+    "semantic_hash": ""
+  },
+  "site/robots.txt": {
+    "mtime": 1796407227.8578322,
+    "seen": 1796407488.4403365,
+    "ast_hash": "50bac8491af1520db8dc7dc00f2c206d",
+    "semantic_hash": ""
+  },
+  "site/assets/logo.svg": {
+    "mtime": 1796407147.0117083,
+    "seen": 1796407488.4403381,
+    "ast_hash": "037a098fe7011761eaa592da3048d35c",
     "semantic_hash": ""
   }
 }

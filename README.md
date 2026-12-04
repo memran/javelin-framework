@@ -2,6 +2,8 @@
 
 Javelin is a lightweight, modular Java web framework inspired by MarwaPHP-style service providers. It stays explicit, small, and close to the JDK: no annotation scanning, no hidden global state, no ORM-style abstraction, and no Spring-style magic.
 
+Website: <https://memran.github.io/javelin-framework/>
+
 This repository is the first production-oriented MVP phase. It includes a deterministic boot flow, a small DI container, provider-based wiring, three pluggable HTTP drivers (Netty by default, JDK and Undertow alternatives), routing with named routes, middleware and bearer-token security, YAML + `.env` config, SLF4J logging, Pebble views, HikariCP-backed JDBC with YAML migrations, in-memory, Caffeine and Valkey-backed caches, a durable queue with file/database/Valkey/RabbitMQ/NATS adapters, a Picocli CLI with project generators, static assets, and a runnable demo app.
 
 ## Why Javelin

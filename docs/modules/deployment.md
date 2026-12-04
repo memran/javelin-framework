@@ -100,7 +100,7 @@ Progress and validation failures can be inspected in the Central Portal's *Publi
 
 ## GitHub Pages website
 
-`site/index.html` is the project website. `.github/workflows/pages.yml` publishes it on every push to `main` and copies the root `install.sh` / `install.ps1` into the site so the one-line commands are served from the same repository:
+`site/` contains the project website (`index.html`, `404.html`, `robots.txt`, `sitemap.xml` and `assets/`). `.github/workflows/pages.yml` publishes it on every push to `main` and copies the root `install.sh` / `install.ps1` into the site so the one-line commands are served from the same repository:
 
 ```bash
 curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh

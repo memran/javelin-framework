@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://memran.github.io/javelin-framework/sitemap.xml
