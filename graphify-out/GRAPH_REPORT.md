@@ -1,7 +1,7 @@
 # Graph Report - javelin-framework  (2026-12-04)
 
 ## Corpus Check
-- 523 files · ~125,961 words
+- 523 files · ~126,044 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 71 file(s) not represented in the graph (top: .stub 55, (none) 9, .xml 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b0e39a08`
+- Built from commit: `ef055d2e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -302,8 +302,6 @@
 10. `JobQueue` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Current MVP Boundaries` --references--> `ServiceProvider`  [INFERRED]
-  agents.md → modules/javelin-core/src/main/java/io/javelin/core/ServiceProvider.java
 - `RequestLoggingMiddleware` --references--> `JsonLogEncoder`  [INFERRED]
   docs/modules/log-slf4j.md → modules/javelin-log-slf4j/src/main/java/io/javelin/log/slf4j/JsonLogEncoder.java
 - `Notes` --references--> `ValkeyCacheServiceProvider`  [INFERRED]
@@ -312,6 +310,8 @@
   docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/cli/generator/TemplateEngine.java
 - `ConsoleServiceProvider` --references--> `ConsoleServiceProvider`  [INFERRED]
   docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/console/ConsoleServiceProvider.java
+- `HTTP driver selection` --references--> `HttpServerDriverProvider`  [INFERRED]
+  docs/modules/starter.md → modules/javelin-starter/src/main/java/io/javelin/starter/HttpServerDriverProvider.java
 
 ## Import Cycles
 - None detected.
@@ -1011,7 +1011,7 @@ Cohesion: 0.67
 Nodes (3): Database, QueryBuilder, TransactionCallback
 
 ## Knowledge Gaps
-- **17 isolated node(s):** `io.javelin:javelin-parent`, `API`, `MINIMAL`, `SAAS`, `WEB` (+12 more)
+- **17 isolated node(s):** `io.javelin:javelin-parent`, `DEV`, `PROD`, `API`, `MINIMAL` (+12 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1213 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **133 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1019,16 +1019,16 @@ Nodes (3): Database, QueryBuilder, TransactionCallback
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Application` connect `.instance` to `ServiceProvider`, `cli/ConsoleKernel.java`, `CommandContext`, `.application`, `AppProfile`, `ConsoleKernel`, `Javelin.java`, `path`, `io.javelin.core.ServiceProvider`, `ApplicationTest`, `list`, `Container`, `Config`, `optional`, `HttpServerAdapter`, `.register`, `Scheduler Module`, `io.javelin.core.Application`, `.output`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **What connects `io.javelin:javelin-parent`, `API`, `MINIMAL` to the rest of the system?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **What connects `io.javelin:javelin-parent`, `DEV`, `PROD` to the rest of the system?**
   _17 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ServiceProvider` be split into smaller, more focused modules?**
   _Cohesion score 0.09178743961352658 - nodes in this community are weakly interconnected._
-- **Why does `Response` connect `Response` to `.headers`, `JdkHttpServer.java`, `Session`, `LimitedInputStream`, `.handle`, `StaticAssetResolver.java`, `.text`, `list`, `NettyHttpServer.java`, `Request`, `duration`, `io.javelin.core.Request`, `Authenticated`, `path`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `Request` connect `Request` to `.headers`, `io.javelin.core.ServiceProvider`, `Session`, `.handle`, `.application`, `StaticAssetResolver.java`, `.text`, `list`, `duration`, `io.javelin.core.Request`, `Response`, `Authenticated`, `Route`, `com.fasterxml.jackson.databind.ObjectMapper`, `path`, `UploadedFile`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `ModuleManager` be split into smaller, more focused modules?**
   _Cohesion score 0.12179487179487179 - nodes in this community are weakly interconnected._
-- **Why does `Request` connect `Request` to `.headers`, `io.javelin.core.ServiceProvider`, `Session`, `.handle`, `.application`, `StaticAssetResolver.java`, `.text`, `list`, `duration`, `io.javelin.core.Request`, `Response`, `Authenticated`, `Route`, `com.fasterxml.jackson.databind.ObjectMapper`, `path`, `UploadedFile`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `JobQueue` connect `JobQueue` to `cli/ConsoleKernel.java`, `.of`, `arraylist`, `DatabaseQueue`, `Model`, `CapturingQueue`, `RabbitMqQueue`, `io.javelin.core.ServiceProvider`, `.composerViewAndQueueDispatch`, `Javelin Framework`, `Queue Adapters`, `CapturingQueue`, `Override`, `Scheduler Module`, `linkedhashmap`, `FileQueue`, `duration`, `.stringify`, `.of`, `io.javelin.core.Application`, `io.javelin.core.Request`, `NatsQueue.java`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `cli/ConsoleKernel.java` be split into smaller, more focused modules?**
   _Cohesion score 0.046398757522811106 - nodes in this community are weakly interconnected._

@@ -68,8 +68,8 @@ Results print as `[PERF] ...` lines and are written as JSON to `modules/javelin-
 
 The repository includes:
 
-- `.github/workflows/ci.yml` — JDK 25 setup, Maven cache, `mvn verify`, demo jar build and artifact upload on push/PR,
-- `.github/workflows/release.yml` — tag-triggered release that collects all module and demo jars into a GitHub release.
+- `.github/workflows/ci.yml` — JDK 25 setup, Maven cache, `mvn verify`, demo jar build, performance reports and a Windows/Linux/macOS CLI E2E matrix that generates and builds every template on push/PR. Docker-backed broker tests are not part of CI; they remain opt-in locally.
+- `.github/workflows/release.yml` — on a `v*` tag: validates the version, tests every module, builds native `javelin` binaries with GraalVM Native Image for Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon, packages versioned template archives, publishes signed modules and `javelin-bom` to Maven Central, verifies public availability, then creates a GitHub Release with checksums and signatures.
 
 ## Stateless deployments
 

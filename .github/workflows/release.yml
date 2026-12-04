@@ -29,7 +29,7 @@ jobs:
           fi
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
           mvn -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
-      - name: Verify
+      - name: Test every module
         run: mvn -B clean verify
 
   publish-maven:
@@ -111,7 +111,10 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           mvn -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
-      - name: Build native CLI
+      - name: Test modules on GraalVM
+        shell: bash
+        run: mvn -B -pl :javelin-console -am test '-Dtest=!CorePerformanceRegressionTest,!HttpThroughputRegressionTest' '-Dsurefire.failIfNoSpecifiedTests=false'
+      - name: Build native javelin CLI with GraalVM
         shell: bash
         run: mvn -B -pl :javelin-console -am package -Pnative -DskipTests
       - name: Stage binary
