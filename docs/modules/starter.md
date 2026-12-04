@@ -1,6 +1,6 @@
 # Starter Module
 
-Artifact: `io.github.memran.javelin:javelin-starter`
+Artifact: `io.github.memran:javelin-starter`
 
 `javelin-starter` wires the default runtime stack for applications. It is the main Maven dependency most apps should use. It composes core, config, HTTP, logging, views, database, security, cache, and console modules into a single boot sequence.
 

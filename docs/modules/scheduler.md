@@ -1,6 +1,6 @@
 # Scheduler Module
 
-Artifact: `io.github.memran.javelin:javelin-scheduler`
+Artifact: `io.github.memran:javelin-scheduler`
 
 `javelin-scheduler` runs tasks with a JDK `ScheduledExecutorService` (a daemon ticker plus virtual-thread workers), records every execution and can lock tasks across application instances.
 

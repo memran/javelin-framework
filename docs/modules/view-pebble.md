@@ -1,6 +1,6 @@
 # View Pebble Module
 
-Artifact: `io.github.memran.javelin:javelin-view-pebble`
+Artifact: `io.github.memran:javelin-view-pebble`
 
 `javelin-view-pebble` integrates the Pebble template engine as the framework view backend.
 

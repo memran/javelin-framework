@@ -1,6 +1,6 @@
 # Validation Module
 
-Artifact: `io.github.memran.javelin:javelin-validation`
+Artifact: `io.github.memran:javelin-validation`
 
 `javelin-validation` provides an explicit `Validator` contract for form and API input. The older fluent `io.javelin.support.Validation` remains unchanged in `javelin-support`; this module is the string-rule, container-bound alternative.
 

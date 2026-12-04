@@ -1,6 +1,6 @@
 # Storage Module
 
-Artifact: `io.github.memran.javelin:javelin-storage`
+Artifact: `io.github.memran:javelin-storage`
 
 `javelin-storage` provides a unified `Disk` abstraction backed by [dromara/x-file-storage](https://github.com/dromara/x-file-storage). Generated projects register three local disks by default: `public`, `private` and `temporary`.
 

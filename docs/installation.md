@@ -85,7 +85,7 @@ mvn -pl :javelin-console -am package -Pnative -DskipTests
 
 ## 3. Make the framework artifacts available
 
-Generated apps depend on `io.github.memran.javelin:javelin-starter:0.1.0-SNAPSHOT` and the adapter/cache/queue modules. Version `0.1.0-SNAPSHOT` is not published to Maven Central, so install the framework into your local Maven repository once:
+Generated apps depend on `io.github.memran:javelin-starter:0.1.0-SNAPSHOT` and the adapter/cache/queue modules. Version `0.1.0-SNAPSHOT` is not published to Maven Central, so install the framework into your local Maven repository once:
 
 ```bash
 mvn clean install
@@ -159,7 +159,7 @@ docker compose -f demo-app/docker-compose.yml down
 |---|---|---|
 | `javelin` is not recognized | PATH change needs a new shell | Open a new terminal; check `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`) is on PATH |
 | `Unsupported class file major version` or compiler errors | Wrong JDK | Install JDK 25+ and point `JAVA_HOME` at it |
-| `Could not resolve io.github.memran.javelin:javelin-starter:0.1.0-SNAPSHOT` | Framework not installed locally | Run `mvn clean install` from the repo root |
+| `Could not resolve io.github.memran:javelin-starter:0.1.0-SNAPSHOT` | Framework not installed locally | Run `mvn clean install` from the repo root |
 | `javelin new` refuses to write | Directory exists | Choose another name or pass `--force` |
 | `mvn clean` fails to delete a jar | A running server holds the file | Stop `javelin serve` / the demo app, then retry |
 | CSS loads but has no styling | Tailwind never saw the templates | Ensure the asset build copies/scans `resources/views` and `app/views`; use `build.sh` and rebuild assets |

@@ -16,7 +16,7 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>io.github.memran.javelin</groupId>
+                <groupId>io.github.memran</groupId>
                 <artifactId>javelin-bom</artifactId>
                 <version>${javelin.version}</version>
                 <type>pom</type>
@@ -28,87 +28,87 @@
     <dependencies>
         <!-- Versions come from javelin-bom; swap the HTTP driver in config/app.yaml as needed. -->
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-http-netty</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-json-jackson</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-validation</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-exception</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-db-migration</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-cache-caffeine</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-storage</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-cache-valkey</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-file</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-database</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-valkey</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-rabbitmq</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-nats</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-scheduler</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-events</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-mail</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-provider-loader</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-observability</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-deployment</artifactId>
         </dependency>
         <!-- Add workspace-specific application libraries below this line. -->

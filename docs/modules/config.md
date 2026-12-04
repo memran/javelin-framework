@@ -1,6 +1,6 @@
 # Config Module
 
-Artifact: `io.github.memran.javelin:javelin-config`
+Artifact: `io.github.memran:javelin-config`
 
 `javelin-config` loads `.env` values and YAML configuration into the core `Env` and `Config` contracts.
 

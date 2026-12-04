@@ -1,6 +1,6 @@
 # Cache Module
 
-Artifact: `io.github.memran.javelin:javelin-cache`
+Artifact: `io.github.memran:javelin-cache`
 
 `javelin-cache` provides a simple cache contract and an in-memory implementation for cheap, explicit application caching.
 

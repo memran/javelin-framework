@@ -75,7 +75,7 @@ For watch mode: `npm run dev`, or `bun run dev:bun`.
 
 The workspace installer checks Java and Maven, then runs `mvn test`. Pass `--skip-build` / `-SkipBuild` to skip the test run.
 
-> The generated POM references `io.github.memran.javelin:javelin-starter:0.1.0-SNAPSHOT`. If that artifact is not in your local Maven repository, run `mvn install` once from this framework repository root first (see [Installation](installation.md#3-make-the-framework-artifacts-available)).
+> The generated POM references `io.github.memran:javelin-starter:0.1.0-SNAPSHOT`. If that artifact is not in your local Maven repository, run `mvn install` once from this framework repository root first (see [Installation](installation.md#3-make-the-framework-artifacts-available)).
 
 ## 6. Run the app
 

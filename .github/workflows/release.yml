@@ -67,7 +67,7 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           VERSION="${VERSION#v}"
-          URL="https://repo1.maven.org/maven2/io/github/memran/javelin/javelin-starter/$VERSION/javelin-starter-$VERSION.jar"
+          URL="https://repo1.maven.org/maven2/io/github/memran/javelin-starter/$VERSION/javelin-starter-$VERSION.jar"
           for attempt in $(seq 1 30); do
             if curl -fsSI "$URL" >/dev/null 2>&1; then
               echo "Published: $URL"

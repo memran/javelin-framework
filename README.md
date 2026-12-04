@@ -179,7 +179,7 @@ For a library or application that wants to consume Javelin from Maven, depend on
 
 ```xml
 <dependency>
-    <groupId>io.github.memran.javelin</groupId>
+    <groupId>io.github.memran</groupId>
     <artifactId>javelin-starter</artifactId>
     <version>${javelin.version}</version>
 </dependency>

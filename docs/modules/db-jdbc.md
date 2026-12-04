@@ -1,6 +1,6 @@
 # Database JDBC Module
 
-Artifact: `io.github.memran.javelin:javelin-db-jdbc`
+Artifact: `io.github.memran:javelin-db-jdbc`
 
 `javelin-db-jdbc` provides a HikariCP-backed JDBC database implementation, a YAML migration runner, and a service provider for core wiring.
 

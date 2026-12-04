@@ -1,6 +1,6 @@
 # Database Migration Module
 
-Artifact: `io.github.memran.javelin:javelin-db-migration`
+Artifact: `io.github.memran:javelin-db-migration`
 
 `javelin-db-migration` runs YAML schema migrations against any core `Database`. It owns the migration history table, batch tracking, rollback, and backend-specific history DDL. `javelin-db-jdbc` registers it automatically; you can also use it with another `Database` implementation.
 

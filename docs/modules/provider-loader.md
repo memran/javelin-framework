@@ -1,6 +1,6 @@
 # Provider Loader Module
 
-Artifact: `io.github.memran.javelin:javelin-provider-loader`
+Artifact: `io.github.memran:javelin-provider-loader`
 
 `javelin-provider-loader` discovers providers from versioned manifests, checks compatibility, reports conflicts and registers enabled providers in dependency order. The older `io.javelin.core.ProviderLoader` (config `providers:` list) remains unchanged.
 

@@ -1,6 +1,6 @@
 # JSON Jackson Module
 
-Artifact: `io.github.memran.javelin:javelin-json-jackson`
+Artifact: `io.github.memran:javelin-json-jackson`
 
 `javelin-json-jackson` supplies a configurable Jackson implementation of the core `JsonMapper` contract. Core keeps its own default mapper for backward compatibility; registering this provider makes Jackson the active mapper for `Json.stringify`, `Json.parse`, `Json.convert` and all `JsonResponse` bodies.
 

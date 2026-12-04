@@ -1,6 +1,6 @@
 # Security Module
 
-Artifact: `io.github.memran.javelin:javelin-security`
+Artifact: `io.github.memran:javelin-security`
 
 `javelin-security` provides explicit security middleware and password hashing helpers.
 

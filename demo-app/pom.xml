@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.github.memran.javelin</groupId>
+        <groupId>io.github.memran</groupId>
         <artifactId>javelin-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -20,82 +20,82 @@
     </properties>
     <dependencies>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-starter</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-cache-valkey</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-nats</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-exception</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-json-jackson</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-validation</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-cache-caffeine</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-storage</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-queue-file</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-events</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-scheduler</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-mail</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-provider-loader</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-observability</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.github.memran.javelin</groupId>
+            <groupId>io.github.memran</groupId>
             <artifactId>javelin-deployment</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -185,7 +185,7 @@
             </properties>
             <dependencies>
                 <dependency>
-                    <groupId>io.github.memran.javelin</groupId>
+                    <groupId>io.github.memran</groupId>
                     <artifactId>javelin-http-netty</artifactId>
                     <version>${project.version}</version>
                 </dependency>
@@ -198,7 +198,7 @@
             </properties>
             <dependencies>
                 <dependency>
-                    <groupId>io.github.memran.javelin</groupId>
+                    <groupId>io.github.memran</groupId>
                     <artifactId>javelin-http-jdk</artifactId>
                     <version>${project.version}</version>
                 </dependency>
@@ -211,7 +211,7 @@
             </properties>
             <dependencies>
                 <dependency>
-                    <groupId>io.github.memran.javelin</groupId>
+                    <groupId>io.github.memran</groupId>
                     <artifactId>javelin-http-undertow</artifactId>
                     <version>${project.version}</version>
                 </dependency>

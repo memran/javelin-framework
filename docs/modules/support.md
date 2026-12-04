@@ -1,6 +1,6 @@
 # Support Module
 
-Artifact: `io.github.memran.javelin:javelin-support`
+Artifact: `io.github.memran:javelin-support`
 
 `javelin-support` provides small, strict helper facades for common string, array, file, image, HTTP client, AI client, object, collection, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
 

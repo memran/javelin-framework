@@ -54,7 +54,7 @@ This workspace consumes Javelin through Maven:
 
 ```xml
 <dependency>
-    <groupId>io.github.memran.javelin</groupId>
+    <groupId>io.github.memran</groupId>
     <artifactId>javelin-starter</artifactId>
     <version>${javelin.version}</version>
 </dependency>
