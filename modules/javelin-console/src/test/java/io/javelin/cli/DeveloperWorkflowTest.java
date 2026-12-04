@@ -30,6 +30,9 @@ final class DeveloperWorkflowTest {
         Path api = root.resolve("api-app");
         assertTrue(Files.exists(api.resolve("app/controllers/HomeController.java")));
         assertTrue(Files.readString(api.resolve("app/controllers/HomeController.java")).contains("Json.ok"));
+        String cliVersion = io.javelin.cli.commands.VersionCommand.version().replace("Javelin CLI ", "");
+        assertTrue(Files.readString(api.resolve("pom.xml"))
+                .contains("<javelin.version>" + cliVersion + "</javelin.version>"));
         assertFalse(Files.exists(api.resolve("package.json")));
         assertFalse(Files.exists(api.resolve("Dockerfile")));
         assertTrue(Files.exists(api.resolve("routes/web.java")));
@@ -115,6 +118,13 @@ final class DeveloperWorkflowTest {
         assertTrue(text.contains("third"));
         assertTrue(text.contains("fourth"));
         assertFalse(text.contains("second"));
+    }
+
+    @Test
+    void reportsVersionFromThePackagedResource() {
+        String version = io.javelin.cli.commands.VersionCommand.version();
+        assertTrue(version.startsWith("Javelin CLI "));
+        assertFalse(version.contains("${"));
     }
 
     @Test

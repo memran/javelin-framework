@@ -153,12 +153,14 @@ jobs:
           mvn -B -pl :javelin-console -am package -DskipTests
           JAR=modules/javelin-console/target/javelin-console-"$VERSION"-all.jar
           mkdir -p dist work
+          DIST="$(pwd)/dist"
           cd work
           for template in web api minimal saas; do
             java -jar "../$JAR" new "javelin-$template" --template="$template"
             (cd "javelin-$template" && find . -type d -name target -prune -o -type f -print \
-              | zip -q -r "../dist/javelin-templates-$VERSION-$template.zip" -@)
+              | zip -q -r "$DIST/javelin-templates-$VERSION-$template.zip" -@)
           done
+          ls -lh "$DIST"
       - uses: actions/upload-artifact@v4
         with:
           name: templates
