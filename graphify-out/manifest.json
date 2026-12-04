@@ -2748,9 +2748,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796350838.8558762,
-    "seen": 1796351108.465261,
-    "ast_hash": "2a1fc6fea0886608b2b6fd1d4db8acb2",
+    "mtime": 1796351771.4552207,
+    "seen": 1796351787.8095505,
+    "ast_hash": "c3ea41b5766c38ddbd4d39e6839a7612",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
