@@ -1,6 +1,6 @@
 # Observability Module
 
-Artifact: `io.javelin:javelin-observability`
+Artifact: `io.github.memran.javelin:javelin-observability`
 
 `javelin-observability` adds built-in health, readiness and metrics endpoints plus a small metrics registry and tracing contract.
 

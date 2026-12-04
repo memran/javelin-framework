@@ -1,6 +1,6 @@
 # Cache Valkey Module
 
-Artifact: `io.javelin:javelin-cache-valkey`
+Artifact: `io.github.memran.javelin:javelin-cache-valkey`
 
 A `Cache` implementation backed by Valkey (or any Redis-protocol server) using the Lettuce client.
 

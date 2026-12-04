@@ -1,6 +1,6 @@
 # Mail Module
 
-Artifact: `io.javelin:javelin-mail`
+Artifact: `io.github.memran.javelin:javelin-mail`
 
 `javelin-mail` provides SMTP delivery, Pebble-rendered messages, attachments/inline images, named transports, queue-backed delivery and a development test transport.
 

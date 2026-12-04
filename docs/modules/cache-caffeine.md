@@ -1,6 +1,6 @@
 # Cache Caffeine Module
 
-Artifact: `io.javelin:javelin-cache-caffeine`
+Artifact: `io.github.memran.javelin:javelin-cache-caffeine`
 
 `javelin-cache-caffeine` implements the core `Cache` contract with [Caffeine](https://github.com/ben-manes/caffeine). It is selected automatically when `cache.driver` is `memory` (the default) or `caffeine`; a `valkey` driver leaves the Valkey adapter in charge.
 

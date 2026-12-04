@@ -1,6 +1,6 @@
 # HTTP Undertow Module
 
-Artifact: `io.javelin:javelin-http-undertow`
+Artifact: `io.github.memran.javelin:javelin-http-undertow`
 
 `UndertowHttpServer` adapts Javelin to Undertow 2.3. It uses Undertow's XNIO I/O threads for socket handling and dispatches request processing to worker threads so blocking request bodies and response writes are safe.
 

@@ -1,6 +1,6 @@
 # HTTP Netty Module
 
-Artifact: `io.javelin:javelin-http-netty`
+Artifact: `io.github.memran.javelin:javelin-http-netty`
 
 `NettyHttpServer` adapts Javelin to Netty 4.2 with an event-loop architecture. It uses `HttpServerCodec`, `HttpObjectAggregator`, and a virtual-thread-free NIO event loop group.
 

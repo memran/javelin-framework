@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /** Explicit catalog of official modules; unknown Maven coordinates are allowed as third-party modules. */
 public final class ModuleCatalog {
-    private static final String GROUP = "io.javelin";
+    private static final String GROUP = "io.github.memran.javelin";
     private static final Map<String, ModuleInfo> OFFICIAL = official();
 
     private ModuleCatalog() {

@@ -829,7 +829,7 @@ javelin ai:generate "blog module with posts and comments"
 ```
 AI generated module: modules/javelin-blog/
   pom.xml
-  src/main/java/io/javelin/blog/
+  src/main/java/io/github/memran/javelin/blog/
     BlogServiceProvider.java
     Post.java
     Comment.java

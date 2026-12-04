@@ -30,12 +30,12 @@ modules/javelin-<name>/
   pom.xml
   src/
     main/
-      java/io/javelin/<name>/
+      java/io/github/memran/javelin/<name>/
         <Feature>.java              (interface or main class)
         <Feature>Impl.java          (concrete implementation)
         <Feature>ServiceProvider.java  (registers into the container)
     test/
-      java/io/javelin/<name>/
+      java/io/github/memran/javelin/<name>/
         <Feature>Test.java          (optional, JUnit 5)
 ```
 
@@ -46,7 +46,7 @@ A module that implements a core interface needs exactly three source files:
 ```
 modules/javelin-example/
   pom.xml
-  src/main/java/io/javelin/example/
+  src/main/java/io/github/memran/javelin/example/
     ExampleServiceProvider.java
     ExampleImpl.java
 ```
@@ -58,7 +58,7 @@ A module that introduces a new contract adds an interface file:
 ```
 modules/javelin-example/
   pom.xml
-  src/main/java/io/javelin/example/
+  src/main/java/io/github/memran/javelin/example/
     Example.java                    ← new interface
     ExampleImpl.java                ← implementation
     ExampleServiceProvider.java     ← wiring
@@ -77,7 +77,7 @@ Every module uses `javelin-parent` as its parent POM and depends on `javelin-cor
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.javelin</groupId>
+        <groupId>io.github.memran.javelin</groupId>
         <artifactId>javelin-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
@@ -85,7 +85,7 @@ Every module uses `javelin-parent` as its parent POM and depends on `javelin-cor
     <artifactId>javelin-example</artifactId>
     <dependencies>
         <dependency>
-            <groupId>io.javelin</groupId>
+            <groupId>io.github.memran.javelin</groupId>
             <artifactId>javelin-core</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -332,7 +332,7 @@ Cache cache = app.make(Cache.class);
 If your module introduces a new capability, define the interface in your module rather than in core. This keeps core lean.
 
 ```java
-// modules/javelin-example/src/main/java/io/javelin/example/RateLimiter.java
+// modules/javelin-example/src/main/java/io/github/memran/javelin/example/RateLimiter.java
 package io.javelin.example;
 
 public interface RateLimiter {
@@ -543,7 +543,7 @@ public void boot(Application app) {
 
 ## Adding Tests
 
-Test files go in `src/test/java/io/javelin/<name>/`. JUnit 5 is available via the parent POM.
+Test files go in `src/test/java/io/github/memran/javelin/<name>/`. JUnit 5 is available via the parent POM.
 
 ```java
 package io.javelin.example;
@@ -616,7 +616,7 @@ To make your module available in the default starter stack, register it in `Jave
 
 ### Adding to the hardcoded provider list
 
-Edit `modules/javelin-starter/src/main/java/io/javelin/starter/Javelin.java`:
+Edit `modules/javelin-starter/src/main/java/io/github/memran/javelin/starter/Javelin.java`:
 
 ```java
 public static Application create(Path root) {
@@ -631,7 +631,7 @@ This requires a new dependency in `javelin-starter/pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>io.javelin</groupId>
+    <groupId>io.github.memran.javelin</groupId>
     <artifactId>javelin-example</artifactId>
     <version>${project.version}</version>
 </dependency>
@@ -738,11 +738,11 @@ Let's build a complete `javelin-metrics` module from scratch.
 ```
 modules/javelin-metrics/
   pom.xml
-  src/main/java/io/javelin/metrics/
+  src/main/java/io/github/memran/javelin/metrics/
     MetricCollector.java
     SimpleMetricCollector.java
     MetricsServiceProvider.java
-  src/test/java/io/javelin/metrics/
+  src/test/java/io/github/memran/javelin/metrics/
     SimpleMetricCollectorTest.java
 ```
 
@@ -755,7 +755,7 @@ modules/javelin-metrics/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.javelin</groupId>
+        <groupId>io.github.memran.javelin</groupId>
         <artifactId>javelin-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
@@ -763,7 +763,7 @@ modules/javelin-metrics/
     <artifactId>javelin-metrics</artifactId>
     <dependencies>
         <dependency>
-            <groupId>io.javelin</groupId>
+            <groupId>io.github.memran.javelin</groupId>
             <artifactId>javelin-core</artifactId>
             <version>${project.version}</version>
         </dependency>

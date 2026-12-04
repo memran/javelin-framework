@@ -20,9 +20,9 @@ public final class UpdateCommand extends AbstractCommand {
     static final String RELEASES_API = "https://api.github.com/repos/memran/javelin-framework/releases/latest";
     private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
     private static final String POSIX_INSTALL =
-            "curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh";
+            "curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh";
     private static final String WINDOWS_INSTALL =
-            "irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex";
+            "irm https://memran.github.io/javelin-framework/install.ps1 | iex";
 
     @CommandLine.Option(names = "--tag", description = "Compare against a specific release tag")
     String tag;

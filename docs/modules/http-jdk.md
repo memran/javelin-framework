@@ -1,6 +1,6 @@
 # HTTP JDK Module
 
-Artifact: `io.javelin:javelin-http-jdk`
+Artifact: `io.github.memran.javelin:javelin-http-jdk`
 
 `javelin-http-jdk` adapts the framework to the JDK `HttpServer` with virtual threads. It converts each `HttpExchange` into the core `Request` and `Response` model.
 

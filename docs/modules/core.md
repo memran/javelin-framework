@@ -1,6 +1,6 @@
 # Core Module
 
-Artifact: `io.javelin:javelin-core`
+Artifact: `io.github.memran.javelin:javelin-core`
 
 `javelin-core` is the foundation of the framework. It owns the container, routing, request and response contracts, kernel contracts, provider loading, and the core facades.
 

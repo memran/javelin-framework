@@ -177,7 +177,7 @@ For a library or application that wants to consume Javelin from Maven, depend on
 
 ```xml
 <dependency>
-    <groupId>io.javelin</groupId>
+    <groupId>io.github.memran.javelin</groupId>
     <artifactId>javelin-starter</artifactId>
     <version>${javelin.version}</version>
 </dependency>
@@ -196,13 +196,13 @@ From the repository root, install the local `javelin` command with one line.
 Linux/macOS one-line install (also the command to publish on the website):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh
+curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex
+irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
 The installers download a checksum-verified GraalVM native CLI, install it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), add it to the user PATH and verify with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade or `--uninstall` to remove it. No JVM is needed for the CLI; generated apps need Java 25+. From a source checkout, use `scripts/dev-install.sh` / `scripts/dev-install.ps1` instead.

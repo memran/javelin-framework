@@ -1,6 +1,6 @@
 # Queue NATS Module
 
-Artifact: `io.javelin:javelin-queue-nats`
+Artifact: `io.github.memran.javelin:javelin-queue-nats`
 
 A JetStream-backed `Queue` for publish/subscribe with explicit jobs and retry limits.
 

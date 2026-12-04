@@ -1,6 +1,6 @@
 # Logging SLF4J Module
 
-Artifact: `io.javelin:javelin-log-slf4j`
+Artifact: `io.github.memran.javelin:javelin-log-slf4j`
 
 `javelin-log-slf4j` bridges the core logging contract to SLF4J and Logback. It provides both a concrete `Logger` implementation and a service provider that wires it into the application.
 

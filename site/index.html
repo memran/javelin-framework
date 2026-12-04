@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javelin Framework</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; background: #0b0f14; color: #e7edf3; }
+  main { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1 { font-size: 2.75rem; margin: 0 0 .5rem; }
+  h2 { margin-top: 3rem; font-size: 1.4rem; }
+  p.sub { color: #9fb0c0; margin: 0 0 2rem; }
+  pre { background: #131a23; border: 1px solid #243040; border-radius: .6rem; padding: 1rem 1.2rem; overflow-x: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  a { color: #5eead4; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Javelin</h1>
+  <p class="sub">A small, explicit Java framework. Modular adapters, service providers, a Laravel-style native CLI.</p>
+
+  <h2>Install the CLI</h2>
+  <p>Linux/macOS:</p>
+  <pre><code>curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh</code></pre>
+  <p>Windows PowerShell:</p>
+  <pre><code>irm https://memran.github.io/javelin-framework/install.ps1 | iex</code></pre>
+  <p>The installer downloads a checksum-verified GraalVM native binary, adds it to your PATH and runs <code>javelin doctor</code>. No JVM is needed for the CLI; generated applications require Java 25 and Maven 3.9+.</p>
+
+  <h2>Create an app</h2>
+  <pre><code>javelin new myapp --template=web
+cd myapp
+javelin serve</code></pre>
+  <p>Templates: <code>web</code>, <code>api</code>, <code>minimal</code>, <code>saas</code>. Add modules with <code>javelin module:add mail</code>.</p>
+
+  <h2>Modules</h2>
+  <p>Released under the Maven namespace <code>io.github.memran.javelin</code> via Maven Central. Generated projects import <code>javelin-bom</code>, so adapter versions stay aligned.</p>
+
+  <h2>Downloads &amp; docs</h2>
+  <ul>
+    <li><a href="https://github.com/memran/javelin-framework/releases">GitHub Releases — native CLI binaries, template archives, checksums and signatures</a></li>
+    <li><a href="https://github.com/memran/javelin-framework/tree/main/docs">Documentation</a></li>
+    <li><a href="https://github.com/memran/javelin-framework">Source repository</a></li>
+    <li><a href="https://central.sonatype.com/search?q=g%3Aio.github.memran.javelin">Maven Central artifacts</a></li>
+  </ul>
+
+  <h2>License</h2>
+  <p>Apache License 2.0.</p>
+</main>
+</body>
+</html>

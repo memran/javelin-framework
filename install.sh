@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # One-line installer for the Javelin native CLI.
-#   curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh
+#   curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
 #   sh -s -- --update | --uninstall | --check
 set -eu
 
@@ -133,7 +133,7 @@ if [ "$MODE" = check ]; then
     if [ -x "$LAUNCHER" ]; then
         echo "Installed at: $LAUNCHER"
     else
-        echo "Not installed. Run: curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | sh"
+        echo "Not installed. Run: curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh"
     fi
     exit 0
 fi

@@ -1,6 +1,6 @@
 # Events Module
 
-Artifact: `io.javelin:javelin-events`
+Artifact: `io.github.memran.javelin:javelin-events`
 
 `javelin-events` provides a small in-process dispatcher with synchronous and queue-backed listeners.
 

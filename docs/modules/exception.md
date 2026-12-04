@@ -1,6 +1,6 @@
 # Exception Module
 
-Artifact: `io.javelin:javelin-exception`
+Artifact: `io.github.memran.javelin:javelin-exception`
 
 `javelin-exception` centralizes error handling: one global handler with production-safe defaults, custom error pages loaded from disk, and redaction of sensitive values before details are shown or logged.
 

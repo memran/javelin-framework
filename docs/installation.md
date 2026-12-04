@@ -29,16 +29,16 @@ The published CLI is a GraalVM native executable. It runs without a JVM; generat
 Linux/macOS (also the command to publish on the website):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh
+curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex
+irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
-When the website is hosted at a stable domain, replace the raw GitHub URL with `https://<domain>/install.sh` and `https://<domain>/install.ps1`; the scripts themselves do not change.
+These URLs are served from the project's GitHub Pages site (`site/`). The Pages workflow copies the root `install.sh` and `install.ps1` verbatim into the published site, so the installer always matches the tagged release logic. To use a custom domain instead, configure it in the repository's Pages settings and substitute that domain in the commands above.
 
 Supported binaries: `javelin-linux-x86_64`, `javelin-linux-aarch64`, `javelin-macos-x86_64`, `javelin-macos-aarch64` and `javelin-windows-x86_64.exe`.
 
@@ -85,7 +85,7 @@ mvn -pl :javelin-console -am package -Pnative -DskipTests
 
 ## 3. Make the framework artifacts available
 
-Generated apps depend on `io.javelin:javelin-starter:0.1.0-SNAPSHOT` and the adapter/cache/queue modules. Version `0.1.0-SNAPSHOT` is not published to Maven Central, so install the framework into your local Maven repository once:
+Generated apps depend on `io.github.memran.javelin:javelin-starter:0.1.0-SNAPSHOT` and the adapter/cache/queue modules. Version `0.1.0-SNAPSHOT` is not published to Maven Central, so install the framework into your local Maven repository once:
 
 ```bash
 mvn clean install
@@ -159,7 +159,7 @@ docker compose -f demo-app/docker-compose.yml down
 |---|---|---|
 | `javelin` is not recognized | PATH change needs a new shell | Open a new terminal; check `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`) is on PATH |
 | `Unsupported class file major version` or compiler errors | Wrong JDK | Install JDK 25+ and point `JAVA_HOME` at it |
-| `Could not resolve io.javelin:javelin-starter:0.1.0-SNAPSHOT` | Framework not installed locally | Run `mvn clean install` from the repo root |
+| `Could not resolve io.github.memran.javelin:javelin-starter:0.1.0-SNAPSHOT` | Framework not installed locally | Run `mvn clean install` from the repo root |
 | `javelin new` refuses to write | Directory exists | Choose another name or pass `--force` |
 | `mvn clean` fails to delete a jar | A running server holds the file | Stop `javelin serve` / the demo app, then retry |
 | CSS loads but has no styling | Tailwind never saw the templates | Ensure the asset build copies/scans `resources/views` and `app/views`; use `build.sh` and rebuild assets |

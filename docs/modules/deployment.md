@@ -1,6 +1,6 @@
 # Deployment Module
 
-Artifact: `io.javelin:javelin-deployment`
+Artifact: `io.github.memran.javelin:javelin-deployment`
 
 `javelin-deployment` adds production config validation, Linux service packaging, GraalVM metadata generation and a repeatable load test.
 
@@ -53,7 +53,7 @@ javelin bench --url http://127.0.0.1:8080/health --concurrency 20 --seconds 10
 
 ## Performance regression suite
 
-`mvn verify` also runs fast performance regression tests in `modules/javelin-deployment/src/test/java/io/javelin/deployment/perf`:
+`mvn verify` also runs fast performance regression tests in `modules/javelin-deployment/src/test/java/io/github/memran/javelin/deployment/perf`:
 
 | Suite | What it measures |
 |---|---|
@@ -75,7 +75,7 @@ The repository includes:
 
 Releases are published from the `v*` tag workflow, but two account prerequisites are outside the repository:
 
-1. **Verify the `io.javelin` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. Verification normally requires a GitHub organization or DNS TXT record proving you control the domain/group. If you do not control `io.javelin`, change the `groupId` in every POM and in the installers before tagging.
+1. **Verify the `io.github.memran.javelin` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. An `io.github.*` namespace is verified through the GitHub account/organization that owns the repository, so sign in to Central with the same GitHub account. No DNS record is needed. Publishing under a namespace you do not control is rejected by Central.
 2. **Create a Central user token** (*Account → Generate User Token*) and store it as the GitHub secrets `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`.
 
 Signing requires an ASCII-armored GPG key:
@@ -97,6 +97,20 @@ git push origin v1.0.0
 The workflow validates the tag, tests the full reactor, publishes signed POMs/jars/sources/javadocs plus `javelin-bom` through `central-publishing-maven-plugin`, waits for Central to make them public, and only then creates the GitHub Release with native CLIs, template archives, checksums and signatures. `demo-app` is excluded from publishing. Generated applications import `javelin-bom`, so no module version needs to be edited after a release.
 
 Progress and validation failures can be inspected in the Central Portal's *Publishing* view. Common blockers are an unverified namespace, missing POM metadata (`description`, `url`, `licenses`, `developers`, `scm` — all present in the root POM), or an expired GPG key.
+
+## GitHub Pages website
+
+`site/index.html` is the project website. `.github/workflows/pages.yml` publishes it on every push to `main` and copies the root `install.sh` / `install.ps1` into the site so the one-line commands are served from the same repository:
+
+```bash
+curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
+```
+
+```powershell
+irm https://memran.github.io/javelin-framework/install.ps1 | iex
+```
+
+In repository settings, choose **Pages → Build and deployment → Source: GitHub Actions** once; the workflow handles subsequent deployments. A custom domain can be configured in the same settings page, after which the commands above should use that domain.
 
 ## Stateless deployments
 

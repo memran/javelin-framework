@@ -1,6 +1,6 @@
 # Console Module
 
-Artifact: `io.javelin:javelin-console`
+Artifact: `io.github.memran.javelin:javelin-console`
 
 `javelin-console` is the developer workspace toolchain. It provides the `javelin` command for scaffolding, local development, build tasks, migrations, diagnostics, and AI-assisted workflows.
 

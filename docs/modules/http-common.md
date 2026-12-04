@@ -1,6 +1,6 @@
 # HTTP Common Module
 
-Artifact: `io.javelin:javelin-http-common`
+Artifact: `io.github.memran.javelin:javelin-http-common`
 
 Shared building blocks used by every Javelin HTTP adapter (`javelin-http-jdk`, `javelin-http-netty`, `javelin-http-undertow`). This module contains no server implementation.
 

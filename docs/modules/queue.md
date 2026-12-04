@@ -1,6 +1,6 @@
 # Queue Module
 
-Artifact: `io.javelin:javelin-queue`
+Artifact: `io.github.memran.javelin:javelin-queue`
 
 `javelin-queue` builds on the core queue contracts (`Job`, `JobHandler`, `RetryPolicy`) and adds the `JobQueue` contract, handler registry, worker and static facade.
 

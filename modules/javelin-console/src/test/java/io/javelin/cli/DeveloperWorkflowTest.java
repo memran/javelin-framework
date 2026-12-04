@@ -69,7 +69,7 @@ final class DeveloperWorkflowTest {
                     <properties><javelin.version>0.1.0-SNAPSHOT</javelin.version></properties>
                     <dependencies>
                         <dependency>
-                            <groupId>io.javelin</groupId>
+                            <groupId>io.github.memran.javelin</groupId>
                             <artifactId>javelin-starter</artifactId>
                             <version>${javelin.version}</version>
                         </dependency>

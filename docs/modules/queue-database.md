@@ -1,6 +1,6 @@
 # Database Queue Module
 
-Artifact: `io.javelin:javelin-queue-database`
+Artifact: `io.github.memran.javelin:javelin-queue-database`
 
 A durable `JobQueue` backed by the existing `Database` contract — no Redis or RabbitMQ required.
 

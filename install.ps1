@@ -1,5 +1,5 @@
 # One-line installer for the Javelin native CLI.
-#   irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex
+#   irm https://memran.github.io/javelin-framework/install.ps1 | iex
 # Direct use: .\install.ps1 [-Update] [-Uninstall] [-Check] [-Version v1.0.0]
 param(
     [switch] $Update,
@@ -93,7 +93,7 @@ $tag = Get-Tag
 if ($Check) {
     Write-Host "Latest release: $tag"
     if (Test-Path $Launcher) { Write-Host "Installed at: $Launcher" }
-    else { Write-Host "Not installed. Run: irm https://raw.githubusercontent.com/$Repo/main/install.ps1 | iex" }
+    else { Write-Host "Not installed. Run: irm https://memran.github.io/javelin-framework/install.ps1 | iex" }
     exit 0
 }
 
