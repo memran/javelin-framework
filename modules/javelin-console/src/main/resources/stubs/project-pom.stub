@@ -9,134 +9,107 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <javelin.version>0.1.0-SNAPSHOT</javelin.version>
+        <javelin.version>{{ javelinVersion }}</javelin.version>
         <junit.version>5.11.4</junit.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.javelin</groupId>
+                <artifactId>javelin-bom</artifactId>
+                <version>${javelin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
-        <!-- Application code consumes the framework as a normal Maven dependency. -->
+        <!-- Versions come from javelin-bom; swap the HTTP driver in config/app.yaml as needed. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-starter</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Default HTTP driver. Swap for javelin-http-jdk or javelin-http-undertow
-             and update javelin.starter.http-driver in config/app.yaml if needed. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-http-netty</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Configurable Jackson mapping for JSON responses and parsing. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-json-jackson</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Explicit input validation rules. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-validation</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Centralized exception handling with redaction and custom error pages. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-exception</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- YAML migrations with dialect-aware history tables. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-db-migration</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Fast local cache and unified file storage. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-cache-caffeine</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-storage</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Explicit service providers for the cache and queue backends. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-cache-valkey</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <dependency>
-            <groupId>io.javelin</groupId>
-            <artifactId>javelin-queue-nats</artifactId>
-            <version>${javelin.version}</version>
-        </dependency>
-        <!-- Broker-free queue plus optional backends. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue-file</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue-database</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue-valkey</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue-rabbitmq</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-queue-nats</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Scheduler and event dispatcher. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-scheduler</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-events</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- SMTP and template-based mail delivery. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-mail</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Provider manifests, compatibility checks and conflict reports. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-provider-loader</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
-        <!-- Observability endpoints and deployment tooling. -->
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-observability</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <dependency>
             <groupId>io.javelin</groupId>
             <artifactId>javelin-deployment</artifactId>
-            <version>${javelin.version}</version>
         </dependency>
         <!-- Add workspace-specific application libraries below this line. -->
         <dependency>

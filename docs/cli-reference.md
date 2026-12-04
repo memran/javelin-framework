@@ -748,6 +748,17 @@ javelin --version
 
 ---
 
+## update — Check for a newer CLI
+
+```bash
+javelin update
+javelin update --tag v1.0.0
+```
+
+Prints the current and latest release with the verified installer command. Replacement itself is performed by `install.sh --update` or `install.ps1 -Update`, which verify the SHA-256 checksum before installing.
+
+---
+
 ## AI Commands
 
 ### ai:install — Configure AI
@@ -910,6 +921,7 @@ javelin migrate -Ddatabase.url=jdbc:postgresql://prod-host:5432/myapp
 | `deploy:native-config` | Generate GraalVM reachability metadata |
 | `bench` | Run a small HTTP load test |
 | `version` | Show version |
+| `update` | Check for a newer CLI release |
 | `ai:install` | Configure AI provider |
 | `ai:chat` | Chat with AI |
 | `ai:generate` | Generate a module via AI |

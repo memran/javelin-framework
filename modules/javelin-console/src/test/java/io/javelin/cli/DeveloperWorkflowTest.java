@@ -118,6 +118,21 @@ final class DeveloperWorkflowTest {
     }
 
     @Test
+    void parsesReleaseTagWithoutNetworkAccess() {
+        assertEquals("v1.2.3", io.javelin.cli.commands.UpdateCommand.parseLatest(
+                "{\"tag_name\": \"v1.2.3\", \"name\": \"Release\"}"));
+        assertEquals("", io.javelin.cli.commands.UpdateCommand.parseLatest("{}"));
+    }
+
+    @Test
+    void updateCommandUsesPinnedTagWithoutNetworkAccess() throws Exception {
+        Path root = Files.createTempDirectory("javelin-update");
+        StringWriter output = new StringWriter();
+        assertEquals(0, kernel(root, output).run(new String[]{"update", "--tag", "v9.9.9"}));
+        assertTrue(output.toString().contains("v9.9.9"));
+    }
+
+    @Test
     void dockerRejectsUnknownActionsWithoutRunningDocker() throws Exception {
         Path root = Files.createTempDirectory("javelin-docker");
         Files.writeString(root.resolve("docker-compose.yml"), "services: {}\n");

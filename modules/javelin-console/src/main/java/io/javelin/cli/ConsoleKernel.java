@@ -42,6 +42,7 @@ import io.javelin.cli.commands.ScheduleRunCommand;
 import io.javelin.cli.commands.SeedCommand;
 import io.javelin.cli.commands.ServeCommand;
 import io.javelin.cli.commands.TestCommand;
+import io.javelin.cli.commands.UpdateCommand;
 import io.javelin.cli.commands.VersionCommand;
 import io.javelin.cli.output.ConsoleOutput;
 import io.javelin.core.Application;
@@ -137,6 +138,7 @@ public final class ConsoleKernel implements Runnable {
                 .register("deploy:native-config", () -> new DeployNativeConfigCommand(context))
                 .register("bench", () -> new BenchCommand(context))
                 .register("version", () -> new VersionCommand(context))
+                .register("update", () -> new UpdateCommand(context))
                 .register("ai:install", () -> new AiInstallCommand(context))
                 .register("ai:chat", () -> new AiChatCommand(context))
                 .register("ai:generate", () -> new AiGenerateModuleCommand(context))

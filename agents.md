@@ -70,6 +70,7 @@ Javelin is not Spring Boot. Keep behavior explicit, modular, and cheap to start.
 
 ## Next Useful Work
 
+- Verify the `v*` release pipeline end to end with real Central/signing secrets and native runners, then tag a release and confirm the one-line installers.
 - Export metrics over OTLP through the demo's OTel SDK so the collector receives metrics alongside traces.
 - Persist RabbitMQ failed jobs instead of the in-memory list.
 - Honor `later()` delays on NATS with a durable delayed-delivery subject.

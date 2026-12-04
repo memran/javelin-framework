@@ -193,27 +193,28 @@ The starter validation example is customizable too: `javelin new crm-app --valid
 
 From the repository root, install the local `javelin` command with one line.
 
+Linux/macOS one-line install (also the command to publish on the website):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh
+```
+
 Windows PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex
 ```
 
-Linux/macOS:
-
-```bash
-sh ./install.sh
-```
-
-The installer builds `modules/javelin-console`, creates a launcher in `~/.javelin/bin`, and adds that folder to your user PATH. Open a new terminal after installation.
+The installers download a checksum-verified GraalVM native CLI, install it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), add it to the user PATH and verify with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade or `--uninstall` to remove it. No JVM is needed for the CLI; generated apps need Java 25+. From a source checkout, use `scripts/dev-install.sh` / `scripts/dev-install.ps1` instead.
 
 Verify:
 
 ```bash
 javelin --help
+javelin new myapp --template=api
 ```
 
-After changing CLI source, rebuild the CLI jar:
+After changing CLI source, rebuild the CLI jar (or use `-Pnative` with GraalVM for a native binary):
 
 ```bash
 mvn -pl :javelin-console -am package -DskipTests

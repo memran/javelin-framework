@@ -317,6 +317,8 @@ final class CommandGenerationTest {
         assertTrue(appYaml.contains("redact_keys:"));
 
         String generatedPom = Files.readString(project.resolve("pom.xml"));
+        assertTrue(generatedPom.contains("javelin-bom"));
+        assertFalse(generatedPom.contains("{{"));
         assertTrue(generatedPom.contains("maven-shade-plugin"));
         assertTrue(generatedPom.contains("javelin-http-netty"));
         assertTrue(generatedPom.contains("javelin-cache-valkey"));

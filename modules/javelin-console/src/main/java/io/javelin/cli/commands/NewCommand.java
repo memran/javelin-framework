@@ -49,6 +49,7 @@ public final class NewCommand extends AbstractCommand {
         Map<String, String> values = Map.of(
                 "project", name,
                 "class", Names.className(name, ""),
+                "javelinVersion", VersionCommand.version().replace("Javelin CLI ", ""),
                 "validationRuleClass", validationClass,
                 "validationRuleName", validationRuleName(validationClass)
         );

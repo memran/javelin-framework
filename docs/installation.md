@@ -24,42 +24,63 @@ Set `JAVA_HOME` to a JDK 25+ installation if `java` resolves to an older JDK.
 
 ## 2. Install the `javelin` CLI
 
-The CLI is built from `modules/javelin-console`. The root installers build it, place a launcher in `~/.javelin/bin`, and add that directory to your user PATH.
+The published CLI is a GraalVM native executable. It runs without a JVM; generated applications still need Java 25 and Maven. The installers detect the OS and CPU, download the matching binary from GitHub Releases, verify its SHA-256 checksum against `checksums.txt`, install it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), add that directory to the user PATH, and finish with `javelin doctor`.
 
-macOS / Linux:
+Linux/macOS (also the command to publish on the website):
 
 ```bash
-sh ./install.sh
+curl -fsSL https://raw.githubusercontent.com/memran/javelin-framework/main/install.sh | sh
 ```
 
-Windows PowerShell (from the repository root):
+Windows PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+irm https://raw.githubusercontent.com/memran/javelin-framework/main/install.ps1 | iex
 ```
 
-If you already built the CLI jar and only want to recreate the launcher:
+When the website is hosted at a stable domain, replace the raw GitHub URL with `https://<domain>/install.sh` and `https://<domain>/install.ps1`; the scripts themselves do not change.
+
+Supported binaries: `javelin-linux-x86_64`, `javelin-linux-aarch64`, `javelin-macos-x86_64`, `javelin-macos-aarch64` and `javelin-windows-x86_64.exe`.
+
+Installer options (pass with `sh -s --` on Unix, or as PowerShell parameters):
 
 ```bash
-sh ./install.sh --skip-build
+sh -s -- --check        # show the latest release and install location
+sh -s -- --update       # replace the installed binary with a verified release
+sh -s -- --uninstall    # remove the binary and its PATH entry
+JAVELIN_VERSION=v1.0.0 sh ./install.sh   # pin a release
 ```
 
 ```powershell
-.\install.ps1 -SkipBuild
+.\install.ps1 -Check
+.\install.ps1 -Update
+.\install.ps1 -Uninstall
 ```
 
-Open a new terminal, then verify:
+No administrator privileges are required: PATH changes are written to the current user's profile.
+
+### Building the CLI from a checkout
+
+The source installers live under `scripts/` and build the shaded jar in place:
 
 ```bash
-javelin --help
+sh scripts/dev-install.sh
 ```
 
-The launcher points directly at `modules/javelin-console/target/javelin-console-0.1.0-SNAPSHOT-all.jar`, so rebuilding that jar is enough to update the CLI — no reinstall needed.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-install.ps1
+```
 
-To rebuild the CLI jar after changing CLI source:
+To rebuild just the jar after changing CLI source:
 
 ```bash
 mvn -pl :javelin-console -am package -DskipTests
+```
+
+To build the native executable locally (requires GraalVM with `native-image`):
+
+```bash
+mvn -pl :javelin-console -am package -Pnative -DskipTests
 ```
 
 ## 3. Make the framework artifacts available
@@ -148,7 +169,18 @@ docker compose -f demo-app/docker-compose.yml down
 
 ## 7. Updating
 
-After pulling framework changes:
+For a published CLI, use the verified installer or check what is available:
+
+```bash
+javelin update
+sh -s -- --update
+```
+
+```powershell
+.\install.ps1 -Update
+```
+
+After pulling framework changes in a checkout:
 
 ```bash
 mvn clean install     # refresh local artifacts
@@ -156,3 +188,7 @@ mvn -pl :javelin-console -am package -DskipTests   # refresh the CLI jar (launch
 ```
 
 Inside an existing generated workspace, rebuild assets with `./build.sh` and rerun `./install.sh` to verify the workspace still builds.
+
+## 8. Maven Central and the BOM
+
+Released framework modules, adapters, providers, starters and `javelin-bom` are published to Maven Central by the `v*` tag workflow. Generated projects import `javelin-bom`, so their Javelin dependencies have no explicit versions. `javelin module:add` extends the same managed set; pass `--version` only to pin an override. The demo app is never published.

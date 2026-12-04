@@ -69,12 +69,15 @@ public final class ModuleManager {
             }
             return;
         }
-        String dependency = String.join(System.lineSeparator(),
+        List<String> lines = new ArrayList<>(List.of(
                 "        <dependency>",
                 "            <groupId>" + info.group() + "</groupId>",
-                "            <artifactId>" + info.artifact() + "</artifactId>",
-                "            <version>" + artifactVersion + "</version>",
-                "        </dependency>");
+                "            <artifactId>" + info.artifact() + "</artifactId>"));
+        if (!bomManaged(pom)) {
+            lines.add("            <version>" + artifactVersion + "</version>");
+        }
+        lines.add("        </dependency>");
+        String dependency = String.join(System.lineSeparator(), lines);
         mutate(pom.replace("</dependencies>", dependency + System.lineSeparator() + "    </dependencies>"),
                 info.providerClass(), true);
         context.output().success("Module added: " + info.artifact() + ":" + artifactVersion);
@@ -106,8 +109,15 @@ public final class ModuleManager {
             throw new CliException("Module is not installed: " + info.artifact(),
                     "Run javelin module:add " + token + " first.");
         }
-        String updated = block.replaceFirst("<version>[^<]+</version>",
-                Matcher.quoteReplacement("<version>" + target + "</version>"));
+        String updated;
+        if (block.contains("<version>")) {
+            updated = block.replaceFirst("<version>[^<]+</version>",
+                    Matcher.quoteReplacement("<version>" + target + "</version>"));
+        } else {
+            updated = block.replace("        </dependency>",
+                    "            <version>" + target + "</version>" + System.lineSeparator()
+                            + "        </dependency>");
+        }
         mutate(pom.replace(block, updated), info.providerClass(), true);
         context.output().success("Module updated: " + info.artifact() + ":" + target);
     }
@@ -180,6 +190,11 @@ public final class ModuleManager {
 
     private String cliVersion() {
         return VersionCommand.version().replace("Javelin CLI ", "");
+    }
+
+    private boolean bomManaged(String pom) {
+        return pom.contains("<artifactId>javelin-bom</artifactId>")
+                && pom.contains("<scope>import</scope>");
     }
 
     private String dependency(String pom, String artifact) {
