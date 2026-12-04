@@ -110,7 +110,7 @@ curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
 irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
-In repository settings, choose **Pages → Build and deployment → Source: GitHub Actions** once; the workflow handles subsequent deployments. A custom domain can be configured in the same settings page, after which the commands above should use that domain.
+The workflow calls `actions/configure-pages@v5` with `enablement: true`, which enables Pages and selects the GitHub Actions build source automatically. If the repository permissions do not allow that API call, set **Pages → Build and deployment → Source: GitHub Actions** once in repository settings. A custom domain can be configured in the same settings page, after which the commands above should use that domain.
 
 ## Stateless deployments
 
