@@ -89,9 +89,9 @@ jobs:
             asset: javelin-linux-x86_64
           - os: ubuntu-24.04-arm
             asset: javelin-linux-aarch64
-          - os: macos-13
+          - os: macos-15-intel
             asset: javelin-macos-x86_64
-          - os: macos-14
+          - os: macos-15
             asset: javelin-macos-aarch64
           - os: windows-latest
             asset: javelin-windows-x86_64.exe
