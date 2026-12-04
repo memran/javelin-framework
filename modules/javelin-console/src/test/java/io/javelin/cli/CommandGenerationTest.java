@@ -306,7 +306,7 @@ final class CommandGenerationTest {
         assertTrue(appYaml.contains("poll_interval_ms: 1000"));
         assertTrue(appYaml.contains("MailServiceProvider"));
         assertTrue(appYaml.contains("driver: test"));
-        assertTrue(appYaml.contains("provider:\n  directory: modules"));
+        assertTrue(appYaml.replace("\r\n", "\n").contains("provider:\n  directory: modules"));
         assertTrue(appYaml.contains("ProviderRegistryServiceProvider"));
         assertTrue(appYaml.contains("metrics_path: /metrics"));
         assertTrue(appYaml.contains("ObservabilityServiceProvider"));

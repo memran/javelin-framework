@@ -60,7 +60,7 @@ jobs:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: mvn -B -P release -DskipTests deploy
+        run: mvn -B -P release -DskipTests -pl '!demo-app' deploy
       - name: Verify artifacts are publicly available
         shell: bash
         env:
