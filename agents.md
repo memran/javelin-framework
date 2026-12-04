@@ -74,7 +74,6 @@ Javelin is not Spring Boot. Keep behavior explicit, modular, and cheap to start.
 - Export metrics over OTLP through the demo's OTel SDK so the collector receives metrics alongside traces.
 - Persist RabbitMQ failed jobs instead of the in-memory list.
 - Honor `later()` delays on NATS with a durable delayed-delivery subject.
-- Add a CI job that boots the demo Compose stack and checks `/health`, `/ready` and `/demo/tracing`.
 - Add a failed-job inspection CLI for the database, file and Valkey adapters.
 
 ## Do / Don’t

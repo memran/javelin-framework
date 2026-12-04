@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "agents.md": {
-    "mtime": 1796351066.2389305,
-    "seen": 1796351108.4658604,
-    "ast_hash": "be4d68354996418a3c925e88ababcc1f",
+    "mtime": 1796351977.3618665,
+    "seen": 1796351996.6079347,
+    "ast_hash": "4b5846074aa679597d032bac449417f6",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -2748,9 +2748,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796351771.4552207,
-    "seen": 1796351787.8095505,
-    "ast_hash": "c3ea41b5766c38ddbd4d39e6839a7612",
+    "mtime": 1796351963.3458743,
+    "seen": 1796351996.6071012,
+    "ast_hash": "88be3554267b896028a1ae78d4ecbb41",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
