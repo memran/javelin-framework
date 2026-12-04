@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "demo-app/pom.xml": {
-    "mtime": 1796350801.9749231,
-    "seen": 1796351108.465313,
-    "ast_hash": "19599b697fb6151fe88094c1a5fb11c3",
+    "mtime": 1796352802.7420368,
+    "seen": 1796353065.5614097,
+    "ast_hash": "40f047125ae487cf328d0daad492c3af",
     "semantic_hash": ""
   },
   "demo-app/routes/web.java": {
@@ -1002,15 +1002,15 @@
     "semantic_hash": ""
   },
   "pom.xml": {
-    "mtime": 1796350790.1217146,
-    "seen": 1796351108.4658546,
-    "ast_hash": "fe5e7a3eff239f4df1e25602f2807424",
+    "mtime": 1796352511.5767932,
+    "seen": 1796353065.5619645,
+    "ast_hash": "99653d59e876d2c239699cb6004afa33",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796351079.8806665,
-    "seen": 1796351108.4658592,
-    "ast_hash": "bc7f1bfea44712855d1dea5a5676290a",
+    "mtime": 1796353044.559344,
+    "seen": 1796353065.5619695,
+    "ast_hash": "880c8d98a659646b0e5dbfab47bb6366",
     "semantic_hash": ""
   },
   "agents.md": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "docs/modules/deployment.md": {
-    "mtime": 1796352203.753116,
-    "seen": 1796352232.1602118,
-    "ast_hash": "353621d033bd5e36d9bcc57c0d5a9f8b",
+    "mtime": 1796352520.8932557,
+    "seen": 1796353065.5619924,
+    "ast_hash": "9f21a8d519af2c7d86f5ea3422cc857b",
     "semantic_hash": ""
   },
   "docs/modules/observability.md": {

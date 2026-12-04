@@ -8,6 +8,29 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Javelin Framework</name>
+    <description>A small, explicit Java framework with modular adapters, service providers and a Laravel-style CLI.</description>
+    <url>https://github.com/memran/javelin-framework</url>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <id>memran</id>
+            <name>Javelin Framework Maintainers</name>
+            <organization>memran</organization>
+            <organizationUrl>https://github.com/memran</organizationUrl>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/memran/javelin-framework.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/memran/javelin-framework.git</developerConnection>
+        <url>https://github.com/memran/javelin-framework</url>
+        <tag>HEAD</tag>
+    </scm>
 
     <modules>
         <module>modules/javelin-bom</module>

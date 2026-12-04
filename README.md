@@ -523,6 +523,10 @@ mvn -pl demo-app -am package -DskipTests -Pdriver-undertow
 
 The driver is written into the packaged `config/app.yaml` under `javelin.starter.http-driver`. When you run a profile-built jar from inside the source tree, Javelin finds the *source* `config/app.yaml` first (which contains the build placeholder); pass `-Djavelin.root=<dir-with-packaged-config>` or run the jar from outside the repository so the packaged config is used.
 
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
+
 ## Roadmap
 
 The MVP is complete. Natural next additions include:

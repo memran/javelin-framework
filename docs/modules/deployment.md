@@ -71,6 +71,33 @@ The repository includes:
 - `.github/workflows/ci.yml` — JDK 25 setup, Maven cache, `mvn verify`, demo jar build, performance reports and a Windows/Linux/macOS CLI E2E matrix that generates and builds every template on push/PR. Docker-backed broker tests are not part of CI; they remain opt-in locally.
 - `.github/workflows/release.yml` — on a `v*` tag: validates the version, tests every module, builds native `javelin` binaries with GraalVM Native Image for Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon, packages versioned template archives, publishes signed modules and `javelin-bom` to Maven Central, verifies public availability, then creates a GitHub Release with checksums and signatures.
 
+## Publishing to Maven Central
+
+Releases are published from the `v*` tag workflow, but two account prerequisites are outside the repository:
+
+1. **Verify the `io.javelin` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. Verification normally requires a GitHub organization or DNS TXT record proving you control the domain/group. If you do not control `io.javelin`, change the `groupId` in every POM and in the installers before tagging.
+2. **Create a Central user token** (*Account → Generate User Token*) and store it as the GitHub secrets `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`.
+
+Signing requires an ASCII-armored GPG key:
+
+```bash
+gpg --full-generate-key
+gpg --armor --export-secret-keys <key-id>   # store as GPG_PRIVATE_KEY
+```
+
+Store its passphrase as `GPG_PASSPHRASE`. All four secrets are used by the `publish-maven` job; never commit them.
+
+Then push a matching tag:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow validates the tag, tests the full reactor, publishes signed POMs/jars/sources/javadocs plus `javelin-bom` through `central-publishing-maven-plugin`, waits for Central to make them public, and only then creates the GitHub Release with native CLIs, template archives, checksums and signatures. `demo-app` is excluded from publishing. Generated applications import `javelin-bom`, so no module version needs to be edited after a release.
+
+Progress and validation failures can be inspected in the Central Portal's *Publishing* view. Common blockers are an unverified namespace, missing POM metadata (`description`, `url`, `licenses`, `developers`, `scm` — all present in the root POM), or an expired GPG key.
+
 ## Stateless deployments
 
 All stateful boundaries are adapters: database, cache, queue, storage and scheduler locks. Run multiple stateless instances behind a proxy, point them at shared PostgreSQL/Valkey/NATS services, and use `scheduler.lock: database` for scheduled work.
