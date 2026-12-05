@@ -6,6 +6,7 @@ A Javelin SaaS starter (`saas` template): Pebble views, local Tailwind/Alpine as
 
 ```bash
 npm install && npm run build   # or: bun install && bun run build
+javelin build
 javelin serve
 ```
 

@@ -5,10 +5,11 @@ A JSON API built with Javelin (`api` template).
 ## Run
 
 ```bash
+javelin build
 javelin serve
 ```
 
-The API responds at `http://127.0.0.1:8080/` with a JSON payload; `/health` returns a readiness check.
+`javelin build` packages the runnable jar in `target/`; the API responds at `http://127.0.0.1:8080/` with a JSON payload and `/health` returns a readiness check.
 
 ## Layout
 

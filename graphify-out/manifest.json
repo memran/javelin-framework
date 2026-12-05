@@ -174,15 +174,15 @@
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/JavelinCli.java": {
-    "mtime": 1777244324.9299383,
-    "seen": 1795452651.0134087,
-    "ast_hash": "40b51877124852217df535f153b4805c",
+    "mtime": 1796454309.729494,
+    "seen": 1796454469.1826398,
+    "ast_hash": "594f76c7a30fc01ddac2bb8ab9cecd19",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/ProjectLauncher.java": {
-    "mtime": 1795710140.7165568,
-    "seen": 1795710968.7046063,
-    "ast_hash": "3b3c66cfcc5e14ad29e695c56d8e5d51",
+    "mtime": 1796454285.4272592,
+    "seen": 1796454469.1826415,
+    "ast_hash": "85c35cc474fb7ac40e67e9791b6cfb25",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/commands/AiChatCommand.java": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/commands/NewCommand.java": {
-    "mtime": 1796350703.925132,
-    "seen": 1796351108.4654133,
-    "ast_hash": "0ee8c91a1efb77a096b7407cdad9958d",
+    "mtime": 1796454294.8546152,
+    "seen": 1796454469.1826823,
+    "ast_hash": "70a4a3169621c8d1196af8513291dde7",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/commands/QueueStatusCommand.java": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/output/ConsoleOutput.java": {
-    "mtime": 1777240040.3839738,
-    "seen": 1795452651.0134351,
-    "ast_hash": "53919eb9610977fa9f445303c3e0ae32",
+    "mtime": 1796454309.7375538,
+    "seen": 1796454469.1827073,
+    "ast_hash": "92ee497862c40906755ed9886d15890c",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/runtime/ProcessTasks.java": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-console/src/test/java/io/javelin/cli/CommandGenerationTest.java": {
-    "mtime": 1796408144.728408,
-    "seen": 1796410394.02352,
-    "ast_hash": "eeff44ef7ae63a5d8f8e8eda3c3498dc",
+    "mtime": 1796454366.0323055,
+    "seen": 1796454469.1827211,
+    "ast_hash": "70f604d367727292ee4f184ad230bd4e",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/test/java/io/javelin/cli/commands/MigrationCommandTest.java": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "docs/cli-reference.md": {
-    "mtime": 1796450532.514934,
-    "seen": 1796450923.2753556,
-    "ast_hash": "afc17a7a81114b4d91730f797ada18bd",
+    "mtime": 1796454331.7111375,
+    "seen": 1796454469.1831496,
+    "ast_hash": "f9e8d96c23660c2200722379c25c0891",
     "semantic_hash": ""
   },
   "docs/deployment.md": {
@@ -1536,15 +1536,15 @@
     "semantic_hash": ""
   },
   "docs/installation.md": {
-    "mtime": 1796450585.9437468,
-    "seen": 1796450923.2753577,
-    "ast_hash": "406d57eac19f3c65cce67c79fcbaf635",
+    "mtime": 1796454324.3476987,
+    "seen": 1796454469.183152,
+    "ast_hash": "9686fe2b014837cb2ef98c149004946b",
     "semantic_hash": ""
   },
   "docs/quick-start.md": {
-    "mtime": 1796450561.9057603,
-    "seen": 1796450923.2753978,
-    "ast_hash": "cf3637df34e1be802f5f49a8c330764a",
+    "mtime": 1796454324.3466933,
+    "seen": 1796454469.1831927,
+    "ast_hash": "488c78a96f9ae86f12c51fa7014f367d",
     "semantic_hash": ""
   },
   "modules/javelin-http-common/src/main/java/io/javelin/http/common/HttpTimeoutConfig.java": {

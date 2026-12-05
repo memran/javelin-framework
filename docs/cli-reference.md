@@ -80,14 +80,15 @@ The `package.json` scripts run with either `npm` or `bun`. For watch mode use `n
 
 ## serve — Production server
 
-Starts the HTTP server for production. Blocks until Ctrl+C.
+Starts the HTTP server for a packaged application. Run `javelin build` first if `target/` has no runnable jar. Blocks until Ctrl+C.
 
 ```bash
 javelin serve
 ```
 
 ```
-Javelin running at http://127.0.0.1:8080
+Server running: http://127.0.0.1:8080
+Routes: 4 | Startup: 42ms
 ```
 
 ### Config
@@ -550,7 +551,7 @@ javelin test -Dtest=UserControllerTest
 
 ## build — Package the application
 
-Builds the project into a runnable JAR.
+Builds the project into a runnable JAR with `mvn package -DskipTests`.
 
 ```bash
 javelin build
@@ -561,10 +562,7 @@ javelin build
 [INFO] BUILD SUCCESS
 ```
 
-```bash
-# Skip tests for faster builds
-javelin build -DskipTests
-```
+The command skips tests for speed. Run `mvn package` directly when you also want the test phase, or use the workspace `install.sh` / `install.ps1`, which runs the full package lifecycle.
 
 ---
 

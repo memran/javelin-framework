@@ -1,5 +1,8 @@
 package io.javelin.cli;
 
+import io.javelin.cli.output.ConsoleOutput;
+
+import java.io.PrintWriter;
 import java.nio.file.Path;
 
 public final class JavelinCli {
@@ -14,9 +17,10 @@ public final class JavelinCli {
             }
             System.exit(new ConsoleKernel((io.javelin.core.Application) null).run(args));
         } catch (CliException exception) {
-            System.err.println("✘ " + exception.getMessage());
+            ConsoleOutput error = new ConsoleOutput(new PrintWriter(System.err, true), false);
+            error.error(exception.getMessage());
             if (exception.fix() != null) {
-                System.err.println("ℹ Fix: " + exception.fix());
+                error.info("Fix: " + exception.fix());
             }
             System.exit(1);
         }

@@ -105,6 +105,10 @@ final class ProjectLauncher {
     private static Path runnableJar(Path project) {
         String artifactId = artifactId(project.resolve("pom.xml"));
         Path target = project.resolve("target");
+        if (!Files.isDirectory(target)) {
+            throw new CliException("Build output not found: " + target,
+                    "Run: javelin build (or mvn package) first.");
+        }
         try (var stream = Files.list(target)) {
             return stream
                     .filter(Files::isRegularFile)
@@ -113,9 +117,10 @@ final class ProjectLauncher {
                     .filter(path -> !path.getFileName().toString().startsWith("original-"))
                     .max(Comparator.comparingLong(path -> path.toFile().lastModified()))
                     .orElseThrow(() -> new CliException("Unable to find runnable jar in " + target,
-                            "Run: javelin --project " + project.getFileName() + " build"));
+                            "Run: javelin build (or mvn package) first."));
         } catch (IOException exception) {
-            throw new CliException("Unable to inspect build output: " + target);
+            throw new CliException("Unable to inspect build output: " + target,
+                    "Check the directory permissions or run: javelin build");
         }
     }
 

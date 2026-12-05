@@ -1,8 +1,15 @@
 package io.javelin.cli.output;
 
 import java.io.PrintWriter;
+import java.util.Locale;
 
 public final class ConsoleOutput {
+    private static final boolean WINDOWS = System.getProperty("os.name", "")
+            .toLowerCase(Locale.ROOT).contains("win");
+    private static final String SUCCESS_PREFIX = WINDOWS ? "[OK] " : "✔ ";
+    private static final String INFO_PREFIX = WINDOWS ? "[i] " : "ℹ ";
+    private static final String ERROR_PREFIX = WINDOWS ? "[x] " : "✘ ";
+
     private final PrintWriter out;
     private final boolean ansi;
 
@@ -16,11 +23,11 @@ public final class ConsoleOutput {
     }
 
     public void success(String message) {
-        line(color("32", "✔ ") + message);
+        line(color("32", SUCCESS_PREFIX) + message);
     }
 
     public void info(String message) {
-        line(color("36", "ℹ ") + message);
+        line(color("36", INFO_PREFIX) + message);
     }
 
     public void warn(String message) {
@@ -28,7 +35,7 @@ public final class ConsoleOutput {
     }
 
     public void error(String message) {
-        line(color("31", "✘ ") + message);
+        line(color("31", ERROR_PREFIX) + message);
     }
 
     public void line(String message) {

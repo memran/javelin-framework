@@ -65,7 +65,8 @@ public final class NewCommand extends AbstractCommand {
         if (template.includesFrontend()) {
             context.output().info("Next: cd " + name + " && npm install && npm run build");
         } else {
-            context.output().info("Next: cd " + name + " && javelin serve");
+            context.output().info("Next: cd " + name + " && javelin build");
+            context.output().info("Then: javelin serve");
         }
         context.output().info("Run 'javelin doctor' to verify the local environment.");
     }

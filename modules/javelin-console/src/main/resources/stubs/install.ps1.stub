@@ -18,7 +18,7 @@ Require-Command "mvn" "Install Maven 3.9+ and make sure mvn is available on PATH
 if (-not $SkipBuild) {
     Push-Location $Root
     try {
-        mvn test
+        mvn package
     } finally {
         Pop-Location
     }

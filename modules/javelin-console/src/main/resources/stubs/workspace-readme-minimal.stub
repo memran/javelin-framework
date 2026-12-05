@@ -5,8 +5,11 @@ A minimal Javelin application (`minimal` template).
 ## Run
 
 ```bash
+javelin build
 javelin serve
 ```
+
+`javelin build` packages the runnable jar in `target/` before the app starts.
 
 ## Layout
 

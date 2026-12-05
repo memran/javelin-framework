@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CommandGenerationTest {
@@ -180,6 +181,9 @@ final class CommandGenerationTest {
         assertTrue(Files.exists(project.resolve("Main.java")));
         assertTrue(Files.exists(project.resolve("install.sh")));
         assertTrue(Files.exists(project.resolve("install.ps1")));
+        assertTrue(Files.readString(project.resolve("install.sh")).contains("mvn package"));
+        assertTrue(Files.readString(project.resolve("install.ps1")).contains("mvn package"));
+        assertTrue(Files.readString(project.resolve("README.md")).contains("javelin serve"));
         assertTrue(Files.exists(project.resolve("app/controllers/HomeController.java")));
         assertTrue(Files.exists(project.resolve("app/validation/AdultAgeRule.java")));
         assertTrue(Files.exists(project.resolve("app/views")));
@@ -190,6 +194,36 @@ final class CommandGenerationTest {
         assertTrue(Files.exists(project.resolve("routes/web.java")));
         assertTrue(Files.exists(project.resolve("database/migrations")));
         assertTrue(Files.exists(project.resolve("modules")));
+    }
+
+    @Test
+    void backendTemplateDocumentsBuildBeforeServe() throws Exception {
+        Path root = Files.createTempDirectory("javelin-new-api");
+        StringWriter output = new StringWriter();
+        CommandContext context = new CommandContext(null, root, new ConsoleOutput(new PrintWriter(output, true), false));
+
+        int exit = new ConsoleKernel(context).run(new String[]{"new", "billing", "--template", "api"});
+
+        assertEquals(0, exit);
+        String readme = Files.readString(root.resolve("billing/README.md"));
+        assertTrue(readme.contains("javelin build"));
+        assertTrue(output.toString().contains("javelin build"));
+    }
+
+    @Test
+    void missingBuildOutputReportsBuildCommand() throws Exception {
+        Path project = Files.createTempDirectory("javelin-no-target");
+        Files.writeString(project.resolve("pom.xml"), """
+                <project>
+                    <artifactId>demo</artifactId>
+                </project>
+                """);
+
+        CliException exception = assertThrows(CliException.class,
+                () -> ProjectLauncher.run(new ProjectLauncher.Invocation(project, new String[]{"serve"})));
+
+        assertTrue(exception.getMessage().contains("Build output not found"));
+        assertTrue(exception.fix().contains("javelin build"));
     }
 
     @Test

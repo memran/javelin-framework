@@ -26,7 +26,13 @@ On Windows:
 .\install.ps1
 ```
 
-The installer checks Java and Maven, then runs `mvn test` inside the workspace.
+The installer checks Java and Maven, then runs `mvn package` inside the workspace. This compiles the app, runs the tests and produces the runnable jar in `target/`.
+
+Start it with:
+
+```bash
+javelin serve
+```
 
 ## Frontend assets
 

@@ -84,7 +84,7 @@ For watch mode: `npm run dev`, or `bun run dev:bun`.
 .\install.ps1         # Windows
 ```
 
-The workspace installer checks Java and Maven, then runs `mvn test`. Pass `--skip-build` / `-SkipBuild` to skip the test run.
+The workspace installer checks Java and Maven, then runs `mvn package`. This compiles the app, runs the tests, and creates the runnable jar in `target/`. Pass `--skip-build` / `-SkipBuild` to skip the build.
 
 > A released CLI generates a project that imports `javelin-bom:1.0.0` from Maven Central. If you use a source-built development CLI (`0.1.0-SNAPSHOT`), run `mvn install` once from the framework repository root first (see [Working on the framework from source](installation.md#working-on-the-framework-from-source)).
 
@@ -95,6 +95,8 @@ javelin serve
 ```
 
 Open <http://127.0.0.1:8080>. You should see the welcome page with working Tailwind styling and an Alpine.js click counter. `GET /health` returns `{"status":"ok"}`.
+
+If you change the app code, rebuild it with `javelin build` before restarting `serve`.
 
 For rebuild-on-change during development, use `javelin dev`.
 

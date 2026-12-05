@@ -162,7 +162,7 @@ javelin new my-app --template=web
 cd my-app
 ```
 
-The generated workspace includes its own `install.sh` / `install.ps1`. They check for JDK 25+ and Maven 3.9+, then run `mvn test`:
+The generated workspace includes its own `install.sh` / `install.ps1`. They check for JDK 25+ and Maven 3.9+, then run `mvn package`. This compiles the app, runs the tests, and creates the runnable jar in `target/`:
 
 ```bash
 ./install.sh
@@ -188,6 +188,8 @@ Then serve:
 ```bash
 javelin serve
 ```
+
+If you skipped the installer or changed the code, package the app first with `javelin build`. `serve` needs the runnable jar in `target/`.
 
 See the [Quick Start](quick-start.md) for the full first-app walkthrough.
 

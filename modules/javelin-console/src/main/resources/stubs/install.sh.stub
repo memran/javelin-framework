@@ -18,7 +18,7 @@ need_command java "Install Java 25+ and make sure java is available on PATH."
 need_command mvn "Install Maven 3.9+ and make sure mvn is available on PATH."
 
 if [ "$SKIP_BUILD" -eq 0 ]; then
-  (cd "$ROOT" && mvn test)
+  (cd "$ROOT" && mvn package)
 fi
 
 echo "Workspace ready."
