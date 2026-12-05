@@ -224,6 +224,7 @@
                             <autoPublish>true</autoPublish>
                             <waitUntil>published</waitUntil>
                             <skipPublishing>${central.skip}</skipPublishing>
+                            <checksums>required</checksums>
                         </configuration>
                     </plugin>
                 </plugins>
