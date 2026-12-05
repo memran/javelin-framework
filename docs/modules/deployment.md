@@ -100,6 +100,8 @@ Progress and validation failures can be inspected in the Central Portal's *Publi
 
 Central also enforces monthly per-organization limits on file count, release size and release count. The release profile passes `--no-fonts` to Javadoc because the JDK 25 doclet otherwise copies roughly 4 MB of DejaVu web fonts into every module's javadoc jar, which makes a full 35-module release exceed the default release-size budget. Check the organization's current usage at <https://central.sonatype.com/publishing/usage> before a large release, and contact `central-support@sonatype.com` if a legitimate release pattern needs a higher limit.
 
+To rebuild the native binaries for an existing release without publishing to Central, run the **Native CLI rebuild** workflow (`.github/workflows/native-rebuild.yml`) with the release version. It builds all five binaries, smoke-tests the generator commands, regenerates `checksums.txt` and signatures, and overwrites the assets on the matching GitHub Release. Maven Central artifacts are not touched.
+
 ## GitHub Pages website
 
 `site/` contains the project website (`index.html`, `404.html`, `robots.txt`, `sitemap.xml` and `assets/`). `.github/workflows/pages.yml` publishes it on every push to `main` and copies the root `install.sh` / `install.ps1` into the site so the one-line commands are served from the same repository:

@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "docs/modules/deployment.md": {
-    "mtime": 1796449914.6204677,
-    "seen": 1796449924.3403563,
-    "ast_hash": "86255155e14dcdd59fd41b21ce076f0e",
+    "mtime": 1796452834.5467236,
+    "seen": 1796452846.8383057,
+    "ast_hash": "47b60c074b3c901933fed070ae066bc8",
     "semantic_hash": ""
   },
   "docs/modules/observability.md": {
@@ -3189,6 +3189,12 @@
     "mtime": 1796450784.676933,
     "seen": 1796450923.2746608,
     "ast_hash": "f13cd8ce177e4498599acf7c51c4bec2",
+    "semantic_hash": ""
+  },
+  ".github/workflows/native-rebuild.yml": {
+    "mtime": 1796451967.783385,
+    "seen": 1796452846.837432,
+    "ast_hash": "2403dba4073338b71a2dec02b7776835",
     "semantic_hash": ""
   }
 }
