@@ -1,0 +1,117 @@
+name: Native CLI rebuild
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to embed in the native binaries
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: javelin-linux-x86_64
+          - os: ubuntu-24.04-arm
+            asset: javelin-linux-aarch64
+          - os: macos-15-intel
+            asset: javelin-macos-x86_64
+          - os: macos-15
+            asset: javelin-macos-aarch64
+          - os: windows-latest
+            asset: javelin-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up GraalVM Native Image
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          components: native-image
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+      - name: Set version
+        shell: bash
+        run: mvn -B -q versions:set -DnewVersion="${{ inputs.version }}" -DgenerateBackupPoms=false
+      - name: Build native CLI
+        shell: bash
+        run: mvn -B -pl :javelin-console -am package -Pnative -DskipTests
+      - name: Stage binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ -f modules/javelin-console/target/javelin.exe ]; then
+            cp modules/javelin-console/target/javelin.exe "dist/${{ matrix.asset }}"
+          else
+            cp modules/javelin-console/target/javelin "dist/${{ matrix.asset }}"
+          fi
+          chmod +x "dist/${{ matrix.asset }}" || true
+          "dist/${{ matrix.asset }}" --version
+      - name: Smoke-test native generators
+        shell: bash
+        run: |
+          BIN="$PWD/dist/${{ matrix.asset }}"
+          mkdir -p native-e2e
+          cd native-e2e
+          "$BIN" new smoke-app --template=web
+          test -f smoke-app/pom.xml
+          test -f smoke-app/Main.java
+          test -f smoke-app/app/controllers/HomeController.java
+          cd smoke-app
+          "$BIN" make:controller User
+          test -f app/controllers/UserController.java
+          "$BIN" make:migration create_users_table
+          ls database/migrations/*.yml >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: error
+
+  package:
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Add template archives
+        shell: bash
+        run: |
+          VERSION="${{ inputs.version }}"
+          for template in api minimal saas web; do
+            curl -fsSL "https://github.com/${{ github.repository }}/releases/download/v$VERSION/javelin-templates-$VERSION-$template.zip" \
+              -o "dist/javelin-templates-$VERSION-$template.zip"
+          done
+      - name: Generate checksums and signatures
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          cd dist
+          sha256sum javelin-* > checksums.txt
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          for file in javelin-* checksums.txt; do
+            [ -f "$file" ] || continue
+            case "$file" in *.asc) continue ;; esac
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --armor --detach-sign --output "$file.asc" "$file"
+          done
+          ls -lh
+      - name: Replace release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ inputs.version }}" dist/* --clobber
