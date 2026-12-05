@@ -349,6 +349,8 @@ final class CommandGenerationTest {
         assertTrue(appYaml.contains("request_logging: true"));
         assertTrue(appYaml.contains("correlation_id_header: X-Correlation-ID"));
         assertTrue(appYaml.contains("redact_keys:"));
+        assertTrue(appYaml.contains("dromara:"));
+        assertTrue(appYaml.contains("storage: WARN"));
 
         String generatedPom = Files.readString(project.resolve("pom.xml"));
         assertTrue(generatedPom.contains("javelin-bom"));
@@ -373,10 +375,12 @@ final class CommandGenerationTest {
         assertTrue(generatedPom.contains("javelin-observability"));
         assertTrue(generatedPom.contains("javelin-deployment"));
         assertTrue(generatedPom.contains("<include>errors/**</include>"));
-        assertTrue(Files.exists(project.resolve("logback.xml")));
-        assertTrue(Files.exists(project.resolve("logback-prod.xml")));
-        assertTrue(Files.readString(project.resolve("logback-prod.xml"))
-                .contains("io.javelin.log.slf4j.JsonLogEncoder"));
+        String logback = Files.readString(project.resolve("logback.xml"));
+        String logbackProd = Files.readString(project.resolve("logback-prod.xml"));
+        assertTrue(logback.contains("<charset>${stdout.encoding:-UTF-8}</charset>"));
+        assertTrue(logback.contains("org.dromara.x.file.storage"));
+        assertTrue(logbackProd.contains("org.dromara.x.file.storage"));
+        assertTrue(logbackProd.contains("io.javelin.log.slf4j.JsonLogEncoder"));
         assertTrue(Files.exists(project.resolve("errors/500.html")));
         assertTrue(Files.readString(project.resolve("Dockerfile")).contains("COPY errors ./errors"));
         String buildScript = Files.readString(project.resolve("build.sh"));

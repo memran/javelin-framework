@@ -22,6 +22,9 @@
     <logger name="org.xnio" level="WARN"/>
     <logger name="org.jboss.threads" level="WARN"/>
 
+    <!-- x-file-storage logs disk setup at INFO in Chinese on every boot. -->
+    <logger name="org.dromara.x.file.storage" level="WARN"/>
+
     <root level="${LOG_LEVEL:-INFO}">
         <appender-ref ref="CONSOLE_JSON"/>
         <appender-ref ref="FILE"/>

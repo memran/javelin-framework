@@ -231,6 +231,9 @@ docker compose -f demo-app/docker-compose.yml down
 | `APP_ENV=prod` behaves like dev | BOM or typo in `.env` | Write `.env` as plain UTF-8; values `prod`/`production` select production |
 | Port 8080 already in use | Another process owns the port | Change `SERVER_PORT` in `.env` or stop the other process |
 | `Connection refused` to Valkey/NATS | Providers active without servers | Start the Compose services, or set `CACHE_DRIVER=memory` / `QUEUE_DRIVER=none` locally |
+| Startup logs show `σèáΦ╜╜µ£¼σ£░...` | Old `logback.xml` forces UTF-8 while the Windows console uses its active code page | Add `<charset>${stdout.encoding:-UTF-8}</charset>` inside the console encoder, or copy the current `logback.xml` from a freshly generated workspace |
+| `java.lang.Error: Unresolved compilation problem` at startup | An IDE compiled a broken class into `target/classes` and Maven reused it | Run `mvn clean package` (or delete `target/`) and rebuild |
+| Chinese `x-file-storage` lines at startup | The storage library logs disk setup at INFO | Generated projects set `org.dromara.x.file.storage` to WARN; add that logger to an older `logback.xml` or set `log.level.org.dromara.x.file.storage: WARN` in `config/app.yaml` |
 
 ## 7. Updating
 

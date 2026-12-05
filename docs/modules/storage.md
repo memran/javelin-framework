@@ -62,6 +62,20 @@ storage:
 
 MinIO and S3 disks use the same `Disk` API; the AWS S3 and MinIO SDKs are bundled with this module.
 
+## Startup logging
+
+The bundled x-file-storage library logs platform setup at `INFO` in Chinese. Generated projects set `org.dromara.x.file.storage` to `WARN` in `logback.xml`, `logback-prod.xml` and `config/app.yaml`, so normal startup stays quiet. To inspect disk setup temporarily, raise the logger in `config/app.yaml`:
+
+```yaml
+log:
+  level:
+    org:
+      dromara:
+        x:
+          file:
+            storage: INFO
+```
+
 ## Safety
 
 - Every path is normalized; `..` segments are rejected, and backslashes are treated as separators.

@@ -113,6 +113,10 @@ log:
       netty: WARN
     org:
       xnio: WARN
+      dromara:
+        x:
+          file:
+            storage: WARN
 
 errors:
   redact: true

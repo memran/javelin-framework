@@ -1,6 +1,9 @@
 <configuration>
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
+            <!-- Logback encodes console bytes itself, so match the terminal
+                 instead of forcing UTF-8 and producing mojibake on Windows. -->
+            <charset>${stdout.encoding:-UTF-8}</charset>
             <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
@@ -12,6 +15,10 @@
     <logger name="io.undertow" level="WARN"/>
     <logger name="org.xnio" level="WARN"/>
     <logger name="org.jboss.threads" level="WARN"/>
+
+    <!-- x-file-storage logs disk setup at INFO in Chinese on every boot.
+         Keep startup quiet unless storage debugging is explicitly enabled. -->
+    <logger name="org.dromara.x.file.storage" level="WARN"/>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>

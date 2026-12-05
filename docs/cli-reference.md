@@ -551,7 +551,7 @@ javelin test -Dtest=UserControllerTest
 
 ## build — Package the application
 
-Builds the project into a runnable JAR with `mvn package -DskipTests`.
+Builds the project into a runnable JAR with `mvn package`. This compiles the app and runs its tests.
 
 ```bash
 javelin build
@@ -562,7 +562,7 @@ javelin build
 [INFO] BUILD SUCCESS
 ```
 
-The command skips tests for speed. Run `mvn package` directly when you also want the test phase, or use the workspace `install.sh` / `install.ps1`, which runs the full package lifecycle.
+Run `mvn clean package` when `target/classes` contains stale classes from an IDE. For a faster build without tests, run `mvn package -DskipTests` directly.
 
 ---
 

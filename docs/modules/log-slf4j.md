@@ -88,6 +88,8 @@ The plain `Logger` contract is unchanged, so existing implementations keep worki
 
 Invalid level names fail fast with a clear error.
 
+Generated `logback.xml` configures the console encoder with `<charset>${stdout.encoding:-UTF-8}</charset>`, so log bytes match the active terminal code page instead of producing mojibake on Windows. `logback-prod.xml` keeps UTF-8 JSON for files and log collectors.
+
 ## RequestLoggingMiddleware
 
 The provider registers the middleware automatically when `log.request_logging` is enabled. It:
