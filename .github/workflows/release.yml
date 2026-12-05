@@ -128,6 +128,22 @@ jobs:
           fi
           chmod +x "dist/${{ matrix.asset }}" || true
           "dist/${{ matrix.asset }}" --version
+      - name: Smoke-test native generators
+        shell: bash
+        run: |
+          BIN="$PWD/dist/${{ matrix.asset }}"
+          mkdir -p native-e2e
+          cd native-e2e
+          "$BIN" --version
+          "$BIN" new smoke-app --template=web
+          test -f smoke-app/pom.xml
+          test -f smoke-app/Main.java
+          test -f smoke-app/app/controllers/HomeController.java
+          cd smoke-app
+          "$BIN" make:controller User
+          test -f app/controllers/UserController.java
+          "$BIN" make:migration create_users_table
+          ls database/migrations/*.yml >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: cli-${{ matrix.asset }}

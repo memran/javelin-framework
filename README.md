@@ -101,7 +101,8 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 ## Documentation
 
 - [Quick Start](docs/quick-start.md) — create and run your first app
-- [Installation](docs/installation.md) — prerequisites, CLI install, local artifacts, troubleshooting
+- [Installation](docs/installation.md) — prerequisites, CLI install, Maven Central/BOM, troubleshooting
+- [Development setup](docs/installation.md#working-on-the-framework-from-source) — build from source, run tests and the demo app
 - [Architecture](docs/architecture.md) — design principles and module dependency graph
 - [Exception handling](docs/modules/exception.md) — global handler, error pages and redaction
 - [Security](docs/modules/security.md) — CORS, CSRF, sessions, JWT and password strategies
@@ -193,9 +194,9 @@ The starter validation example is customizable too: `javelin new crm-app --valid
 
 ## Install
 
-From the repository root, install the local `javelin` command with one line.
+Install the published `javelin` CLI with one line.
 
-Linux/macOS one-line install (also the command to publish on the website):
+Linux/macOS:
 
 ```bash
 curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
@@ -207,34 +208,60 @@ Windows PowerShell:
 irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
-The installers download a checksum-verified GraalVM native CLI, install it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), add it to the user PATH and verify with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade or `--uninstall` to remove it. No JVM is needed for the CLI; generated apps need Java 25+. From a source checkout, use `scripts/dev-install.sh` / `scripts/dev-install.ps1` instead.
+The installer detects the OS and CPU, downloads the matching GraalVM native binary from the latest GitHub Release, verifies its SHA-256 checksum, installs it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), adds that directory to the user PATH and verifies with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade, `--uninstall` to remove it, or `JAVELIN_VERSION=v1.0.0` to pin a release. No JVM is needed for the CLI; generated apps need Java 25+ and Maven 3.9+.
 
 Verify:
 
 ```bash
+javelin --version
 javelin --help
-javelin new myapp --template=api
+javelin doctor
 ```
 
-After changing CLI source, rebuild the CLI jar (or use `-Pnative` with GraalVM for a native binary):
+### From a source checkout
+
+Build the development CLI from this repository. The launcher uses the current `0.1.0-SNAPSHOT` build and requires Java 25+:
+
+```bash
+scripts/dev-install.sh
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-install.ps1
+```
+
+Run the framework test suite with `mvn verify`. After changing CLI source, rebuild the console jar:
 
 ```bash
 mvn -pl :javelin-console -am package -DskipTests
 ```
 
-When you generate a new workspace with `javelin new <name>`, use the workspace-local installer inside that app directory:
+For a native CLI build, use GraalVM with `native-image`:
 
 ```bash
-cd <name>
+mvn -pl :javelin-console -am package -Pnative -DskipTests
+```
+
+See [Installation](docs/installation.md#working-on-the-framework-from-source) for installing the framework into the local Maven repository and running the demo app.
+
+### Create a workspace
+
+```bash
+javelin new myapp --template=api
+cd myapp
+```
+
+Generated workspaces include their own `install.sh` / `install.ps1`, which check Java and Maven and run `mvn test`:
+
+```bash
 ./install.sh
 ```
 
-On Windows:
-
 ```powershell
-cd <name>
 .\install.ps1
 ```
+
+With a released CLI, the generated POM resolves Javelin from Maven Central through `javelin-bom`; no framework install is needed. A development CLI (`0.1.0-SNAPSHOT`) requires the source build in your local Maven repository.
 
 ## Boot Flow
 

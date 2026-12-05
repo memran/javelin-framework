@@ -86,3 +86,34 @@ jobs:
           java -jar "$JAR" module:remove mail
           java -jar "$JAR" doctor
           java -jar "$JAR" logs --lines 5 --path config/app.yaml
+
+  native-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up GraalVM Native Image
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          components: native-image
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+      - name: Build native CLI
+        run: mvn -B -pl :javelin-console -am package -Pnative -DskipTests
+      - name: Smoke-test native generators
+        shell: bash
+        run: |
+          BIN="$PWD/modules/javelin-console/target/javelin"
+          mkdir -p native-e2e
+          cd native-e2e
+          "$BIN" --version
+          "$BIN" new smoke-app --template=web
+          test -f smoke-app/pom.xml
+          test -f smoke-app/Main.java
+          test -f smoke-app/app/controllers/HomeController.java
+          cd smoke-app
+          "$BIN" make:controller User
+          test -f app/controllers/UserController.java
+          "$BIN" make:migration create_users_table
+          ls database/migrations/*.yml >/dev/null

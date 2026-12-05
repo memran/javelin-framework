@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796410129.7887568,
-    "seen": 1796410394.0239532,
-    "ast_hash": "14d2f6c4999845277b827fd9ccfa0460",
+    "mtime": 1796450495.8650992,
+    "seen": 1796450923.2753468,
+    "ast_hash": "4b43ca6f34244c90dd6a58cd5ffe47c3",
     "semantic_hash": ""
   },
   "agents.md": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1795710643.5174062,
-    "seen": 1795710968.7050707,
-    "ast_hash": "825f83a4256df2fdc1d98700bedba2de",
+    "mtime": 1796450613.1802094,
+    "seen": 1796450923.2753518,
+    "ast_hash": "cc094382433d5480f6b8a1bfe4798512",
     "semantic_hash": ""
   },
   "docs/application-flow.md": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "docs/cli-reference.md": {
-    "mtime": 1796410160.880065,
-    "seen": 1796410394.0239658,
-    "ast_hash": "1dfc1f11786133e7aabc83985e7fe892",
+    "mtime": 1796450532.514934,
+    "seen": 1796450923.2753556,
+    "ast_hash": "afc17a7a81114b4d91730f797ada18bd",
     "semantic_hash": ""
   },
   "docs/deployment.md": {
@@ -1536,15 +1536,15 @@
     "semantic_hash": ""
   },
   "docs/installation.md": {
-    "mtime": 1796410129.7500017,
-    "seen": 1796410394.0239697,
-    "ast_hash": "700f4b2ac190804459a4065b2cedc979",
+    "mtime": 1796450585.9437468,
+    "seen": 1796450923.2753577,
+    "ast_hash": "406d57eac19f3c65cce67c79fcbaf635",
     "semantic_hash": ""
   },
   "docs/quick-start.md": {
-    "mtime": 1796410129.751001,
-    "seen": 1796410394.0240402,
-    "ast_hash": "8007647b475defc4083b611da7a3b8a6",
+    "mtime": 1796450561.9057603,
+    "seen": 1796450923.2753978,
+    "ast_hash": "cf3637df34e1be802f5f49a8c330764a",
     "semantic_hash": ""
   },
   "modules/javelin-http-common/src/main/java/io/javelin/http/common/HttpTimeoutConfig.java": {
@@ -2748,15 +2748,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796351963.3458743,
-    "seen": 1796351996.6071012,
-    "ast_hash": "88be3554267b896028a1ae78d4ecbb41",
+    "mtime": 1796450831.200469,
+    "seen": 1796450923.2743602,
+    "ast_hash": "d4f5850b6a670796e69ddad393d336c6",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1796410129.5182328,
-    "seen": 1796410394.0233443,
-    "ast_hash": "41e77979c971d22a606ac96e911b171e",
+    "mtime": 1796450831.200469,
+    "seen": 1796450923.2743764,
+    "ast_hash": "55e71637a693c81a3ba67722cb3938fc",
     "semantic_hash": ""
   },
   "modules/javelin-console/src/main/java/io/javelin/cli/commands/BenchCommand.java": {
@@ -3183,6 +3183,12 @@
     "mtime": 1796407147.0117083,
     "seen": 1796407488.4403381,
     "ast_hash": "037a098fe7011761eaa592da3048d35c",
+    "semantic_hash": ""
+  },
+  "modules/javelin-console/src/test/java/io/javelin/cli/NativeImageConfigTest.java": {
+    "mtime": 1796450784.676933,
+    "seen": 1796450923.2746608,
+    "ast_hash": "f13cd8ce177e4498599acf7c51c4bec2",
     "semantic_hash": ""
   }
 }

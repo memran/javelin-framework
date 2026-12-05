@@ -72,7 +72,7 @@ Templates:
 | `minimal` | The smallest compiling app: config, one JSON handler, routes and tests |
 | `saas` | The `web` set plus a dashboard route/view and an example `BillingProvider` |
 
-Every template produces a project that compiles and runs with `javelin serve` once the framework artifacts are installed.
+Every template produces a project that compiles and runs with `javelin serve`. A released CLI resolves framework dependencies from Maven Central; a source-built development CLI (`0.1.0-SNAPSHOT`) requires the framework artifacts to be installed locally.
 
 The `package.json` scripts run with either `npm` or `bun`. For watch mode use `npm run dev`, or `bun run dev:bun` when only bun is installed. The Dockerfile builds assets with npm for reproducible images; locally either runtime works.
 
@@ -120,7 +120,7 @@ javelin dev
 [dev] Starting server...
 Javelin running at http://127.0.0.1:8080
 [dev] Watching for changes...
-[dev] Change detected: src/main/java/app/controllers/HomeController.java
+[dev] Change detected: app/controllers/HomeController.java
 [dev] Rebuilding...
 [dev] Restarting server...
 Javelin running at http://127.0.0.1:8080
@@ -137,10 +137,10 @@ javelin make:controller UserController
 ```
 
 ```
-Created: src/main/java/app/controllers/UserController.java
+Controller created: app/controllers/UserController.java
 ```
 
-Generated file (`src/main/java/app/controllers/UserController.java`):
+Generated file (`app/controllers/UserController.java`):
 
 ```java
 package app.controllers;
@@ -183,10 +183,10 @@ javelin make:model Product
 ```
 
 ```
-Created: src/main/java/app/models/Product.java
+Model created: app/models/Product.java
 ```
 
-Generated file (`src/main/java/app/models/Product.java`):
+Generated file (`app/models/Product.java`):
 
 ```java
 package app.models;
@@ -225,7 +225,7 @@ javelin make:service PaymentService
 ```
 
 ```
-Created: src/main/java/app/services/PaymentService.java
+Service created: app/services/PaymentService.java
 ```
 
 ```java
@@ -336,8 +336,8 @@ javelin module:list
 ```bash
 javelin module:add mail
 javelin module:add com.example:billing:1.2.0
-javelin module:add queue-nats --version 0.1.0-SNAPSHOT --no-resolve
-javelin module:update mail --version 0.1.0-SNAPSHOT
+javelin module:add queue-nats --version 1.0.0 --no-resolve
+javelin module:update mail --version 1.0.0
 javelin module:remove mail
 ```
 
@@ -735,7 +735,7 @@ javelin version
 ```
 
 ```
-Javelin Framework 0.1.0-SNAPSHOT
+Javelin CLI 1.0.0
 ```
 
 ```bash
@@ -743,7 +743,7 @@ javelin --version
 ```
 
 ```
-0.1.0-SNAPSHOT
+Javelin CLI 1.0.0
 ```
 
 ---

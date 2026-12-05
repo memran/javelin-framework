@@ -2,8 +2,9 @@
 
 This folder documents the public API of each Javelin module with small usage examples and short function-usage notes.
 
-- [Installation](installation.md) — Prerequisites, CLI install, local artifacts, Docker, troubleshooting
 - [Quick Start](quick-start.md) — Create, build and run your first Javelin app
+- [Installation](installation.md) — Prerequisites, CLI install, Maven Central/BOM, Docker, troubleshooting
+- [Development setup](installation.md#working-on-the-framework-from-source) — Build the framework from source, run tests and the demo app
 - [Observability](modules/observability.md) — health, readiness, metrics, tracing and pool monitoring
 - [Deployment](deployment.md) — production tuning, Docker, proxies, health checks, benchmarks
 - [Provider Loader](modules/provider-loader.md) — manifests, compatibility checks, conflict reports and install
@@ -12,7 +13,6 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Application Flow](application-flow.md) — Boot sequence, HTTP request lifecycle, middleware pipeline, console command flow, container resolution
 - [Module Authoring](module-authoring.md) — How to create, structure, test, and integrate a Javelin module
 - [CLI Reference](cli-reference.md) — Every `javelin` command with examples and output
-- [Deployment](deployment.md) — Production tuning, Docker Compose, reverse proxy, health checks
 
 ## Module Index
 
@@ -52,7 +52,7 @@ This folder documents the public API of each Javelin module with small usage exa
 
 If you are new to Javelin:
 
-1. Follow the [Quick Start](quick-start.md) for a working app, or [Installation](installation.md) for detailed setup.
+1. Follow the [Quick Start](quick-start.md) for a working app, or [Installation](installation.md) for detailed setup. To work on Javelin itself, see [Working on the framework from source](installation.md#working-on-the-framework-from-source) and [Build And Test](../README.md#build-and-test).
 2. Start with [Architecture](architecture.md) to understand the module system and design philosophy.
 3. Read [Core](modules/core.md) for all foundational contracts.
 4. Read [Starter](modules/starter.md) for the default boot path and entry point.

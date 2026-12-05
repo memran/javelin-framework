@@ -1,39 +1,46 @@
 # Quick Start
 
-This gets you from zero to a running Javelin app in a few minutes. For detailed setup and troubleshooting, see the [Installation Guide](installation.md).
+This gets you from zero to a running Javelin app in a few minutes. It uses the released CLI and Maven Central artifacts; to build the framework itself, see [Working on the framework from source](installation.md#working-on-the-framework-from-source). For detailed setup and troubleshooting, see the [Installation Guide](installation.md).
 
 ## 1. Prerequisites
 
 - **JDK 25+** (`java -version`, with `JAVA_HOME` set)
 - **Maven 3.9+** (`mvn -v`)
-- Optional: **npm** or **bun** for frontend assets, **Docker** for the full Compose stack
+- Optional: **npm** or **bun** for frontend assets (`web` and `saas` templates), **Docker** for the full Compose stack
 
 ## 2. Install the CLI
 
-From this repository root:
+The published CLI is a self-contained GraalVM native executable. Install it with one line:
 
 ```bash
 # macOS / Linux
-sh ./install.sh
+curl -fsSL https://memran.github.io/javelin-framework/install.sh | sh
 ```
 
 ```powershell
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
 Open a new terminal and verify:
 
 ```bash
-javelin --help
+javelin --version   # Javelin CLI 1.0.0
+javelin doctor
 ```
+
+The installer detects the OS and CPU, downloads the matching binary from the latest GitHub Release, verifies its SHA-256 checksum, installs it under `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), and adds that directory to your user PATH. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade, `--uninstall` to remove it, or `JAVELIN_VERSION=v1.0.0` to pin a release.
+
+Working from a source checkout? Use `scripts/dev-install.sh` or `scripts/dev-install.ps1` instead; see [Building the CLI from a checkout](installation.md#building-the-cli-from-a-checkout).
 
 ## 3. Create an app
 
 ```bash
-javelin new my-app
+javelin new my-app --template=web
 cd my-app
 ```
+
+The templates are `web` (default), `api`, `minimal` and `saas`. `web` and `saas` include Pebble views, Tailwind/Alpine assets and Docker scaffolding; `api` and `minimal` are backend-only.
 
 This generates a flat Maven workspace — no `src/` tree:
 
@@ -52,7 +59,11 @@ my-app/
 
 Useful flags: `--validation-rule TeenAge` changes the generated starter rule, and `--force` allows writing into an existing directory.
 
+The generated `pom.xml` imports `io.github.memran:javelin-bom` at the CLI version (1.0.0 for this release) and declares Javelin modules without versions. Maven resolves them from Maven Central, so no local framework install is required.
+
 ## 4. Build the frontend assets
+
+Only the `web` and `saas` templates include a frontend; skip this section for `api` and `minimal`.
 
 The welcome page uses the locally built Tailwind CSS and Alpine.js bundle — there is no CDN reference.
 
@@ -75,7 +86,7 @@ For watch mode: `npm run dev`, or `bun run dev:bun`.
 
 The workspace installer checks Java and Maven, then runs `mvn test`. Pass `--skip-build` / `-SkipBuild` to skip the test run.
 
-> The generated POM references `io.github.memran:javelin-starter:0.1.0-SNAPSHOT`. If that artifact is not in your local Maven repository, run `mvn install` once from this framework repository root first (see [Installation](installation.md#3-make-the-framework-artifacts-available)).
+> A released CLI generates a project that imports `javelin-bom:1.0.0` from Maven Central. If you use a source-built development CLI (`0.1.0-SNAPSHOT`), run `mvn install` once from the framework repository root first (see [Working on the framework from source](installation.md#working-on-the-framework-from-source)).
 
 ## 6. Run the app
 
@@ -84,6 +95,8 @@ javelin serve
 ```
 
 Open <http://127.0.0.1:8080>. You should see the welcome page with working Tailwind styling and an Alpine.js click counter. `GET /health` returns `{"status":"ok"}`.
+
+For rebuild-on-change during development, use `javelin dev`.
 
 Press Ctrl+C to stop; the runtime shutdown hook now closes the HTTP server, cache and queue clients.
 
@@ -125,15 +138,15 @@ Edit the sources, rebuild with `build.sh`, and refresh. The welcome page links t
 
 ## 10. Full stack with Docker (optional)
 
-The generated `docker-compose.yml` starts the app, PostgreSQL, Valkey and NATS with JetStream. The Compose environment selects the `valkey` cache and `nats` queue providers.
+The `web` and `saas` templates include a `docker-compose.yml` that starts the app, PostgreSQL, Valkey and NATS with JetStream. The Compose environment selects the `valkey` cache and `nats` queue providers.
 
-For the generated app's own Compose file, run from the app directory:
+From the generated app directory:
 
 ```bash
 docker compose up --build
 ```
 
-Because `0.1.0-SNAPSHOT` is not published, this requires framework artifacts reachable from the image's Maven repository. To try the stack against this repository's source instead, build the demo-app stack from the repo root:
+Because the app uses the released 1.0.0 BOM, the image resolves Javelin from Maven Central and needs no local framework artifacts. Docker builds for `0.1.0-SNAPSHOT` apps need those artifacts inside the build; for local framework development, use the repository demo stack instead:
 
 ```bash
 docker compose -f demo-app/docker-compose.yml up --build
@@ -150,7 +163,7 @@ The generated `nginx.conf` / `Caddyfile` forward `X-Forwarded-*` headers, and th
 
 ## Next reading
 
-- [Installation Guide](installation.md) — prerequisites, CLI install, local artifact install, troubleshooting
+- [Installation Guide](installation.md) — prerequisites, CLI install, Maven Central/BOM, source builds, troubleshooting
 - [CLI Reference](cli-reference.md) — every command and its output
 - [Core](modules/core.md) — container, providers, routing, request/response
 - [Cache Valkey](modules/cache-valkey.md) and [Queue NATS](modules/queue-nats.md) — backend adapters
