@@ -8,6 +8,12 @@ import io.javelin.core.TransactionCallback;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 public final class JdbcDatabase implements Database {
     private final HikariDataSource dataSource;
@@ -48,6 +54,33 @@ public final class JdbcDatabase implements Database {
     @Override
     public int execute(String sql) {
         return timer.measure(sql, () -> executeInternal(sql));
+    }
+
+    @Override
+    public List<Map<String, Object>> select(String sql, List<Object> bindings) {
+        Objects.requireNonNull(sql, "sql");
+        Objects.requireNonNull(bindings, "bindings");
+        List<Object> copy = new ArrayList<>(bindings);
+        return timer.measure(sql, () -> selectInternal(sql, copy));
+    }
+
+    private List<Map<String, Object>> selectInternal(String sql, List<Object> bindings) {
+        Connection connection = null;
+        try {
+            connection = connection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                for (int i = 0; i < bindings.size(); i++) {
+                    statement.setObject(i + 1, bindings.get(i));
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    return JdbcRows.read(resultSet);
+                }
+            }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Select failed", exception);
+        } finally {
+            closeIfNeeded(connection);
+        }
     }
 
     private int executeInternal(String sql) {

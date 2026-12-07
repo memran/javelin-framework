@@ -39,10 +39,19 @@ long newId = db.table("users").insert(Map.of("name", "Alice", "email", "alice@ex
 int updated = db.table("users").where("id", 1).update(Map.of("name", "Bob"));
 
 // Delete
-int deleted = db.table("users").where("id", 1").delete();
+int deleted = db.table("users").where("id", 1).delete();
 
-// Raw SQL (used by migration runner)
+// Raw SQL (DDL / migration runner only; values cannot be bound here)
 int affected = db.execute("DELETE FROM sessions WHERE expires < NOW()");
+
+// Raw parameterized SQL (values are bound, never concatenated)
+List<Map<String, Object>> rows = db.select(
+    "select id, email from users where active = ?", List.of(true));
+
+// Typed mapping without an ORM: you own the lambda, no reflection
+List<String> emails = db.select(
+    "select email from users where active = ?", List.of(true),
+    row -> (String) row.get("email"));
 
 // Transactions
 String result = db.transaction(database -> {
@@ -64,13 +73,29 @@ QueryBuilder qb = db.table("products");
 
 // Filter
 qb.where("category", "electronics");
-qb.where("price", 100); // adds to WHERE clause
+qb.where("price", 100); // adds to WHERE clause (ANDed)
+qb.whereIn("status", List.of("active", "trial"));
+qb.whereNull("deleted_at");
+qb.whereNotNull("email");
+
+// Projection, ordering and slicing
+qb.select("id", "name", "price");
+qb.orderBy("price");       // ascending
+qb.orderByDesc("created_at");
+qb.limit(20).offset(40);
 
 // Single result
 Optional<Map<String, Object>> product = qb.first();
 
 // Multiple results
 List<Map<String, Object>> products = qb.get();
+
+// Aggregates
+long total = db.table("products").where("category", "electronics").count();
+boolean any = db.table("products").where("category", "electronics").exists();
+
+// Lookup by primary key
+Optional<Map<String, Object>> row = db.table("products").find(7L);
 
 // Paginated results
 List<Map<String, Object>> page = qb.paginate(1, 10); // page 1, 10 per page
@@ -85,13 +110,23 @@ int updated = qb.update(Map.of("price", 12.99));
 int deleted = qb.delete();
 ```
 
-- `builder.where(column, value)` -- adds a WHERE condition. Can be called multiple times (conditions are ANDed).
+- `builder.where(column, value)` -- adds a `column = ?` condition. Can be called multiple times (conditions are ANDed).
+- `builder.whereIn(column, values)` -- adds a `column IN (...)` condition. Rejects an empty list.
+- `builder.whereNull(column)` / `builder.whereNotNull(column)` -- adds an `IS NULL` / `IS NOT NULL` condition.
+- `builder.select(columns...)` -- narrows the returned columns (default `*`).
+- `builder.orderBy(column)` / `builder.orderByDesc(column)` -- orders ascending / descending. Repeat for secondary keys.
+- `builder.limit(n)` / `builder.offset(n)` -- caps / skips rows for `get()`. `first()` always applies `LIMIT 1`; `paginate()` overrides both.
 - `builder.first()` -- returns the first matching row as `Optional<Map<String, Object>>`.
 - `builder.get()` -- returns all matching rows as `List<Map<String, Object>>`.
+- `builder.count()` -- returns the matching row count via `SELECT COUNT(*)`.
+- `builder.exists()` -- returns true when at least one row matches via a `LIMIT 1` query.
+- `builder.find(id)` -- shortcut for `where("id", id).first()`.
 - `builder.paginate(page, perPage)` -- returns a page of results using LIMIT/OFFSET.
 - `builder.insert(values)` -- inserts a row and returns the generated key.
 - `builder.update(values)` -- updates matching rows and returns the count.
 - `builder.delete()` -- deletes matching rows and returns the count.
+
+Table, column and ordering identifiers are validated (`[A-Za-z_][A-Za-z0-9_]*`, with `.` for `table.column` and `*` for `select("*")`) and rejected with `IllegalArgumentException`; values are always bound through prepared statements, never concatenated.
 
 ## MigrationRunner
 

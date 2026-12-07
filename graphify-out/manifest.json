@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/Database.java": {
-    "mtime": 1777640277.658708,
-    "seen": 1795452651.01345,
-    "ast_hash": "eb780fd3ae82761ee69cf27be2d97ce3",
+    "mtime": 1796624631.2904205,
+    "seen": 1796624772.4491367,
+    "ast_hash": "c78f80e54c1ddc31718c96f53d0ad2c5",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/DefaultExceptionHandler.java": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/QueryBuilder.java": {
-    "mtime": 1777064642.5534475,
-    "seen": 1795452651.0134637,
-    "ast_hash": "0c5195e1e70e29512dd8a02120700352",
+    "mtime": 1796624628.0314488,
+    "seen": 1796624772.449158,
+    "ast_hash": "269ad0811197c72e54b5da2755df95e9",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/RedirectResponse.java": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcDatabase.java": {
-    "mtime": 1795549472.026997,
-    "seen": 1795549878.167974,
-    "ast_hash": "d092c66dc11c30b6bf93d5d079179c56",
+    "mtime": 1796624667.0959947,
+    "seen": 1796624772.4492176,
+    "ast_hash": "055f15bd3d182641f6f60872e8db5146",
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcDatabaseServiceProvider.java": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcQueryBuilder.java": {
-    "mtime": 1795549108.0473998,
-    "seen": 1795549878.1679773,
-    "ast_hash": "aa1baf25fa37d6b5bdcad78f38f6c020",
+    "mtime": 1796624658.2336645,
+    "seen": 1796624772.4492195,
+    "ast_hash": "ed587925aeb125fdb2bfa4f27dbfdfa1",
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/MigrationRunner.java": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "docs/modules/db-jdbc.md": {
-    "mtime": 1796621037.7143455,
-    "seen": 1796621298.3263128,
-    "ast_hash": "ee2baa525528c44b2b017f319fb1f824",
+    "mtime": 1796624752.9536715,
+    "seen": 1796624772.4495344,
+    "ast_hash": "7332fc8883e5cab22a52fb1247e51567",
     "semantic_hash": ""
   },
   "docs/modules/http-jdk.md": {
@@ -1542,9 +1542,9 @@
     "semantic_hash": ""
   },
   "docs/quick-start.md": {
-    "mtime": 1796623283.417876,
-    "seen": 1796623337.2872055,
-    "ast_hash": "44ec3039e7bac9f2b622961ffc72350e",
+    "mtime": 1796624924.1999214,
+    "seen": 1796624958.4045784,
+    "ast_hash": "f5be79312c3093573e8415f9a9f49a38",
     "semantic_hash": ""
   },
   "modules/javelin-http-common/src/main/java/io/javelin/http/common/HttpTimeoutConfig.java": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "docs/tutorials/README.md": {
-    "mtime": 1796622695.6686292,
-    "seen": 1796622753.2029457,
-    "ast_hash": "11a5636241f23711825254958583a721",
+    "mtime": 1796624924.1999214,
+    "seen": 1796624958.4045825,
+    "ast_hash": "31b8ddf0da8b811f2414363fab2e5559",
     "semantic_hash": ""
   },
   "docs/tutorials/secure-web-app.md": {
@@ -3219,6 +3219,36 @@
     "mtime": 1796623925.0554051,
     "seen": 1796623994.1581154,
     "ast_hash": "deb5f07cc3e75d59ec29530784ce6cb8",
+    "semantic_hash": ""
+  },
+  "modules/javelin-core/src/main/java/io/javelin/core/RowMapper.java": {
+    "mtime": 1796624628.0304477,
+    "seen": 1796624772.4491673,
+    "ast_hash": "2b52b3b2517c65846da784b717233bfa",
+    "semantic_hash": ""
+  },
+  "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/DbIdentifiers.java": {
+    "mtime": 1796624637.3870468,
+    "seen": 1796624772.4492164,
+    "ast_hash": "e22330da2733748de18ef44c536d0863",
+    "semantic_hash": ""
+  },
+  "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcRows.java": {
+    "mtime": 1796624637.3870468,
+    "seen": 1796624772.4492207,
+    "ast_hash": "5aaa4ff1a483acfd8d1724a97665ce98",
+    "semantic_hash": ""
+  },
+  "modules/javelin-db-jdbc/src/test/java/io/javelin/db/jdbc/JdbcQueryBuilderTest.java": {
+    "mtime": 1796624683.0527644,
+    "seen": 1796624772.449227,
+    "ast_hash": "a15767172f3f9a419064248a73637333",
+    "semantic_hash": ""
+  },
+  "docs/tutorials/database-crud.md": {
+    "mtime": 1796624933.1881845,
+    "seen": 1796624958.4045885,
+    "ast_hash": "e27994d6ffdcd73c8690d038b9aa7831",
     "semantic_hash": ""
   }
 }
