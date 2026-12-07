@@ -1,7 +1,7 @@
 # Graph Report - javelin-framework  (2026-12-07)
 
 ## Corpus Check
-- 565 files · ~153,054 words
+- 565 files · ~153,196 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 81 file(s) not represented in the graph (top: .stub 57, (none) 11, .xml 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `caf8f241`
+- Built from commit: `da3c1587`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -315,16 +315,16 @@
 10. `CLI Reference` - 44 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Architecture at a glance` --references--> `ServiceProvider`  [INFERRED]
-  README.md → modules/javelin-core/src/main/java/io/javelin/core/ServiceProvider.java
-- `Boot Flow` --references--> `Container`  [INFERRED]
-  README.md → modules/javelin-core/src/main/java/io/javelin/core/Container.java
+- `Current MVP Boundaries` --references--> `ServiceProvider`  [INFERRED]
+  agents.md → modules/javelin-core/src/main/java/io/javelin/core/ServiceProvider.java
 - `Notes` --references--> `ValkeyCacheServiceProvider`  [INFERRED]
   docs/modules/cache.md → modules/javelin-cache-valkey/src/main/java/io/javelin/cache/valkey/ValkeyCacheServiceProvider.java
 - `TemplateEngine` --references--> `TemplateEngine`  [INFERRED]
   docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/cli/generator/TemplateEngine.java
 - `ConsoleServiceProvider` --references--> `ConsoleServiceProvider`  [INFERRED]
   docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/console/ConsoleServiceProvider.java
+- `Trusted proxy configuration` --references--> `JdkHttpServiceProvider`  [INFERRED]
+  docs/deployment.md → modules/javelin-http-jdk/src/main/java/io/javelin/http/jdk/JdkHttpServiceProvider.java
 
 ## Import Cycles
 - None detected.
@@ -1108,7 +1108,7 @@ Cohesion: 0.40
 Nodes (5): 1. Unit-test framework pieces directly, 2. Test routes without a server, 3. Test with a container when you need wiring, 4. What to run before you ship, Testing your app
 
 ## Knowledge Gaps
-- **24 isolated node(s):** `API`, `MINIMAL`, `SAAS`, `WEB`, `CLOSED` (+19 more)
+- **24 isolated node(s):** `io.github.memran:javelin-parent`, `API`, `MINIMAL`, `SAAS`, `WEB` (+19 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1330 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **127 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1116,16 +1116,16 @@ Nodes (5): 1. Unit-test framework pieces directly, 2. Test routes without a serv
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ServiceProvider` connect `ServiceProvider` to `Agent Notes`, `ApplicationTest`, `io.javelin.core.ServiceProvider`, `Middleware`, `list`, `Container`, `Module Authoring`, `Distributing providers`, `Javelin Framework`, `Javelin.java`, `Provider Loader Module`, `.load`, `Agent Guide`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **What connects `API`, `MINIMAL`, `SAAS` to the rest of the system?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **What connects `io.github.memran:javelin-parent`, `API`, `MINIMAL` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ServiceProvider` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `Collection` connect `Collection` to `Str`, `SupportUtilitiesTest`, `list`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `CLI Reference` connect `CLI Reference` to `migrate — Run pending migrations`, `Middleware`, `tutorials/README.md`, `.load`, `AI Commands`, `ProductionValidator`, `JobQueue`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `Disk` be split into smaller, more focused modules?**
   _Cohesion score 0.10634920634920635 - nodes in this community are weakly interconnected._
 - **Why does `Application` connect `Javelin.java` to `ServiceProvider`, `ApplicationTest`, `CommandContext`, `Override`, `io.javelin.core.ServiceProvider`, `HttpServerAdapter`, `.instance`, `io.javelin.core.Application`, `list`, `list`, `Container`, `path`, `.load`, `.output`, `AppProfile`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `Override` be split into smaller, more focused modules?**
   _Cohesion score 0.13675213675213677 - nodes in this community are weakly interconnected._
