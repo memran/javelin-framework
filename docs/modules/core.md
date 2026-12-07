@@ -63,6 +63,8 @@ boolean exists = container.has(Logger.class);
 - `container.make(type)` -- resolves by constructor injection. Works with concrete classes automatically. A resolution cycle throws `IllegalStateException` with the full chain (for example `A -> B -> A`) instead of recursing.
 - `container.closeables()` -- snapshot of `AutoCloseable` objects the container owns, used by `Application.shutdown()`.
 
+Auto-wiring picks the widest non-synthetic constructor; synthetic constructors and Kotlin `DefaultConstructorMarker` overloads are skipped (so Kotlin classes with default arguments resolve via their real primary constructor). The container does not apply Kotlin default values — a defaulted parameter is resolved through the container instead — so prefer explicit `singleton`/`factory` bindings when a parameter has no meaningful binding. See the [Kotlin tutorial](../tutorials/kotlin.md).
+
 ## Routing
 
 ### Router
