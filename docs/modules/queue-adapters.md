@@ -46,6 +46,19 @@ queue:
 
 The original push-consumer adapter. Handlers are registered through `Queue.subscribe(subject, handler, retryPolicy)` and retries are configured on the JetStream consumer. `later()` publishes immediately because JetStream push consumers have no native scheduled delivery; use the database or file adapter for durable delays. `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops: unacknowledged messages are retained by JetStream, and there is no separate failed-job store.
 
+## Programmatic construction
+
+The provider binds `JobQueue` from config. To construct an adapter directly:
+
+```java
+JobQueue file = new FileQueue(Path.of("storage/queues/file"));
+JobQueue valkey = new ValkeyQueue("redis://localhost:6379");
+JobQueue rabbit = new RabbitMqQueue("amqp://guest:guest@localhost:5672/%2F");
+JobQueue nats = new NatsQueue("nats://localhost:4222", "JAVELIN", "javelin");
+```
+
+Prefer config-driven provider registration in applications; direct construction is for tests and custom providers.
+
 ## Broker-backed integration tests
 
 The RabbitMQ and NATS modules include opt-in integration tests. They are skipped in a normal `mvn verify` and run only when a broker URL is provided:

@@ -1,4 +1,3 @@
-driver: pebble
 prefix: resources/views
 suffix: .peb
 

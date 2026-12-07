@@ -110,6 +110,7 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 - [Application Flow](docs/application-flow.md) — boot sequence and request lifecycle
 - [Deployment](docs/deployment.md) — production tuning, Docker Compose, proxies, health checks, benchmarks
 - [CLI Reference](docs/cli-reference.md) — every `javelin` command
+- [Agent Guide](docs/agent-guide.md) — how AI agents read `docs/`, bootstrap an app and write Javelin code; `javelin new` generates an `AGENTS.md` that points here
 - Module-by-module API and usage examples live under [`docs/`](docs/README.md).
 
 ## Requirements

@@ -20,11 +20,11 @@ Javelin.run(Main.class, args)
   ├─ 2. create(root)
   │      │
   │      ├─ 2a. DotenvEnv.load(root/.env)
-  │      │       Reads KEY=VALUE pairs. System env overrides file values.
+  │      │       Seeds from System.getenv(), then overlays KEY=VALUE pairs. .env values win on conflicts.
   │      │
   │      ├─ 2b. YamlConfig.loadDirectory(root/config, env)
-  │      │       Reads config/app.yaml + config/*.yaml.
-  │      │       Resolves ${ENV_VAR:default} expressions.
+  │      │       Reads config/app.yaml + config/*.yaml and *.yml.
+  │      │       Resolves ${ENV_VAR:default} expressions (empty string when unset).
   │      │
   │      ├─ 2c. new Application(config, env)
   │      │       │
@@ -33,23 +33,24 @@ Javelin.run(Main.class, args)
   │      │       ├─ instance(Container.class, container)
   │      │       ├─ instance(Config.class, config)
   │      │       ├─ instance(Env.class, env)
+  │      │       ├─ instance(AppProfile.class, AppProfile.from(env, config))
   │      │       ├─ instance(Router.class, new Router())
-  │      │       └─ instance(ExceptionHandler.class, DefaultExceptionHandler)
+  │      │       ├─ instance(ExceptionHandler.class, DefaultExceptionHandler)
+  │      │       └─ instance(Path.class, root)  (set by Javelin.create)
   │      │
   │      ├─ 2d. Register 8 hardcoded service providers (in order):
   │      │       │
   │      │       ├─ Slf4jLogServiceProvider
-  │      │       │     register: creates Slf4jLogger, binds as Logger
+  │      │       │     register: binds Slf4jLogger for Logger and StructuredLogger
   │      │       │
-  │      │       ├─ JdkHttpServiceProvider
-  │      │       │     register: reads server.host/port, static_dir,
-  │      │       │               trusted_proxies from config
-  │      │       │               singleton(HttpKernel) → new HttpKernel(router, exceptionHandler)
-  │      │       │               singleton(HttpServerAdapter) → new JdkHttpServer(config...)
+  │      │       ├─ HttpServerDriverProvider
+  │      │       │     register: selects javelin.starter.http-driver (netty default,
+  │      │       │               jdk or undertow) and registers HttpKernel plus the
+  │      │       │               matching HttpServerAdapter provider
   │      │       │
   │      │       ├─ PebbleViewServiceProvider
-  │      │       │     register: reads view.template_dir/cache/suffix/auto_escape
-  │      │       │               singleton(ViewRenderer) → new PebbleViewRenderer(config...)
+  │      │       │     register: reads view.prefix/suffix + view.pebble.* keys
+  │      │       │               singleton(ViewRenderer) → new PebbleViewRenderer(...)
   │      │       │
   │      │       ├─ JdbcDatabaseServiceProvider
   │      │       │     register: reads database.default + connections.*
@@ -64,7 +65,7 @@ Javelin.run(Main.class, args)
   │      │       │     register: singleton(Cache) → new InMemoryCache()
   │      │       │
   │      │       ├─ ConsoleServiceProvider
-  │      │       │     register: singleton(ConsoleKernel) → new JavelinConsole(app)
+  │      │       │     register: singleton(ConsoleKernel) → new ConsoleKernel(app)
   │      │       │
   │      │       └─ JavelinStarterServiceProvider
   │      │             register: reads migrations_dir, upload_dir, static_dir,
@@ -73,8 +74,10 @@ Javelin.run(Main.class, args)
   │      │
   │      └─ 2e. ProviderLoader.load(app)
   │              Reads config["providers"] list from YAML config.
-  │              For each class name: Class.forName → instantiate → app.register(provider)
-  │              (Useful for app-specific providers in config/app.yaml)
+  │              Instantiates each class and calls app.registerProviders(...)
+  │              so ordering and dependencies are resolved before boot.
+  │              This is also where app.providers.AppServiceProvider is registered
+  │              and where routes/web.java registers its routes during boot.
   │
   └─ 3. Return app (not yet booted)
 ```
@@ -99,7 +102,10 @@ app.boot()
   │     ├─ app.router().middleware(new SecureHeadersMiddleware())
   │     └─ app.router().middleware(new RequestSizeLimitMiddleware(maxBytes))
   │
-  ├─ JavelinStarterServiceProvider.boot()
+  ├─ CacheServiceProvider.boot()
+│     └─ io.javelin.caches.Cache.use(cache)  → sets static Cache facade
+│
+├─ JavelinStarterServiceProvider.boot()
   │     └─ new ValidationRuleLoader().load(app)
   │           ├─ Walks app/validation/*.java
   │           ├─ Maps to app.validation.<ClassName>
@@ -107,7 +113,8 @@ app.boot()
   │           ├─ Registers in ValidationRuleRegistry
   │           └─ Binds registry in container
   │
-  └─ booted = true  → container is now locked (no more registrations)
+  └─ booted = true  → app.register(...) is rejected after boot;
+                      container bindings remain replaceable and providers may shut down
 ```
 
 ### Phase 3: Dispatch
@@ -121,11 +128,13 @@ ConsoleKernel.run(args)
   ├─ Parses args → matches subcommand
   │
   ├─ If "serve":
-  │     └─ JavelinConsole.start(app)
+  │     └─ ServeCommand.run()
   │           ├─ app.boot()  (idempotent — returns immediately if already booted)
   │           ├─ server = app.make(HttpServerAdapter.class)
-  │           ├─ Runtime.addShutdownHook → server.stop(1)
+  │           ├─ Runtime.addShutdownHook → app.shutdown()
+  │           │     (closes AutoCloseable bindings and calls provider shutdown hooks)
   │           ├─ server.start()
+  │           ├─ prints "Server running: http://host:port"
   │           └─ CountDownLatch blocks forever
   │
   ├─ If "migrate":
@@ -140,7 +149,9 @@ ConsoleKernel.run(args)
 
 ## HTTP Request Lifecycle
 
-When the server is running, each incoming HTTP request follows this path:
+The default driver is Netty (`javelin.starter.http-driver: netty`); `jdk` and `undertow` are alternatives selected by `HttpServerDriverProvider`. The diagram below shows the JDK adapter as a concrete example: every adapter converts its native request into the same core `Request`, calls `HttpKernel.handle`, and writes the resulting `Response` back.
+
+Static assets are resolved inside `HttpKernel` through `withStaticFallback`, before routes by default and after routes when `server.static_after_routes: true`.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -159,10 +170,10 @@ When the server is running, each incoming HTTP request follows this path:
 │     └─ Remote address via TrustedProxyResolver                   │
 │          (resolves X-Forwarded-For only when peer is trusted)    │
 │                                                                  │
-│  3. Static asset check                                           │
+│  3. HttpKernel static fallback                                   │
 │     ├─ StaticAssetResolver checks configured static directory    │
 │     ├─ If file found → return Response immediately               │
-│     └─ If not found → fall through to kernel                     │
+│     └─ If not found → continue to route matching                 │
 │                                                                  │
 │  4. HttpKernel.handle(request)                                   │
 │     (see detailed flow below)                                    │
@@ -184,9 +195,9 @@ HttpKernel.handle(Request request)
   │
   ├─ Router.resolve(method, path)
   │     │
-  │     ├─ Iterates registered routes in registration order
+  │     ├─ Checks the static-route map, then iterates dynamic routes
   │     ├─ For each route: compare HttpMethod, then regex match path
-  │     │     Route.compile("/users/{id}") → Pattern "^/users/([^/]+)$"
+  │     │     Route.compile("/users/{id}") → Pattern "^/users/((?:[^/]+))$"
   │     │
   │     ├─ If match found:
   │     │     └─ Return ResolvedRoute(route, {id: "42"}) with parsed params
@@ -276,7 +287,7 @@ HttpKernel.handle(request)
        ├─ dispatch(...)
        └─ handler.handle(...)
      │
-     └─ catch (Throwable throwable):
+     └─ catch (Exception exception):
            └─ exceptionHandler.handle(throwable, request)
                  │
                  ├─ DefaultExceptionHandler:
@@ -316,12 +327,16 @@ JavelinConsole.run(args)
         ├─ Registers all subcommands from CommandRegistry:
         │     new, serve, dev, routes:list,
         │     make:controller, make:service, make:model, make:module, make:migration,
+        │     make:provider, make:middleware, make:view, make:job,
         │     migrate, migrate:rollback, seed,
-        │     test, build, native,
-        │     queue:work, queue:status,
+        │     test, build, native, serve --watch,
+        │     queue:work, queue:status, queue:retry,
         │     schedule:run,
         │     cache:clear, config:cache,
-        │     doctor, version,
+        │     logs, docker, module:list/add/remove/update,
+        │     provider:list, provider:install,
+        │     deploy:validate, deploy:service, deploy:native-config, bench,
+        │     doctor, version, update,
         │     ai:install, ai:chat, ai:generate, ai:explain
         │
         ├─ picocli parses args → matches subcommand
@@ -343,12 +358,12 @@ Commands like `make:controller`, `make:model`, and `make:migration` follow this 
 GenerateCommandSupport.generate(rawName, suffix, rootPackage, rootDir, template)
   │
   ├─ Names.className(rawName, suffix)      → "UserController"
-  ├─ Names.packageName(rawName, rootPackage) → "app.controller"
+  ├─ Names.packageName(rawName, rootPackage) → "app.controllers"
   ├─ Build target file path from package + class name
   │
   ├─ generator.write(target, template, values, force)
   │     ├─ TemplateEngine.render(template, values)
-  │     │     Replaces {{className}}, {{packageName}}, etc.
+  │     │     Replaces {{ class }}, {{ package }} etc. from /stubs/<name>
   │     ├─ Write to target path
   │     └─ Return written path
   │
@@ -395,7 +410,7 @@ GenerateCommandSupport.generate(rawName, suffix, rootPackage, rootDir, template)
 
 ### Dev Command (Development)
 
-The `dev` command delegates to `javelin dev` which typically runs the Maven process with hot-reload capabilities through the project launcher mechanism. The kernel resolves the workspace, locates the Javelin project, builds it, and starts the server in a watch loop.
+The `dev` command currently prints guidance only ("Development mode: file watching is not implemented yet."). It does not start a watch loop. Rebuild with `javelin build` and restart `javelin serve` after changes.
 
 ## Container Resolution
 
@@ -459,7 +474,7 @@ With ${ENV_VAR} resolution:
 │    │                                                              │
 │    ├─ resolveRoot()         ── locate config/app.yaml             │
 │    ├─ DotenvEnv.load()      ── read .env                          │
-│    ├─ YamlConfig.load()     ── read config/ directory             │
+│    ├─ YamlConfig.loadDirectory() ── read config/ directory       │
 │    ├─ new Application()     ── bootstrap container                │
 │    ├─ register(8 providers) ── wire modules                       │
 │    ├─ ProviderLoader.load() ── load config providers              │
@@ -511,4 +526,4 @@ The boot sequence is designed to be fast. On a typical developer machine:
 - No annotation processing — no reflection for stereotypes
 - No ORM bootstrap — no entity manager factory, no connection pool warmup (connection pool is lazy)
 - JDK `HttpServer` starts instantly — no servlet container, no deployment descriptor parsing
-- Picocli is the only reflective component and it processes only registered commands
+- Reflection is deliberate and narrow: picocli processes registered commands, `Container` resolves constructors, and provider/validation loading uses `Class.forName` for explicitly configured class names. There is no annotation scanning.

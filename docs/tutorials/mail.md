@@ -1,6 +1,11 @@
 # Sending mail
 
-The runnable `demo-app` uses the test transport, so no SMTP server is needed.
+The runnable `demo-app` uses the test transport, so no SMTP server is needed. Start it first:
+
+```bash
+mvn -pl demo-app -am package -DskipTests
+javelin serve   # from the demo-app directory; or: java -jar demo-app/target/javelin-demo-app-*.jar serve
+```
 
 ## 1. Compose and send
 
@@ -11,7 +16,7 @@ Mail.to("user@example.com")
     .queue();
 ```
 
-`view(...)` renders `resources/views/emails/welcome.peb` through Pebble. Generated apps ship that template. Try the demo:
+`view(...)` renders `resources/views/emails/welcome.peb` through Pebble. The `web` and `saas` templates ship that Pebble template; `api` and `minimal` are backend-only, so use `.text(...)` there or add a template with `javelin make:view`. Try the demo:
 
 ```bash
 curl 'http://127.0.0.1:8080/demo/automation/mail?to=alice@example.com'
@@ -59,4 +64,4 @@ Select a transport with `.transport("reports")`. Credentials come from environme
 - Every address is validated when added to a composer.
 - Keep `driver: test` in development to inspect generated `.mail` files before going live.
 
-See [Mail](modules/mail.md) for all config keys and API methods.
+See [Mail](../modules/mail.md) for all config keys and API methods.

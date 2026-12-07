@@ -36,7 +36,12 @@ Unknown rule names fail fast with `IllegalArgumentException`. Rules are code/con
 
 ## Service provider
 
-`ValidationServiceProvider` binds `DefaultValidator` as the `Validator` singleton. Register it in `config.providers` (generated projects do this by default) and register a different `Validator` instance in your own provider to replace it.
+`ValidationServiceProvider` binds `DefaultValidator` as the `Validator` singleton. Register it in `config.providers` (generated projects do this by default) and register a different `Validator` instance in your own provider to replace it:
+
+```java
+new ValidationServiceProvider().register(app);
+Validator validator = app.make(Validator.class);
+```
 
 ## Relationship to `javelin-support`
 

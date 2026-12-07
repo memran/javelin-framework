@@ -12,7 +12,7 @@ The `javelin` CLI provides workspace development commands. Run them from your pr
 # Create a new workspace
 javelin new crm-app
 
-# Development server with hot reload
+# Development guidance (no file watcher yet)
 javelin dev
 
 # Start production server
@@ -70,15 +70,14 @@ javelin ai:explain "what does this route do?"
 ```java
 JavelinConsole console = new JavelinConsole(app);
 int exitCode = console.run(args);
-
-// Or start the HTTP server directly:
-JavelinConsole.start(app);
+Application same = console.app();
 ```
 
 - `new JavelinConsole(Application app)` -- creates a console kernel for the given application.
 - `console.run(String[] args)` -- parses CLI arguments and dispatches to the matching subcommand. Returns an exit code (0 for success).
 - `console.app()` -- returns the underlying `Application` instance.
-- `JavelinConsole.start(Application app)` -- static helper that boots the app (if not already booted) and starts the HTTP server via `app.make(HttpServerAdapter.class).start()`.
+
+`JavelinConsole` also has a package-private `start(app)` helper that boots the app, starts the HTTP server and blocks; application code should use the `serve` command instead because `start` is not part of the public API.
 
 ## ConsoleServiceProvider
 
@@ -89,7 +88,7 @@ ConsoleServiceProvider provider = new ConsoleServiceProvider();
 provider.register(app);
 ```
 
-- `provider.register(app)` -- reads available commands from config and registers `JavelinConsole` as `ConsoleKernel`.
+- `provider.register(app)` -- binds a `JavelinConsole` instance as the `ConsoleKernel` singleton. Command registration lives in `ConsoleKernel`, not in config.
 
 ```java
 // After registration:
@@ -226,10 +225,10 @@ out.error("Something failed");
 out.line("Plain message");
 ```
 
-- `new ConsoleOutput()` -- creates output writing to `System.out` with ANSI colors enabled.
+- `new ConsoleOutput()` -- creates output writing to `System.out`, with ANSI colors only when `System.console() != null`.
 - `new ConsoleOutput(PrintWriter, boolean ansi)` -- creates output with a custom writer and ANSI setting.
 - `out.success(message)` -- prints a green success message.
-- `out.info(message)` -- prints a blue informational message.
+- `out.info(message)` -- prints a cyan informational message.
 - `out.warn(message)` -- prints a yellow warning message.
 - `out.error(message)` -- prints a red error message.
 - `out.line(message)` -- prints a plain message without decoration.
@@ -242,7 +241,7 @@ out.line("Plain message");
 
 ```java
 String className = Names.className("user_controller", "Controller"); // "UserController"
-String packageName = Names.packageName("UserController", "app"); // "app"
+String packageName = Names.packageName("admin/UserController", "app"); // "app.admin"
 String snake = Names.snake("UserController"); // "user_controller"
 ```
 
@@ -257,16 +256,16 @@ String snake = Names.snake("UserController"); // "user_controller"
 ```java
 FileGenerator generator = new FileGenerator(new TemplateEngine());
 
-// Write a file from a template
+// Write a file from a /stubs/<name> template; refuses to overwrite unless force is true
 Path path = generator.write(
-    Path.of("src/main/java/app/"),
-    "Controller.java",
-    Map.of("className", "UserController"),
+    Path.of("app/controllers/UserController.java"),
+    "controller.stub",
+    Map.of("package", "app.controllers", "class", "UserController"),
     false // don't overwrite
 );
 
 // Create a directory
-generator.directory(Path.of("src/main/java/app/"));
+generator.directory(Path.of("app/controllers"));
 ```
 
 - `new FileGenerator(TemplateEngine)` -- creates a generator with the given template engine.
@@ -275,13 +274,16 @@ generator.directory(Path.of("src/main/java/app/"));
 
 ### TemplateEngine
 
-`TemplateEngine` renders template strings by replacing `{{key}}` placeholders.
+`TemplateEngine` loads a `/stubs/<template>` resource and replaces spaced `{{ key }}` placeholders.
 
 ```java
 TemplateEngine engine = new TemplateEngine();
-String result = engine.render("Hello {{name}}!", Map.of("name", "Alice"));
+// stubs/greeting.stub contains: Hello {{ name }}!
+String result = engine.render("greeting.stub", Map.of("name", "Alice"));
 // "Hello Alice!"
 ```
+
+A missing template throws `CliException("Missing template: ...")`; unreplaced placeholders are left as-is.
 
 ## ProcessTasks
 

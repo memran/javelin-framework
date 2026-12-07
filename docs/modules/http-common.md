@@ -29,7 +29,14 @@ Optional<Response> response = resolver.resolve(method, path);
 - Returns `Optional.empty()` when no file matches, so the adapter falls through to the router.
 - Adds `Cache-Control`, a content-based `ETag` computed with a streaming digest, `Accept-Ranges: bytes` and `X-Content-Type-Options: nosniff` to static responses.
 - Full `GET` and `HEAD` responses stream from `Response.file(...)`; satisfiable ranges stream from `Response.fileRange(...)`. Neither buffers file bytes in a `byte[]`, and conditional requests read no body at all.
-- `If-None-Match` (including `*` and weak `W/` ETags) produces a 304; `Range: bytes=start-end`, `bytes=start-` and `bytes=-suffix` produce a 206 with `Content-Range`, while an unsatisfiable range produces 416. Adapters pass request headers through via `resolve(Request request)`.
+- `If-None-Match` (including `*` and weak `W/` ETags) produces a 304; `Range: bytes=start-end`, `bytes=start-` and `bytes=-suffix` produce a 206 with `Content-Range`, while an unsatisfiable range produces 416. Adapters pass request headers through via `resolve(Request request)`:
+
+```java
+Optional<Response> fromRequest = resolver.resolve(request);
+EtagStats stats = resolver.etagStats();
+long hits = stats.hits();
+long misses = stats.misses();
+```
 - Digests are cached by size and last-modified time for at most one minute and at most 1024 files. `resolver.etagStats()` returns hits, misses and `hitRate()`; wire it into your metrics registry with `Observability.metrics().gauge("static.etag.hit_rate", resolver.etagStats().hitRate())`.
 
 ### StaticCachePolicy
@@ -42,6 +49,14 @@ new StaticAssetResolver(root, new StaticCachePolicy(31_536_000, true));
 |---|---|
 | Default (`3600`, not immutable) | `public, max-age=3600` |
 | Immutable (fingerprinted files only) | `public, max-age=<seconds>, immutable` |
+
+```java
+HttpAdapterConfig adapter = HttpAdapterConfig.from(app.config(), Path.of("."));
+int maxBytes = adapter.maxRequestBytes();
+int fallback = HttpAdapterConfig.DEFAULT_MAX_REQUEST_BYTES;
+StaticCachePolicy policy = new StaticCachePolicy(3600, false);
+String header = policy.headerValue();
+```
 
 Use `immutable` only for fingerprinted asset URLs; otherwise browsers can keep stale content even after a deploy.
 

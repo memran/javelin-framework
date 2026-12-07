@@ -43,7 +43,7 @@ provider.register(app);
 provider.boot(app);
 ```
 
-- `provider.register(app)` -- creates a `Slf4jLogger` and registers it as `Logger` singleton in the container.
+- `provider.register(app)` -- creates a `Slf4jLogger` and registers it as an instance for both `Logger` and `StructuredLogger` in the container.
 - `provider.boot(app)` -- calls `Log.use(logger)` to set the SLF4J adapter as the active static logger.
 
 ```java
@@ -67,6 +67,7 @@ StructuredLogger logger = app.make(StructuredLogger.class);
 logger.debug("Cache warmed");
 logger.info("User signed in", Map.of("user_id", id, "correlation_id", correlationId));
 logger.error("Job failed", exception, Map.of("job_id", job.id()));
+logger.warn("Queue depth high", Map.of("depth", depth));
 
 Log.debug("Cache warmed");
 Log.info("User signed in", Map.of("user_id", id));
@@ -94,13 +95,18 @@ Generated `logback.xml` configures the console encoder with `<charset>${stdout.e
 
 The provider registers the middleware automatically when `log.request_logging` is enabled. It:
 
-1. accepts an incoming request/correlation ID or generates one (`UUID`),
+1. accepts an incoming request/correlation ID or generates one (`UUID`); when the correlation header is absent it falls back to the request ID instead of minting a second UUID,
 2. puts both into the SLF4J MDC as `request_id` and `correlation_id`,
 3. logs method, path, status and duration in milliseconds, or logs an error with the same fields when a request fails,
 4. returns both IDs as response headers,
 5. clears the MDC in a `finally` block.
 
-The MDC fields are included automatically by `JsonLogEncoder`.
+The MDC fields are included automatically by `JsonLogEncoder`. To register the middleware yourself, pass the structured logger and the two header names:
+
+```java
+app.router().middleware(new RequestLoggingMiddleware(
+        app.make(StructuredLogger.class), "X-Request-ID", "X-Correlation-ID"));
+```
 
 ## JsonLogEncoder
 

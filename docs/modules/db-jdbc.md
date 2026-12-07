@@ -19,7 +19,7 @@ JdbcDatabase db = new JdbcDatabase(hikariConfig);
 ```
 
 - `new JdbcDatabase(HikariConfig config)` -- creates a database instance backed by a HikariCP connection pool.
-- `db.dataSource()` -- returns the underlying `HikariDataSource` for direct JDBC access.
+- `db.dataSource()` -- returns the underlying `javax.sql.DataSource` (a HikariCP instance) for direct JDBC access.
 
 ### Database operations
 
@@ -210,9 +210,17 @@ The legacy flat keys (`database.driver`, `database.host`, `database.port`, `data
 DatabaseManager manager = app.make(DatabaseManager.class);
 Database reporting = manager.database("reporting");
 Database primary = manager.defaultDatabase();
+String defaultName = manager.defaultName();
+Set<String> names = manager.names();
+manager.close();
 
 // SqlTimer wraps every SELECT/INSERT/UPDATE/DELETE and raw execute call.
 // Slow queries are logged through the core Logger with sql and duration_ms fields.
+QueryTimingConfig timing = QueryTimingConfig.from(app.config());
+QueryTimingConfig off = QueryTimingConfig.disabled();
+SqlTimer timer = new SqlTimer(app.make(Logger.class), timing);
+JdbcDatabase jdbc = (JdbcDatabase) manager.defaultDatabase();
+JdbcDatabase direct = new JdbcDatabase(jdbc.dataSource(), timer);
 ```
 
 `JdbcDatabase.transaction()` reuses the current thread's transaction when called from inside another transaction, so nested calls do not open a second connection. Transaction state is held in a `ThreadLocal`; keep a transaction on one thread and do not hand the work to child virtual threads. Pools are bounded by `max_pool_size`, which is the intended way to protect the database under virtual-thread request handling.

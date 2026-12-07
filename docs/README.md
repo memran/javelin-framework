@@ -1,6 +1,6 @@
 # Javelin Docs
 
-This folder documents the public API of each Javelin module with small usage examples and short function-usage notes.
+This folder documents the public API of each Javelin module with small usage examples and short function-usage notes. It is the single source of truth — the browsable site at <https://memran.github.io/javelin-framework/docs/> is generated from these files by `scripts/build-docs-site.py`, so edit the Markdown here, never the generated HTML.
 
 - [Quick Start](quick-start.md) — Create, build and run your first Javelin app
 - [Installation](installation.md) — Prerequisites, CLI install, Maven Central/BOM, Docker, troubleshooting
@@ -13,6 +13,7 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Application Flow](application-flow.md) — Boot sequence, HTTP request lifecycle, middleware pipeline, console command flow, container resolution
 - [Module Authoring](module-authoring.md) — How to create, structure, test, and integrate a Javelin module
 - [CLI Reference](cli-reference.md) — Every `javelin` command with examples and output
+- [Agent Guide](agent-guide.md) — How AI agents read these docs, bootstrap an app and write Javelin code (`javelin new` generates an `AGENTS.md` that points here)
 
 ## Module Index
 
@@ -49,6 +50,8 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Support](modules/support.md) — Collection, Input, Validation, ValidationRule, Str, Arr, File, Image, Http, Ai, Date, Obj, Html, Security
 
 ## Reading Order
+
+If you are an AI agent working in a Javelin app, read the [Agent Guide](agent-guide.md) first. It defines this folder as the single source of truth and the exact reading order for any change.
 
 If you are new to Javelin:
 

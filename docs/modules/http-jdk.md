@@ -39,10 +39,21 @@ server.stop(5); // 5 second grace delay
 server.close();
 ```
 
-- `new JdkHttpServer(host, port, kernel)` -- creates a server with no trusted proxy resolution and no static file serving.
+- `new JdkHttpServer(host, port, kernel)` -- creates a server with an empty trusted-proxy list and `Path.of("public")` as the static root; static file serving is enabled by default.
 - `new JdkHttpServer(host, port, kernel, trustedProxies)` -- creates a server that resolves the real client IP from `X-Forwarded-For` or `Forwarded` headers only when the immediate peer is in `trustedProxies`.
 - `new JdkHttpServer(host, port, kernel, trustedProxies, staticRoot)` -- adds static file serving with the default 1 MiB body limit.
-- `new JdkHttpServer(host, port, kernel, trustedProxies, staticRoot, maxRequestBytes)` -- adds static file serving and an explicit body limit; bodies over the limit are rejected with 413 before being read into memory.
+- `new JdkHttpServer(host, port, kernel, trustedProxies, staticRoot, maxRequestBytes)` -- sets an explicit body limit; bodies over the limit are rejected with 413 before being read into memory.
+- `new JdkHttpServer(host, port, kernel, trustedProxies, staticRoot, maxRequestBytes, cachePolicy)` -- adds explicit static cache headers.
+- `new JdkHttpServer(host, port, kernel, trustedProxies, staticRoot, maxRequestBytes, cachePolicy, timeouts)` -- also sets parse/idle request timeouts.
+
+```java
+JdkHttpServer tuned = new JdkHttpServer(
+    "127.0.0.1", 8080, kernel, List.of("127.0.0.1"),
+    Path.of("public"), 1_048_576,
+    StaticCachePolicy.DEFAULT,
+    HttpTimeoutConfig.DEFAULT
+);
+```
 - `server.start()` -- begins listening and dispatching requests through the kernel using `Executors.newVirtualThreadPerTaskExecutor()`.
 - `server.stop(int delaySeconds)` -- stops the server with a grace delay.
 - `server.close()` -- calls `stop(0)` via `AutoCloseable`.
@@ -86,11 +97,11 @@ JdkHttpServiceProvider provider = new JdkHttpServiceProvider();
 provider.register(app);
 ```
 
-- `provider.register(app)` -- reads `server.host` and `server.port` from config (defaults: `"0.0.0.0"` and `8080`), reads `security.trusted_proxies`, `server.static_dir` and `security.max_request_bytes`, and registers `HttpKernel` and `HttpServerAdapter` as singletons.
+- `provider.register(app)` -- reads `server.host` and `server.port` from config (defaults: `"127.0.0.1"` and `8080`), reads `security.trusted_proxies`, `server.static_dir` and `security.max_request_bytes`, and registers `HttpKernel` and `HttpServerAdapter` as singletons. Bind to `0.0.0.0` explicitly in container/Compose deployments by setting `server.host`.
 
 ```java
 // Config keys used:
-// server.host (default: "0.0.0.0")
+// server.host (default: "127.0.0.1")
 // server.port (default: 8080)
 // server.static_dir (default: "public")
 // security.trusted_proxies (default: none)

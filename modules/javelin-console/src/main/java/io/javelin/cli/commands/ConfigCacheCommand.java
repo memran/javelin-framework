@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-@CommandLine.Command(name = "config:cache", description = "Cache application configuration")
+@CommandLine.Command(name = "config:cache", description = "Write config cache marker (reserved for future boot optimization)")
 public final class ConfigCacheCommand extends AbstractCommand {
     public ConfigCacheCommand(CommandContext context) {
         super(context);

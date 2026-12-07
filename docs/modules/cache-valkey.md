@@ -24,6 +24,12 @@ Optional<User> user = cache.get("user:42", User.class);
 
 - `close()` closes the connection and shuts down the client. Register it as a singleton so the connection is reused. The connection is opened lazily on first use.
 
+```java
+ValkeyCache explicit = new ValkeyCache(RedisClient.create("redis://localhost:6379"));
+explicit.put("k", "v", Duration.ofSeconds(1)); // sub-second TTLs become 1s (max(1, ttl))
+explicit.close();
+```
+
 ## ValkeyCacheServiceProvider
 
 Activation is explicit: list the provider in `config/app.yaml` and select the driver.

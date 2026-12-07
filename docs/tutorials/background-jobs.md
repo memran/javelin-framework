@@ -1,6 +1,11 @@
 # Reliable background jobs
 
-This tutorial uses the runnable `demo-app`, whose default queue driver is `file` — no Redis or RabbitMQ needed.
+This tutorial uses the runnable `demo-app`, whose default queue driver is `file` — no Redis or RabbitMQ needed. Start it first:
+
+```bash
+mvn -pl demo-app -am package -DskipTests
+javelin serve   # from the demo-app directory; or: java -jar demo-app/target/javelin-demo-app-*.jar serve
+```
 
 ## 1. Configure the queue
 
@@ -74,4 +79,4 @@ queue:
     lease_seconds: 60
 ```
 
-`Queue.dispatch`, `Queue.later`, handlers, retries and failed-job replay stay the same. See [Queue Adapters](../modules/queue-adapters.md) for backend-specific notes.
+`Queue.dispatch`, handlers, retries and failed-job replay stay the same. `Queue.later` is supported by the file, database, Valkey/Redis and RabbitMQ adapters; the NATS adapter publishes immediately and does not honor the delay yet, so use one of the other backends when timing matters. The canonical backend comparison (external service, failed-job durability, delayed dispatch) lives in [Queue Adapters → Choosing an adapter](../modules/queue-adapters.md#choosing-an-adapter); this page does not repeat it.

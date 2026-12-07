@@ -65,16 +65,20 @@ public class UserService {
 InMemoryCache cache = new InMemoryCache();
 
 cache.put("key", "value", Duration.ofSeconds(30));
-cache.get("key");  // Optional["value"]
+cache.get("key");                 // Optional["value"]
+cache.get("key", String.class);   // Optional[String]
+
+// JSON-backed value converted to a type
+cache.put("user", Map.of("name", "Ada"), Duration.ofMinutes(5));
+cache.get("user", User.class);    // Optional[User]
 cache.forget("key");
-cache.close();     // clears all entries
 ```
 
 - `new InMemoryCache()` -- creates an empty in-memory cache.
-- `cache.put(key, value, ttl)` -- stores with TTL. Uses `System.nanoTime()` for expiration tracking.
-- `cache.get(key)` -- returns value if present and not expired.
-- `cache.forget(key)` -- removes the entry.
-- `cache.close()` -- clears all cached entries.
+- `cache.put(key, value, ttl)` -- stores with TTL. Expiration is tracked in UTC milliseconds via `Clock.systemUTC()`.
+- `cache.get(key)` -- returns the value if present and not expired.
+- `cache.get(key, Class<T>)` -- converts a JSON-backed value to the requested type.
+- `cache.forget(key)` -- removes the entry. `Cache` has no `close()`; discard the instance or replace the container binding instead.
 
 ## CacheServiceProvider
 
@@ -91,6 +95,18 @@ provider.register(app);
 // After provider registration:
 Cache cache = app.make(Cache.class);
 cache.put("started_at", Instant.now().toString(), Duration.ofHours(1));
+```
+
+The static facade in `io.javelin.caches.Cache` uses the same active binding:
+
+```java
+import io.javelin.caches.Cache;
+
+Cache.put("greeting", "hello", Duration.ofMinutes(10));
+Optional<Object> greeting = Cache.get("greeting");
+Cache.active();                 // the currently bound io.javelin.cache.Cache
+Cache.use(new InMemoryCache());  // explicit override, usually done by a provider
+Cache.forget("greeting");
 ```
 
 ## Notes

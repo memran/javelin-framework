@@ -172,7 +172,7 @@ public void boot(Application app) {
 Providers are booted in the same order they were registered. The starter registers providers in this order:
 
 1. `Slf4jLogServiceProvider` — logging must be available first
-2. `JdkHttpServiceProvider` — HTTP kernel
+2. `HttpServerDriverProvider` — selects `netty` (default), `jdk` or `undertow` and registers the HTTP kernel plus chosen adapter
 3. `PebbleViewServiceProvider` — template rendering
 4. `JdbcDatabaseServiceProvider` — database
 5. `SecurityServiceProvider` — middleware (adds global middleware to router)
@@ -189,7 +189,7 @@ For teardown, override `provider.shutdown(app)`. The runtime's shutdown hook cal
 
 ## Binding Strategies
 
-The container supports three binding strategies:
+The container supports four binding strategies:
 
 ### `instance(T, object)` — pre-built singleton
 
@@ -222,6 +222,17 @@ app.singleton(HttpKernel.class, () -> new HttpKernel(router, exceptionHandler));
 ```
 
 Use for: stateful services, shared resources (connection pools, caches).
+
+### `factory(T, supplier)` — fresh instance from a supplier
+
+The supplier runs on every `make(T)` call, which is useful when construction needs arguments:
+
+```java
+app.factory(Response.class, () -> Response.text("ready"));
+Response response = app.make(Response.class);
+```
+
+Use for: small per-call objects built from explicit suppliers.
 
 ---
 
@@ -421,8 +432,9 @@ public final class RequestTimerServiceProvider implements ServiceProvider {
 Users can also add middleware to specific routes or groups:
 
 ```java
-app.router().get("/slow-query", handler)
-    .middleware(new RequestTimerMiddleware());
+// Route-level middleware uses the Route builder
+app.router().add(Route.get("/slow-query", handler)
+    .middleware(new RequestTimerMiddleware()));
 
 app.router().group("/api", List.of(new RequestTimerMiddleware()), api -> {
     api.get("/users", userController::list);
@@ -519,15 +531,17 @@ public final class MyServiceProvider implements ServiceProvider {
 Your module's docs should specify the config keys it expects:
 
 ```yaml
-# config/my_module.yaml (loaded automatically by YamlConfig)
-my_module:
-  endpoint: ${MY_ENDPOINT:http://localhost:8080}
-  pool_size: 10
-  timeout_seconds: 30
-  features:
-    - caching
-    - compression
+# config/my_module.yaml (loaded automatically by YamlConfig.loadDirectory)
+# The file name supplies the namespace: keys become my_module.<key>.
+endpoint: ${MY_ENDPOINT:http://localhost:8080}
+pool_size: 10
+timeout_seconds: 30
+features:
+  - caching
+  - compression
 ```
+
+Do not add a second `my_module:` wrapper in the file; that would resolve as `my_module.my_module.endpoint`. `config/app.yaml` is the exception: it has no namespace prefix.
 
 ### Getting config values in `boot()`
 
@@ -639,7 +653,7 @@ This requires a new dependency in `javelin-starter/pom.xml`:
 
 ### Provider registration order
 
-If your module's `boot()` depends on another module's service, register it after that module. For example, `SecurityServiceProvider.boot()` adds middleware to the router, so it must be registered after `JdkHttpServiceProvider` (which registers `HttpKernel`), but before `ConsoleServiceProvider`.
+If your module's `boot()` depends on another module's service, register it after that module. `HttpKernel` is registered by `HttpServerDriverProvider` (which selects the HTTP adapter), so `SecurityServiceProvider.boot()` — which adds middleware to the router — must run after it and before boot completes. Prefer `dependsOn()` so the batch sorter enforces the order.
 
 ---
 
@@ -654,13 +668,14 @@ providers:
   - com.example.CustomServiceProvider
 ```
 
-These are loaded by `ProviderLoader` via `Class.forName` and `app.register()`:
+These are loaded by `ProviderLoader` via `Class.forName` and registered as a batch so `dependsOn()` and `order()` are honored:
 
 ```java
 // ProviderLoader.load()
-for (String className : app.config().getStringList("providers")) {
-    app.register(instantiate(className));
-}
+List<ServiceProvider> batch = app.config().getStringList("providers").stream()
+        .map(name -> instantiate(name))
+        .toList();
+app.registerProviders(batch);
 ```
 
 This avoids the need to hardcode every provider in `Javelin.java`. Use this pattern for:

@@ -26,6 +26,30 @@ Any object can be dispatched: its class name becomes the subject (`SendEmailJob`
 app.make(JobHandlerRegistry.class).register("send.email",
         job -> emailService.send(job.payload(SendEmailJob.class)),
         new RetryPolicy(3, Duration.ofSeconds(1)));
+
+JobHandlerRegistry registry = app.make(JobHandlerRegistry.class);
+Optional<JobHandlerRegistry.Registration> handler = registry.find("send.email");
+Set<String> subjects = registry.subjects();
+
+Job job = Job.of("send.email", new SendEmailJob(userId)).withAttempts(1);
+Duration nextDelay = new RetryPolicy(3, Duration.ofSeconds(1)).backoffFor(2);
+
+JobQueue queue = app.make(JobQueue.class);
+Queue.use(queue);               // explicit static facade binding; Queue.active() reads it
+queue.dispatch(job);
+queue.later(job, Duration.ofMinutes(5));
+Optional<JobQueue.ClaimedJob> claimed = queue.claim("worker-1", Duration.ofSeconds(60));
+if (claimed.isPresent()) {
+    queue.ack(claimed.get().id(), claimed.get().leaseToken());
+}
+List<Job> failed = queue.failedJobs();
+if (!failed.isEmpty()) {
+    queue.replay(failed.get(0).id());
+}
+long pending = queue.pendingCount();
+
+QueueWorker worker = app.make(QueueWorker.class);
+int processed = worker.runOnce(10); // foreground batch; start() runs continuously
 ```
 
 ## Worker

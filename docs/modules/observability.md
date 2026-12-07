@@ -30,8 +30,27 @@ observability:
 ```java
 import io.javelin.observability.Observability;
 
-Observability.metrics().increment("emails.sent");
-Observability.metrics().gauge("queue.depth", 12);
+MetricsRegistry metrics = Observability.metrics();
+metrics.increment("emails.sent");
+metrics.increment("emails.sent", 5);
+long sent = metrics.counter("emails.sent");
+metrics.gauge("queue.depth", 12);
+Number depth = metrics.gauge("queue.depth");
+Set<String> counters = metrics.counterNames();
+Map<String, Object> snapshot = metrics.snapshot();
+
+HealthRegistry health = Observability.health();
+Map<String, Health> live = health.liveness();
+Map<String, Health> ready = health.readiness();
+boolean readyNow = health.isReady();
+Health ok = Health.up();
+boolean healthy = ok.healthy();
+
+Observability.use(metrics, health, Observability.tracer());
+Map<String, Object> stages = StartupProfile.snapshot();
+RuntimeSnapshot runtime = RuntimeSnapshot.capture();
+Map<String, Object> runtimeMap = runtime.toMap();
+List<PoolStats> pools = DbPoolStats.collect(app);
 ```
 
 Every request increments `http.requests` and `http.response.<status>`. The metrics endpoint also reports JVM heap/non-heap, thread counts, virtual-thread scheduler parallelism, startup milestones and HikariCP active/idle/max connections per configured database.
@@ -60,6 +79,8 @@ Built-in liveness checks cover heap usage and thread count; a default readiness 
 
 ```java
 Observability.tracer().span("import.users", () -> importer.run());
+Observability.tracer().run("import.users", () -> importer.run());
+StartupProfile.stage("migrations");
 ```
 
 - `none` — no-op tracer (default),

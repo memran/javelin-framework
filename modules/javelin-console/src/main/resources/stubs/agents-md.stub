@@ -1,0 +1,45 @@
+# AGENTS.md — {{ project }}
+
+You are working on a Javelin application. These rules apply to every AI coding agent in this workspace.
+
+## Docs are the single source of truth
+
+The official Javelin documentation for this project version is:
+
+- <https://github.com/memran/javelin-framework/tree/{{ docsRef }}/docs>
+
+Read it before you write code. Do not rely on memory, framework conventions from other ecosystems, or guesses. If this file disagrees with the docs, the docs win. If the docs disagree with the source code, stop and report the exact file and line instead of inventing an API.
+
+Read these pages first, then the page for every module you touch:
+
+1. `docs/README.md` — index and reading order.
+2. `docs/quick-start.md` — end-to-end bootstrap.
+3. `docs/agent-guide.md` — the canonical agent rules (this file is a short local copy).
+4. `docs/architecture.md` and `docs/application-flow.md` — boundaries, boot sequence and request lifecycle.
+5. `docs/modules/<module>.md` — public API with usage examples for the module you are changing.
+6. `docs/tutorials/README.md` — a worked example when you combine features.
+7. `docs/cli-reference.md` — exact syntax before running any `javelin` command.
+
+## Bootstrap and verify
+
+Follow `docs/quick-start.md` from the top. The short form:
+
+```bash
+./install.sh          # Windows: .\install.ps1
+javelin serve
+```
+
+Check `GET /health`. Rebuild Java changes with `javelin build` before `javelin serve`, or use `javelin dev` for rebuild-on-change. Use `javelin routes:list` and `javelin doctor` to verify routing and the local environment.
+
+## How to write code here
+
+- Register providers by class name in `config/app.yaml`. No annotation scanning, reflection-based discovery, hidden singletons or magic configuration parsing.
+- Add routes explicitly in `routes/web.java` with `Routes.add(app.router(), get(path, handler))`; resolve collaborators with `app.make(Class)` and pass them through constructors.
+- Implement `ServiceProvider` for wiring: `register(Application)` for bindings, `boot(Application)` for routes and events. Keep classes small and single-purpose.
+- Use `javelin-core` contracts; adapters are replaceable boundaries configured through keys in `config/app.yaml`. Preserve the security defaults enabled by the starter.
+- Add or update a test with every behavior change, and verify generated file contents when a generator changes.
+- Every public function you use must have an example in the relevant `docs/modules/*.md` page. When you add or change a public function, add that example in the same change.
+
+## Local layout
+
+`Main.java` is the entry point, `routes/web.java` registers routes, `app/providers/AppServiceProvider.java` is the application provider, `config/app.yaml` is explicit configuration, `tests/` holds tests. See `README.md` in this directory for the workspace commands and `docs/application-flow.md` for how these files are loaded.

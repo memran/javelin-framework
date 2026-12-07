@@ -1,6 +1,11 @@
 # Files and caching
 
-This tutorial uses the runnable `demo-app` to show named disks, private downloads and fast local caching.
+This tutorial uses the runnable `demo-app` to show named disks, private downloads and fast local caching. Start it first:
+
+```bash
+mvn -pl demo-app -am package -DskipTests
+javelin serve   # from the demo-app directory; or: java -jar demo-app/target/javelin-demo-app-*.jar serve
+```
 
 ## 1. Disks and cache are configured explicitly
 

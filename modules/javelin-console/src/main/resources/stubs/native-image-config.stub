@@ -4,6 +4,5 @@
 
 class: app.providers.AppServiceProvider
 class: app.controllers.HomeController
-class: app.jobs.InvoiceJob
 resource: errors/.*
 resource: resources/views/.*

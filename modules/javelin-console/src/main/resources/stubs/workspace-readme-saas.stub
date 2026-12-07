@@ -12,4 +12,12 @@ javelin serve
 
 Routes: `/` (welcome), `/health`, `/dashboard`.
 
-The starter uses explicit service providers in `config/app.yaml`; register `app.providers.BillingProvider` there when billing is ready. Use `javelin module:add mail` to enable transactional mail and `javelin make:migration` for schema changes.
+## Secrets
+
+`.env` holds local secrets and is excluded from git. `APP_KEY` was generated randomly for this project and signs JWTs — keep it private and rotate it if it ever leaks.
+
+The starter uses explicit service providers in `config/app.yaml`; `app.providers.BillingProvider` is registered there already. Use `javelin module:add mail` to enable transactional mail, `javelin make:migration` for schema changes and `javelin test` to run tests.
+
+## Documentation and AI agents
+
+Javelin docs are the single source of truth: <https://github.com/memran/javelin-framework/tree/{{ docsRef }}/docs>. Start with the [Agent Guide](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/agent-guide.md) and the [Secure Web App tutorial](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/tutorials/secure-web-app.md). `AGENTS.md` here tells AI agents how to read those docs and write Javelin code; keep it aligned with any public behavior change.

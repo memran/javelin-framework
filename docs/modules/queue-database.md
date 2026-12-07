@@ -29,3 +29,16 @@ All columns use portable types (`varchar`, `text`, `integer`, `bigint`) with int
 - `pendingCount()` counts jobs whose `run_at` is due and that are not locked.
 
 The queue uses the application's configured HikariCP pool and connection settings. Register this provider after your database provider so the `Database` binding exists.
+
+## Programmatic use
+
+```java
+JobQueue defaultLease = new DatabaseQueue(app.make(Database.class));
+JobQueue shortLease = new DatabaseQueue(app.make(Database.class), Duration.ofSeconds(30));
+
+shortLease.dispatch(Job.of("send.email", new SendEmailJob(userId)));
+shortLease.later(Job.of("send.invoice", new InvoiceJob(id)), Duration.ofMinutes(5));
+long pending = shortLease.pendingCount();
+```
+
+The table names are exposed as `DatabaseQueue.JOBS_TABLE` and `DatabaseQueue.FAILED_TABLE` for migrations and diagnostics.

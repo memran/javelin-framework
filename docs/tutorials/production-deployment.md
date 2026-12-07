@@ -26,10 +26,12 @@ Fix `ERROR` findings before deploying; `WARN` findings are recommendations for m
 
 ```bash
 javelin build
-java -jar target/app.jar serve
+java -jar target/my-app-1.0.0-SNAPSHOT.jar serve
 ```
 
-The generated Dockerfile builds assets, packages the jar and runs it on a JRE 25 runtime. Compose provides PostgreSQL, Valkey and NATS so the app itself stays stateless.
+Replace `my-app` with the directory name you passed to `javelin new`. The jar is `target/<artifactId>-<version>.jar` as declared in the generated `pom.xml` (version `1.0.0-SNAPSHOT`); `javelin serve` discovers that same jar automatically, so the explicit `java -jar` form is only needed when you run outside the CLI.
+
+The `web` and `saas` templates generate a Dockerfile that builds assets, packages the jar and runs it on a JRE 25 runtime, plus a Compose stack with PostgreSQL, Valkey and NATS so the app itself stays stateless. `api` and `minimal` are backend-only and emit neither file; use the [Deployment guide](../deployment.md) to add them when needed.
 
 ## 4. Linux service
 

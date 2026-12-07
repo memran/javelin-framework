@@ -26,14 +26,22 @@ Generated projects register this provider by default.
 
 ```java
 // Use the framework facade
-Json.ok(users);                       // 200 JSON response
-Json.stringify(user);                 // uses the active mapper
+Response ok = Json.ok(users);            // 200 JSON response
+Response created = Json.ok(user, 201);   // explicit status
+Response failed = Json.error("invalid", 422);
+String body = Json.stringify(user);      // uses the active mapper
 User parsed = Json.parse(json, User.class);
 User converted = Json.convert(map, User.class);
+JsonMapper facadeMapper = Json.mapper();
 
 // Access the configured mapper directly when needed
 ObjectMapper mapper = app.make(ObjectMapper.class);
 JsonMapper active = app.make(JsonMapper.class);
+ObjectMapper raw = new JacksonJsonMapper(new ObjectMapper()).mapper();
+Json.use(new JacksonJsonMapper(new ObjectMapper())); // explicit facade binding
+
+// Explicit provider config (normally driven by the YAML table above)
+JacksonJsonConfig config = JacksonJsonConfig.from(app.config());
 ```
 
 `JacksonJsonMapper` accepts an externally supplied `ObjectMapper`, so applications can add modules (for example Java time support) without changing framework code:

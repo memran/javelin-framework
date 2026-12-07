@@ -30,7 +30,7 @@ public final class ServeCommand extends AbstractCommand {
         context.output().success("Server running: http://" + host + ":" + actualPort);
         context.output().info("Routes: " + app.router().routes().size() + " | Startup: " + ((System.nanoTime() - started) / 1_000_000) + "ms");
         if (watch) {
-            context.output().info("Watch mode is available through `javelin dev`.");
+            context.output().info("File watching is not implemented yet; rebuild with `javelin build` and restart `javelin serve`.");
         }
         awaitShutdown();
     }

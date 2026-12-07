@@ -3,7 +3,7 @@ package app.providers;
 import io.javelin.core.Application;
 import io.javelin.core.ServiceProvider;
 
-/** Example SaaS billing provider. Register it in config/app.yaml when you need it. */
+/** Example SaaS billing provider. The saas template registers it in config/app.yaml automatically. */
 public final class BillingProvider implements ServiceProvider {
     @Override
     public void register(Application app) {

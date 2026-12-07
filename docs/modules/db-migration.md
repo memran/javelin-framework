@@ -43,9 +43,9 @@ The history table DDL differs across backends. `MigrationDialect` supplies it, a
 
 ```java
 MigrationRunner runner = new MigrationRunner(database, dir, MigrationDialects.SQLITE);
+MigrationDialect dialect = MigrationDialects.from("org.postgresql.Driver");
+String historyDdl = dialect.historyTableSql();
 ```
-
-`MigrationDialects.from(String hint)` selects a dialect from a driver class name or JDBC URL. `JdbcDatabaseServiceProvider` derives the hint from the default connection. The two-argument constructor keeps PostgreSQL as the default for backward compatibility.
 
 ## Backward compatibility
 

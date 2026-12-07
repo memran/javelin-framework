@@ -14,7 +14,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -46,10 +48,13 @@ public final class NewCommand extends AbstractCommand {
         FileGenerator files = new FileGenerator(new TemplateEngine());
         directories(files, root, template);
         String validationClass = Names.className(validationRule, "Rule");
+        String version = VersionCommand.version().replace("Javelin CLI ", "");
         Map<String, String> values = Map.of(
                 "project", name,
                 "class", Names.className(name, ""),
-                "javelinVersion", VersionCommand.version().replace("Javelin CLI ", ""),
+                "javelinVersion", version,
+                "docsRef", version.endsWith("-SNAPSHOT") ? "main" : "v" + version,
+                "appKey", randomAppKey(),
                 "validationRuleClass", validationClass,
                 "validationRuleName", validationRuleName(validationClass)
         );
@@ -85,6 +90,8 @@ public final class NewCommand extends AbstractCommand {
     private void common(FileGenerator files, Path root, Map<String, String> values, ProjectTemplate template) {
         files.write(root.resolve("pom.xml"), "project-pom.stub", values, force);
         files.write(root.resolve("README.md"), template.readmeStub(), values, force);
+        files.write(root.resolve("AGENTS.md"), "agents-md.stub", values, force);
+        files.write(root.resolve(".gitignore"), "gitignore.stub", values, force);
         files.write(root.resolve(".env"), "env.stub", values, force);
         files.write(root.resolve("Main.java"), "main.stub", values, force);
         Path config = files.write(root.resolve("config/app.yaml"), "app-yaml.stub", values, force);
@@ -157,5 +164,11 @@ public final class NewCommand extends AbstractCommand {
                 ? validationClass.substring(0, validationClass.length() - 4)
                 : validationClass;
         return Names.snake(base).replace('_', '-');
+    }
+
+    private static String randomAppKey() {
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+        return HexFormat.of().formatHex(bytes);
     }
 }

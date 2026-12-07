@@ -17,6 +17,66 @@ javelin version
 javelin doctor
 ```
 
+Bare `javelin` prints the same command list as `javelin --help` (exit code `0` either way):
+
+```
+Javelin Framework
+Usage: javelin [-hV] [--project=<project>] [COMMAND]
+Javelin Framework command line tools
+  -h, --help                Show this help message and exit.
+      --project=<project>   Select a Javelin application project, for example:
+                              --project demo-app
+  -V, --version             Print version information and exit.
+Commands:
+  new                   Create a new Javelin application
+  serve                 Start the Javelin HTTP server
+  dev                   Print development mode guidance (no file watcher yet)
+  routes:list           List registered routes
+  route:list            List registered routes
+  make:provider         Create a service provider and its manifest
+  make:middleware       Create HTTP middleware
+  make:view             Create a Pebble view
+  make:job              Create a queued job definition
+  provider:install      Install a provider from modules/ or Maven coordinates
+  provider:list         List discovered providers and conflicts
+  module:list           List official modules and their install status
+  module:add            Add a module dependency and register its provider
+  module:remove         Remove a module dependency and its provider
+  module:update         Change an installed module's version
+  make:controller       Create a controller class
+  make:service          Create an application service
+  make:model            Create a model class
+  make:module           Create a feature module
+  make:migration        Create a database migration
+  migrate               Run pending database migrations
+  migrate:rollback      Rollback the last migration batch
+  seed                  Run database seeders
+  test                  Run project tests
+  build                 Build the current project
+  native                Build a GraalVM native image
+  queue:work            Start a queue worker
+  queue:status          Show queue backend status
+  queue:retry           Replay failed jobs from the configured queue
+  schedule:run          Run due scheduled tasks
+  cache:clear           Clear framework cache files
+  config:cache          Write config cache marker (reserved for future boot optimization)
+  doctor                Check the local Javelin environment
+  logs                  Print recent application log lines
+  docker                Build and manage the Docker Compose stack
+  deploy:validate       Validate production configuration
+  deploy:service        Generate a systemd unit file
+  deploy:native-config  Generate GraalVM reachability metadata
+  bench                 Run a small HTTP load test
+  version               Show CLI version
+  update                Check whether a newer Javelin CLI is available
+  ai:install            Install AI assistant configuration
+  ai:chat               Start an AI chat session
+  ai:generate           Generate framework artifacts with AI assistance
+  ai:explain            Explain a stacktrace or diagnostic file
+```
+
+`route:list` is an alias of `routes:list`. Every command below has its own section with examples and typical output.
+
 ---
 
 ## new — Create a workspace
@@ -28,15 +88,18 @@ javelin new my-blog
 ```
 
 ```
-Project created: my-blog
+Project created: my-blog (WEB template)
 Next: cd my-blog && npm install && npm run build
-Or with bun: bun install && bun run build
-Then: ./install.sh, javelin serve, or docker compose up --build
+Run 'javelin doctor' to verify the local environment.
 ```
+
+For `api` and `minimal` the hints are `Next: cd <name> && javelin build` and `Then: javelin serve`. Every template also prints the doctor hint.
 
 Every new project includes:
 
-- Java skeleton: `pom.xml`, `Main.java`, `app/`, `routes/`, `config/`, `tests/`, `logback.xml`
+- Java skeleton: `pom.xml`, `Main.java`, `app/`, `routes/`, `config/`, `tests/`, `logback.xml`, `logback-prod.xml`, `config/native-image.txt`
+- Secrets: `.env` with a random per-project `APP_KEY` (JWT signing); `.gitignore` excludes `.env`, `target/`, `node_modules/` and runtime dirs
+- Agent instructions: `AGENTS.md` points AI agents at the version-matched [Agent Guide](agent-guide.md) and at `docs/` as the single source of truth; `README.md` links the same docs and the generated layout
 - HTTP driver: Netty adapter dependency with `javelin.starter.http-driver: netty` in config
 - Welcome page: `resources/views/welcome.peb` extends `resources/views/layouts/app.peb` and imports the reusable `resources/views/components/alert.peb` macro; the layout uses local `/css/app.css` and `/js/app.js` with an Alpine.js interaction
 - JSON and sessions: `javelin-json-jackson` provider plus configurable `json.*` and `session.*` keys in `config/app.yaml`
@@ -93,7 +156,15 @@ Routes: 4 | Startup: 42ms
 
 ### Config
 
-Reads `server.host` and `server.port` from `config/app.yaml`:
+Reads `server.host` (default `127.0.0.1`) and `server.port` (default `8080`) from `config/app.yaml`:
+
+```yaml
+server:
+  host: 127.0.0.1
+  port: 8080
+```
+
+Bind `0.0.0.0` explicitly in containers and Compose deployments:
 
 ```yaml
 server:
@@ -101,37 +172,36 @@ server:
   port: 8080
 ```
 
+`javelin serve --watch` prints the same file-watching notice as `javelin dev`; it does not watch files.
+
+To override those values, pass system properties to the JVM when starting the jar directly:
+
 ```bash
-# Or override with system properties
-javelin serve -Djavelin.root=/app -Dserver.port=9000
+java -Djavelin.root=/app -Dserver.port=9000 -jar target/my-blog-1.0.0-SNAPSHOT.jar serve
 ```
+
+The `javelin` launcher forwards its arguments to the application command; it does not accept `-D` JVM options. It does accept the global `--project <dir>` option before the command name.
 
 ---
 
-## dev — Development server
+## dev — Development guidance
 
-Starts the application in development mode with rebuild-on-change. Watches source files and restarts automatically.
+Prints development guidance. The current CLI does not watch files or restart the server; rebuild with `javelin build` and restart `javelin serve` after changes.
 
 ```bash
 javelin dev
 ```
 
 ```
-[dev] Building project...
-[dev] Starting server...
-Javelin running at http://127.0.0.1:8080
-[dev] Watching for changes...
-[dev] Change detected: app/controllers/HomeController.java
-[dev] Rebuilding...
-[dev] Restarting server...
-Javelin running at http://127.0.0.1:8080
+Development mode: file watching is not implemented yet.
+Rebuild with `javelin build` and restart `javelin serve` after changes.
 ```
 
 ---
 
 ## make:controller — Generate a controller
 
-Scaffolds a route handler class with an example multipart upload method.
+Scaffolds a route handler class with an example multipart upload method. All `make:*` generators refuse to overwrite an existing file unless `--force` is passed; `make:view` additionally accepts `--layout <name>` (default `layouts/app`).
 
 ```bash
 javelin make:controller UserController
@@ -146,16 +216,16 @@ Generated file (`app/controllers/UserController.java`):
 ```java
 package app.controllers;
 
-import io.javelin.core.*;
+import io.javelin.core.Request;
+import io.javelin.core.Response;
+
+import java.nio.file.Path;
 
 public final class UserController {
     public Response index(Request request) {
-        return Response.json(Map.of("users", new String[]{}));
-    }
-
-    public Response store(Request request) {
-        request.saveFile("avatar", Path.of("storage/uploads"));
-        return Response.json(Map.of("created", true), 201);
+        Path saved = request.saveFile("file", Path.of("storage/uploads")).orElseThrow();
+        // Example: user.fill(Map.of("avatar_path", saved.toString())); user.save();
+        return Response.text("UserController ready");
     }
 }
 ```
@@ -168,9 +238,7 @@ After generating, register the controller routes:
 import app.controllers.UserController;
 
 UserController users = app.make(UserController.class);
-app.router()
-    .get("/users", users::index)
-    .post("/users", users::store);
+app.router().get("/users", users::index);
 ```
 
 ---
@@ -192,7 +260,8 @@ Generated file (`app/models/Product.java`):
 ```java
 package app.models;
 
-import io.javelin.core.*;
+import io.javelin.core.Database;
+import io.javelin.core.Model;
 
 public final class Product extends Model {
     public Product(Database database) {
@@ -203,15 +272,9 @@ public final class Product extends Model {
         super(database, id);
     }
 
-    @Override
-    protected List<String> fillable() {
-        return List.of("name", "price", "description");
-    }
-
-    @Override
-    protected Map<String, Class<?>> casts() {
-        return Map.of("price", Double.class);
-    }
+    // Use fill(...) or forceFill(...) with fillable()/guarded() for mass assignment.
+    // Override casts() when you want date, enum, or scalar fields to hydrate from strings.
+    // Override attributes() only when you want to expose a custom computed map.
 }
 ```
 
@@ -233,8 +296,8 @@ Service created: app/services/PaymentService.java
 package app.services;
 
 public final class PaymentService {
-    public String process(String orderId) {
-        return "processed";
+    public String name() {
+        return "PaymentService";
     }
 }
 ```
@@ -252,7 +315,7 @@ javelin make:provider Billing
 Creates:
 
 - `app/providers/BillingProvider.java`
-- `modules/billing/provider.json` with name, class, version and compatibility bounds
+- `modules/billing/provider.json` with name, `providerClass`, version and compatibility bounds
 
 ```java
 package app.providers;
@@ -367,71 +430,74 @@ The generated `modules/PaymentModule/PaymentModule.java` declares package `modul
 Creates a timestamped YAML migration file.
 
 ```bash
-javelin make:migration create-users-table
+javelin make:migration create_users_table --table users
 ```
 
 ```
-Created: database/migrations/20250101000001-create-users-table.yml
+Migration created: database/migrations/20250101000001_create_users_table.yml
 ```
+
+The default `--type` is `create-table`, so the generated YAML is:
 
 ```yaml
-name: Create users table
+name: create_users_table
+type: create-table
+table: users
 up:
-  - CREATE TABLE users (
-      id BIGSERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL
-    )
+  - sql: |
+      create table users (
+          id bigint generated by default as identity primary key,
+          name varchar(255)
+      )
 down:
-  - DROP TABLE IF EXISTS users
+  - sql: drop table users
 ```
 
 ### Migration types
 
 ```bash
-# Table creation scaffold
-javelin make:migration --type create-table --table users
+# Table creation scaffold (default)
+javelin make:migration create_users_table --type create-table --table users --columns "name varchar(255)"
 
 # Column addition scaffold
-javelin make:migration --type add-column --table users --column avatar_path
+javelin make:migration add_avatar_to_users --type add-column --table users --column avatar_path --datatype "varchar(512)"
 
 # Data seed scaffold
-javelin make:migration --type seed --table users
-```
+javelin make:migration seed_users --type seed --table users
 
-**create-table** output (`database/migrations/20250101000002-create-users.yml`):
-
-```yaml
-name: Create users table
-up:
-  - CREATE TABLE users (
-      id BIGSERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-down:
-  - DROP TABLE IF EXISTS users
+# Raw SQL scaffold
+javelin make:migration custom_sql --type generic
 ```
 
 **add-column** output:
 
 ```yaml
-name: Add avatar_path to users
+name: add_avatar_to_users
+type: add-column
+table: users
+column: avatar_path
+datatype: varchar(512)
 up:
-  - ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path VARCHAR(500)
+  - sql: alter table users add column avatar_path varchar(512)
 down:
-  - ALTER TABLE users DROP COLUMN IF EXISTS avatar_path
+  - sql: alter table users drop column avatar_path
 ```
 
 **seed** output:
 
 ```yaml
-name: Seed users table
+name: seed_users
+type: seed
+table: users
 up:
-  - INSERT INTO users (name, email) VALUES ('Admin', 'admin@example.com')
+  - sql: |
+      insert into users (name)
+      values ('Example row')
 down:
-  - DELETE FROM users
+  - sql: delete from users where name = 'Example row'
 ```
+
+Filenames use `yyyyMMddHHmmss_<snake_case_name>.yml`; pass `--force` to overwrite an existing file. See [Database Migration](modules/db-migration.md) for the YAML contract and dialects.
 
 ---
 
@@ -462,13 +528,15 @@ Migrated: 20250101000003 Seed users table
 The `migrate` command automatically creates the `javelin_migrations` tracking table if it does not exist:
 
 ```sql
-CREATE TABLE IF NOT EXISTS javelin_migrations (
-    id SERIAL PRIMARY KEY,
-    migration VARCHAR(255) NOT NULL,
-    batch INTEGER NOT NULL,
-    executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+create table if not exists javelin_migrations (
+    id bigint generated by default as identity primary key,
+    migration_name varchar(255) not null unique,
+    batch integer not null,
+    ran_at timestamp not null
 );
 ```
+
+Dialect-specific variants live in `MigrationDialects`; a custom dialect can be supplied through `MigrationRunner`.
 
 ---
 
@@ -491,25 +559,21 @@ Each migration's `down` statements are executed in reverse order. A "batch" is a
 
 ## routes:list — Display registered routes
 
-Lists all registered routes with their HTTP method, path, and middleware count.
+Lists all registered routes with their HTTP method, path and optional route name.
 
 ```bash
 javelin routes:list
 ```
 
 ```
-GET    /                (2 middleware)
-GET    /health          (2 middleware)
-GET    /users           (2 middleware)
-POST   /users           (3 middleware)
-POST   /uploads         (1 middleware)
-GET    /users/{id}      (2 middleware)
-DELETE /users/{id}      (2 middleware)
-
-Total routes: 7
+Method   Path                                 Name
+GET      /                                    
+GET      /health                              
+GET      /users                                
+GET      /users/{id}                          users.show
 ```
 
-The middleware count includes global middleware (e.g., `SecureHeadersMiddleware`, `RequestSizeLimitMiddleware`) plus any route-specific middleware. `route:list` is an alias of `routes:list`.
+`route:list` is an alias of `routes:list`. The command boots the application first, so it reflects provider-registered routes as well as those in `routes/web.java`.
 
 ---
 
@@ -542,9 +606,10 @@ javelin test
 [INFO] BUILD SUCCESS
 ```
 
+The command runs `mvn test` and does not forward Maven properties. To select a test class, run Maven directly:
+
 ```bash
-# Run a specific test class
-javelin test -Dtest=UserControllerTest
+mvn -Dtest=UserControllerTest test
 ```
 
 ---
@@ -558,7 +623,7 @@ javelin build
 ```
 
 ```
-[INFO] Building jar: target/javelin-app-1.0.0.jar
+[INFO] Building jar: target/my-blog-1.0.0-SNAPSHOT.jar
 [INFO] BUILD SUCCESS
 ```
 
@@ -596,7 +661,8 @@ Run the native binary directly:
 Starts a worker that processes queued jobs.
 
 ```bash
-javelin queue:work
+javelin queue:work            # run until interrupted
+javelin queue:work --once     # process one job in the foreground and exit
 ```
 
 ```
@@ -651,30 +717,30 @@ javelin schedule:run
 
 ---
 
-## cache:clear — Clear application cache
+## cache:clear — Clear framework cache files
 
-Invalidates all cached entries.
+Deletes everything under `storage/cache/` (keeps the directory itself).
 
 ```bash
 javelin cache:clear
 ```
 
 ```
-Cache cleared.
+Cache cleared
 ```
 
 ---
 
 ## config:cache — Cache configuration
 
-Compiles configuration into a cached format for faster boot.
+Writes a `generated=true` marker to `storage/cache/config.cache`. The file is a placeholder for future boot-time config caching; the runtime still reads `config/` and `.env` on every start.
 
 ```bash
 javelin config:cache
 ```
 
 ```
-Configuration cached successfully.
+Config cached
 ```
 
 ---
@@ -697,7 +763,7 @@ OK   .env
 OK   storage
 ```
 
-`doctor` checks those four paths only. Database settings live in `config/app.yaml` under `database.*` (see [Database JDBC](modules/db-jdbc.md)); it does not probe the database or count migration files.
+`doctor` prints the Java runtime version, checks `pom.xml`, `config/app.yaml`, `.env` and `storage`, and reports production-validation findings. It does not probe the database or count migration files; database settings live in `config/app.yaml` under `database.*` (see [Database JDBC](modules/db-jdbc.md)).
 
 ---
 
@@ -768,17 +834,19 @@ javelin ai:install
 ```
 
 ```
-AI configuration created at .javelin/ai.properties
-Edit the file to set your API endpoint and key.
+AI tooling installed: .javelin/ai.properties
 ```
 
 Generated file (`.javelin/ai.properties`):
 
 ```properties
-ai.base_url=https://api.openai.com
-ai.chat_path=/v1/chat/completions
-ai.model=gpt-4
-ai.timeout_seconds=60
+provider=openai-compatible
+base_url=http://127.0.0.1:11434/v1
+chat_path=/chat/completions
+model=
+api_key=
+system=
+timeout_seconds=60
 ```
 
 ### ai:chat — Chat with AI
@@ -853,28 +921,58 @@ dispatch chain in HttpKernel.
 
 ---
 
-## System property overrides
+## deploy:validate — Check production configuration
 
-These system properties affect CLI behavior:
+Reports `ERROR` and `WARN` findings from `ProductionValidator`. Fix errors before deploying.
 
 ```bash
-# Override project root
-javelin serve -Djavelin.root=/var/www/my-app
-
-# Override server port
-javelin serve -Dserver.port=9000
-
-# Override config values inline
-javelin migrate -Ddatabase.url=jdbc:postgresql://prod-host:5432/myapp
+javelin deploy:validate
 ```
+
+## deploy:service — Generate a systemd unit
+
+Writes `deploy/<app>.service`. Defaults are `--app javelin` and `--user javelin`.
+
+```bash
+javelin deploy:service --app billing --user javelin
+sudo cp deploy/billing.service /etc/systemd/system/
+sudo systemctl enable --now billing
+```
+
+## deploy:native-config — Generate GraalVM metadata
+
+Writes reachability metadata under `resources/META-INF/native-image/javelin/`. Add classes and resource patterns explicitly; there is no scanning.
+
+```bash
+javelin deploy:native-config --class app.providers.BillingProvider --resource 'errors/.*'
+```
+
+## bench — Small HTTP load test
+
+Defaults are `--url http://127.0.0.1:8080/health`, `--concurrency 10` and `--seconds 5`.
+
+```bash
+javelin bench --url http://127.0.0.1:8080/health --concurrency 20 --seconds 10
+```
+
+See [Deployment](deployment.md) for benchmarking methodology and [Agent Guide](agent-guide.md) for the docs-first workflow agents must follow.
+
+---
+
+## System property overrides
+
+`-D` options are JVM system properties, not `javelin` CLI options. Pass them to `java` when you start the jar directly:
+
+```bash
+java -Djavelin.root=/var/www/my-app -Dserver.port=9000 \
+  -jar target/my-blog-1.0.0-SNAPSHOT.jar serve
+```
+
+`javelin.root` overrides root resolution (see `Javelin.resolveRoot`); config keys such as `server.port` can also be set through `.env` or `config/app.yaml`. The CLI itself accepts the global `--project <dir>` option before the command name, for example `javelin --project /var/www/my-app routes:list`.
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| `0` | Success |
-| `1` | General error |
-| `1` | CLI parse error (with fix suggestion) |
+`ConsoleKernel` returns the picocli exit code unchanged: `0` on success and picocli's non-zero code for parse or execution errors. Commands that fail with a `CliException` print an actionable fix and exit with `1`.
 
 ## Command summary
 
@@ -882,7 +980,7 @@ javelin migrate -Ddatabase.url=jdbc:postgresql://prod-host:5432/myapp
 |---|---|
 | `new` | Create a new workspace |
 | `serve` | Start production server |
-| `dev` | Start dev server with hot reload |
+| `dev` | Print development guidance (no watcher yet) |
 | `routes:list` / `route:list` | List all registered routes |
 | `make:controller` | Scaffold a controller |
 | `make:service` | Scaffold a service |

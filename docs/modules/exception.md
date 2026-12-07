@@ -17,10 +17,18 @@ providers:
 |---|---|---|
 | `errors.detailed` | `true` in `dev`, otherwise `false` | Include exception type, message and stack trace in the response. Keep off in production. |
 | `errors.redact` | `true` | Mask sensitive key/value pairs in detailed messages and traces. |
-| `errors.redact_keys` | built-in list | Additional or replacement keys to mask (e.g. `internal_note`). |
+| `errors.redact_keys` | built-in list | When non-empty, **replaces** the built-in key list (e.g. `internal_note`). |
 | `errors.pages_dir` | `errors` | Directory containing `<status>.html` or `error.html` pages. |
 
-The built-in redaction list covers `password`, `token`, `authorization`, `cookie`, `api_key`, `access_token`, `refresh_token`, `private_key`, `credit_card`, `cvv` and `ssn`. Redaction matches `key=value`, `"key": "value"` and header-style `Authorization: Bearer ...` forms; it also masks matching map keys.
+The built-in redaction list covers `password`, `passwd`, `secret`, `token`, `authorization`, `cookie`, `set-cookie`, `setcookie`, `api_key`, `apikey`, `access_token`, `accesstoken`, `refresh_token`, `refreshtoken`, `private_key`, `privatekey`, `credit_card`, `creditcard`, `cvv` and `ssn`. Redaction matches `key=value`, `"key": "value"` and header-style `Authorization: Bearer ...` forms; it also masks matching map keys. Set `errors.redact_keys` to include the defaults explicitly if you want to add only one key.
+
+```java
+SensitiveDataRedactor redactor = SensitiveDataRedactor.defaults();
+String safeText = redactor.redact("password=hunter2");
+Map<String, Object> safeMap = redactor.redact(Map.of("token", "abc"));
+boolean sensitive = redactor.isSensitive("api_key");
+SensitiveDataRedactor none = SensitiveDataRedactor.none();
+```
 
 ## ConfigurableExceptionHandler
 

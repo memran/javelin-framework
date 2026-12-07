@@ -98,13 +98,16 @@ router.get("/orders/{orderId:[0-9]+}", request ->
 - `router.allowedMethods(path)` -- returns the methods (in enum order) that match a path, including `HEAD` when `GET` is registered. The kernel uses this to build `Allow` on a 405 response and on automatic OPTIONS replies.
 - Static paths are indexed by method for direct lookup; only `{param}` routes are pattern-matched. A `HEAD` request with no explicit HEAD route falls back to the matching `GET` route.
 - Constraints only narrow URL matching. Revalidate parameters in the handler (or with your validation layer) before using them for database lookups, filesystem paths or authorization decisions.
-- Registering the same method and path twice throws `IllegalArgumentException` at boot, so route-table order never silently decides which handler wins. Different methods on the same path are allowed.
+- Registering the same method and path twice throws `IllegalArgumentException` immediately in `Router.add(...)`, so route-table order never silently decides which handler wins. Different methods on the same path are allowed.
 
 ```java
 router.group("/admin", List.of(authMiddleware), admin -> {
     admin.get("/dashboard", request -> View.view("admin/dashboard"));
     admin.get("/users", request -> Response.json(userService.listAll()));
 });
+
+// 405/OPTIONS support: methods that match a path, including HEAD for GET
+List<HttpMethod> allowed = router.allowedMethods("/health");
 ```
 
 ### Route
@@ -122,6 +125,9 @@ HttpMethod method = route.method();
 RouteHandler handler = route.handler();
 List<Middleware> middleware = route.middleware();
 Optional<String> name = route.name();
+
+List<String> params = route.parameterNames();                 // ["id"]
+String concrete = route.buildPath(Map.of("id", "42"));        // "/users/42"
 ```
 
 - `Route.get/post/put/patch/delete(path, handler)` -- creates a `RouteBuilder`.
@@ -148,6 +154,11 @@ Routes.get("/health", request -> Response.text("ok"))
 Routes.group(router, "/api", List.of(new AuthMiddleware()), api -> {
     api.get("/users", userController::index);
 });
+
+// Convenience forms used by generated routes/web.java
+Routes.add(router, Routes.get("/health", request -> Response.text("ok")));
+Routes.middleware(router, new LoggingMiddleware());
+String namedPath = Routes.path(router, "health", Map.of()); // via Routes.named(...)
 ```
 
 - `Routes.get/post/put/patch/delete` -- same as `Route.get(...)`, returns a `RouteBuilder`.
@@ -207,12 +218,22 @@ Map<String, String> allQuery = request.queryParameters();
 - `request.param(name)` -- returns an optional route parameter value (from `{placeholders}`).
 - `request.body()` -- returns raw `byte[]` body.
 - `request.bodyAsString()` -- decodes the body as UTF-8.
+- `request.bodyLength()` -- returns the body length without copying it.
 - `request.input()` -- returns an `Input` wrapper merging query and form data.
 - `request.json(Class<T> type)` -- parses the JSON body into a typed object.
 - `request.remoteAddress()` -- returns the client IP string.
-- `request.queryParameters()` -- returns all query parameters as a map.
+- `request.queryParameters()` -- returns all query parameters as a map; `Request.parseQuery("a=1&b=2")` parses a raw query string into the same shape.
 - `request.attribute(name)` -- returns an optional request attribute set by middleware (for example the authenticated principal).
 - `request.withAttribute(name, value)` -- returns a copy with an attribute attached; the original request is unchanged. Attributes survive route-parameter attachment.
+
+```java
+Map<String, String> parsed = Request.parseQuery("sort=asc&tag=java");
+int length = request.bodyLength();
+Input input = request.input();
+UserForm form = request.json(UserForm.class);
+Optional<Object> principal = request.attribute("principal");
+Request withFlag = request.withAttribute("trace", true);
+```
 
 ### File Uploads
 
@@ -325,8 +346,8 @@ Middleware logger = (request, next) -> {
     return response;
 };
 
-// Route-specific
-router.get("/dashboard", handler).middleware(logger);
+// Route-specific (Route builder, not Router)
+router.add(Route.get("/dashboard", handler).middleware(logger));
 
 // Global
 router.middleware(logger);
@@ -359,6 +380,12 @@ router.add(Route.get("/users/{id}", request -> {
 - `RequiresAuthenticationMiddleware` returns 401 when no principal is present.
 - `RequiresPermissionMiddleware` returns 401 when no principal is present and 403 when the principal lacks the required permission.
 - `Authenticated` is a record of `subject` and an immutable `permissions` set with a `hasPermission(String)` helper.
+
+```java
+app.router().add(Route.get("/admin", handler)
+    .middleware(new RequiresAuthenticationMiddleware()));
+boolean allowed = new Authenticated("alice", Set.of("users.read")).hasPermission("users.read");
+```
 
 Use `router.add(Route.get(...).middleware(...))` for route-level middleware — `router.get(...)` registers the route immediately, so middleware chained after it would not apply. For a whole group, pass the middleware to `router.group(...)` instead.
 
@@ -393,6 +420,11 @@ public class MyServiceProvider implements ServiceProvider {
 - `provider.order()` -- tie-breaker for independent providers (default `0`, lower first).
 - `provider.shutdown(app)` -- called by `app.shutdown()` in reverse registration order.
 
+```java
+int order = provider.order();
+app.shutdown(); // closes AutoCloseable bindings, then provider shutdown hooks
+```
+
 `app.register(provider)` keeps its original immediate behavior. Use `app.registerProviders(list)` when ordering matters; dependencies on providers outside the batch are assumed already registered, while cycles and duplicate provider types inside the batch are rejected with an exception.
 
 ## HttpKernel
@@ -406,6 +438,10 @@ Response response = kernel.handle(request);
 
 - `new HttpKernel(router, exceptionHandler)` -- constructs the kernel with a router and error handler.
 - `kernel.withStaticFallback(resolver)` -- returns a kernel that first consults `resolver` (a `Function<Request, Optional<Response>>`) and runs any match through global middleware before returning it. Adapters use this for static assets. By default static matches take precedence over routes: a file at the same path as a route wins, and only global middleware applies to it — route-level middleware on that path is skipped. Set `server.static_after_routes: true` to try routing first; call `kernel.staticAfterRoutes()` directly when building a kernel by hand. Name static files so they cannot shadow authenticated routes.
+
+```java
+HttpKernel routedFirst = kernel.staticAfterRoutes();
+```
 - `kernel.handle(request)` -- dispatches the request through middleware, routing, and the matched handler.
 - When no route matches the method but the path exists for other methods, the kernel returns 405 with an `Allow` header listing those methods (including `HEAD` when `GET` is registered). An `OPTIONS` request to such a path returns 204 with the same `Allow` header. Otherwise it returns 404.
 
@@ -584,6 +620,10 @@ user.forceFill(Map.of("id", 999, "name", "Bob")); // bypasses guarded checks
 - `Model.all(database, type)` -- loads every row in the table.
 - `Model.defaultTableName(type)` -- derives the table name from the class name (e.g. `User` -> `users`, `BlogPost` -> `blog_posts`).
 
+```java
+String table = Model.defaultTableName(User.class); // "users"
+```
+
 ### Model instance methods
 
 - `model.save()` -- inserts or updates depending on whether the model has an ID.
@@ -602,6 +642,16 @@ user.forceFill(Map.of("id", 999, "name", "Bob")); // bypasses guarded checks
 - `primaryKey()` -- override to customize the primary key column (default: `id`).
 - `fillable()` -- return `List.of("field1", "field2")` to allow only those fields.
 - `guarded()` -- return `List.of("field")` to block specific fields (default blocks `id`).
+
+```java
+public final class AuditLog extends Model {
+    public AuditLog(Database database) { super(database); }
+    @Override protected String tableName() { return "audit_log"; }
+    @Override protected String primaryKey() { return "log_id"; }
+    @Override protected List<String> fillable() { return List.of("action", "actor"); }
+    @Override protected List<String> guarded() { return List.of("log_id"); }
+}
+```
 - `casts()` -- return a map of attribute name to `Class` for automatic type conversion. Supports `Integer`, `Long`, `Boolean`, `LocalDate`, `LocalDateTime`, and enums.
 
 ## View
@@ -613,6 +663,7 @@ View.use(new PebbleViewRenderer("templates/"));
 
 HtmlResponse rendered = View.render("index", Map.of("title", "Hello"));
 HtmlResponse withView = View.view("index", Map.of("title", "Hello"));
+HtmlResponse noData = View.view("index");
 HtmlResponse simple = View.view("index", "title", "Hello", "count", 42);
 ```
 
@@ -638,7 +689,9 @@ View.use(renderer);
 
 ```java
 Log.use(new Slf4jLogger());
+Log.debug("Cache warmed");
 Log.info("Server started on port 8080");
+Log.info("User signed in", Map.of("user_id", id));
 Log.warn("Disk space is low");
 Log.error("Failed to connect to database", exception);
 ```
@@ -675,16 +728,38 @@ User user = Json.convert(data, User.class);
 
 `JsonMapper` is the mapping contract behind these helpers. Adapters such as [JSON Jackson](json-jackson.md) replace it with `Json.use(mapper)`; `Json.mapper()` returns the active instance. `JsonResponse` serializes through the same mapper.
 
+```java
+Json.use(new JacksonJsonMapper(new ObjectMapper()));
+JsonMapper current = Json.mapper();
+```
+
 ## Cookies and sessions
 
 `Cookie` is a small value type for `Set-Cookie` headers. `Request.cookie(name)` / `Request.cookies()` parse the `Cookie` header, and `Response.withCookie(...)` / `withoutCookie(...)` add cookie headers.
 
 ```java
 String theme = request.cookie("theme").orElse("light");
+Map<String, String> cookies = request.cookies();
+Response with = Response.text("ok").withCookie(Cookie.session("sid", "abc123"));
+Response persistent = Response.text("ok").withCookie(Cookie.persistent("pref", "dark", 2_592_000));
+Response cleared = Response.text("ok").withCookie(Cookie.expired("sid"));
+String header = Cookie.session("sid", "abc123").headerValue();
 return Response.text("ok").withCookie(Cookie.session("sid", "abc123"));
 ```
 
 `Session`, `SessionStore` and `Request.session()` are the session contracts. Core defines them; a security-module provider supplies the implementation and middleware. See [Security — Cookie-backed sessions](security.md#cookie-backed-sessions).
+
+```java
+Session session = request.session().orElseThrow();
+boolean valid = session.isValid();
+Object marker = Session.ATTRIBUTE;
+```
+
+Error pages and 422 negotiation live on `Response` and `ValidationErrors`:
+
+```java
+Response page = Response.errorPage(404, "<h1>Missing</h1>", "text/html");
+```
 
 ## Validation error responses
 
@@ -713,6 +788,20 @@ RetryPolicy retry = new RetryPolicy(5, Duration.ofSeconds(2));
 - `JobHandler.handle(Job)` is the handler contract; throwing signals a retry.
 - `Queue` exposes `publish(Job)`, `subscribe(subject, handler, retryPolicy)` and `close()`.
 
+```java
+Job bumped = job.withAttempts(1);
+Duration wait = retry.backoffFor(2);
+service.register(new JobHandler() {
+    @Override public void handle(Job j) { sender.send(j.payload(Map.class)); }
+});
+Queue queue = app.make(Queue.class);
+queue.publish(Job.of("emails.welcome", Map.of("to", "ada@example.com")));
+queue.subscribe("emails.welcome", j -> sender.send(j.payload(Map.class)), RetryPolicy.DEFAULT);
+queue.close();
+```
+
+The NATS adapter implements this core `Queue` interface; the polling adapters in [Queue Adapters](queue-adapters.md) implement the richer `JobQueue` contract (`claim`/`ack`/`fail`/`replay`) used by the queue worker.
+
 ## HttpMethod
 
 ```java
@@ -723,16 +812,19 @@ switch (method) {
     case PUT -> ...
     case PATCH -> ...
     case DELETE -> ...
+    case HEAD -> ...
+    case OPTIONS -> ...
 }
 ```
 
 ## ProviderLoader
 
-`ProviderLoader` discovers and runs service providers from `META-INF/javelin/providers`.
+`ProviderLoader` loads the explicitly configured `providers:` list from `Config` (no classpath scanning). Manifest discovery is a separate adapter in `javelin-provider-loader`.
 
 ```java
+// config/app.yaml: providers: [app.providers.AppServiceProvider]
 ProviderLoader loader = new ProviderLoader();
-loader.load(app); // loads providers declared in META-INF
+loader.load(app); // instantiates each configured class and registers the batch
 ```
 
 ## Notes

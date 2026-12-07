@@ -54,6 +54,10 @@ docker compose up --build
 
 Compose builds the frontend assets, packages the Java jar, and runs the app with PostgreSQL. Set `DB_PASSWORD` in `.env` to change the default database password.
 
+## Secrets
+
+`.env` holds local secrets and is excluded from git. `APP_KEY` was generated randomly for this project and signs JWTs — keep it private and rotate it if it ever leaks. The yaml fallback (`${APP_KEY:change-me}`) only applies when the variable is absent entirely; an empty value does not trigger it.
+
 ## Framework dependency
 
 This workspace consumes Javelin through Maven:
@@ -68,9 +72,16 @@ This workspace consumes Javelin through Maven:
 
 Add any other application libraries you need in this POM. The workspace is a normal Maven project.
 
+## Documentation and AI agents
+
+Javelin documentation is the single source of truth: <https://github.com/memran/javelin-framework/tree/{{ docsRef }}/docs>. Start with its [Agent Guide](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/agent-guide.md), [Quick Start](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/quick-start.md) and [Module Index](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/README.md).
+
+`AGENTS.md` in this directory tells AI coding agents how to read those docs and how to write Javelin code. Keep it and this README aligned with any public behavior change.
+
 ## Developer commands
 
 - `javelin serve`
 - `javelin build`
+- `javelin test`
 - `javelin routes:list`
 - `javelin make:controller UserController`

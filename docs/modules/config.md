@@ -6,7 +6,7 @@ Artifact: `io.github.memran:javelin-config`
 
 ## DotenvEnv
 
-`DotenvEnv` reads `.env` files and merges them with system environment variables. System variables take precedence.
+`DotenvEnv` reads `.env` files and merges them with system environment variables. `.env` entries are applied after `System.getenv()`, so a `.env` value overrides a process variable of the same name.
 
 ```java
 Path root = Path.of(".");
@@ -17,7 +17,7 @@ Optional<String> dbUrl = env.get("DATABASE_URL");
 String dbUrl = env.get("DATABASE_URL", "jdbc:h2:mem:default");
 ```
 
-- `DotenvEnv.load(Path path)` -- parses the `.env` file at the given path. Lines are `KEY=VALUE` format. Merges with `System.getenv()` where system variables override file values.
+- `DotenvEnv.load(Path path)` -- parses the `.env` file at the given path. Lines are `KEY=VALUE` format. Seeds from `System.getenv()` and then overlays file values, so `.env` wins on conflicts.
 - `env.get(key)` -- returns `Optional<String>` for the variable.
 - `env.get(key, fallback)` -- returns the value or the fallback string if not set.
 
@@ -96,7 +96,7 @@ database:
 ```
 
 If `DATABASE_URL` is not set in the environment, the fallback `jdbc:postgresql://localhost:5432/myapp` is used.
-If `DB_PASSWORD` is not set and has no fallback, the literal string `${DB_PASSWORD}` is used as the value.
+If `DB_PASSWORD` is not set and has no fallback, the resolved value is an empty string (`env.get(name, "")`), not the literal `${DB_PASSWORD}`. Use an explicit fallback such as `${DB_PASSWORD:}` when you want an empty default to be obvious in config.
 
 ## ConfigServiceProvider
 
@@ -133,10 +133,27 @@ String dbPassword = app.make(SecretProvider.class)
 - `EnvSecretProvider` reads `Env` (process environment plus `.env`).
 - `FileSecretProvider` reads one trimmed value per file from a directory and rejects paths that escape it.
 - `CompositeSecretProvider` tries providers in order.
+
+```java
+Env env = DotenvEnv.load(Path.of(".env"));
+SecretProvider secrets = new CompositeSecretProvider(List.of(
+        new EnvSecretProvider(env),
+        new FileSecretProvider(Path.of("secrets"))
+));
+Optional<String> appKey = secrets.get("APP_KEY");
+```
+
+`Config.keys()` lists the resolved keys so a provider can discover explicit configuration:
+
+```java
+for (String key : config.keys()) {
+    System.out.println(key + " = " + config.getString(key).orElse(""));
+}
+```
 - `APP_KEY` is used as the JWT signing fallback but is not generated or stored by the framework; supply it yourself. Keep `.env` for local development and use a real secret store in production.
 
 ## Notes
 
 - `YamlConfig` supports `config/app.yaml` plus extra files in `config/`.
 - Values can resolve `${ENV_VAR:default}` expressions.
-- System environment variables always take precedence over `.env` file values.
+- `.env` file values override process environment variables with the same name; see [Quick Start](../quick-start.md#8-configure-the-app).

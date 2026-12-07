@@ -11,6 +11,10 @@ javelin serve
 
 `javelin build` packages the runnable jar in `target/`; the API responds at `http://127.0.0.1:8080/` with a JSON payload and `/health` returns a readiness check.
 
+## Secrets
+
+`.env` holds local secrets and is excluded from git. `APP_KEY` was generated randomly for this project and signs JWTs — keep it private. The yaml fallback (`${APP_KEY:change-me}`) only applies when the variable is absent entirely; an empty value does not trigger it.
+
 ## Layout
 
 - `app/controllers/HomeController.java` — JSON handlers
@@ -19,4 +23,8 @@ javelin serve
 - `database/migrations/` — YAML migrations
 - `tests/` — JUnit tests
 
-Add modules with `javelin module:add <name>`, generate handlers with `javelin make:controller`, and package with `javelin build`.
+Add modules with `javelin module:add <name>`, generate handlers with `javelin make:controller`, run tests with `javelin test`, and package with `javelin build`.
+
+## Documentation and AI agents
+
+Javelin docs are the single source of truth: <https://github.com/memran/javelin-framework/tree/{{ docsRef }}/docs>. Start with the [Agent Guide](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/agent-guide.md) and the [Quick Start](https://github.com/memran/javelin-framework/blob/{{ docsRef }}/docs/quick-start.md). `AGENTS.md` here tells AI agents how to read those docs and write Javelin code; keep it aligned with any public behavior change.

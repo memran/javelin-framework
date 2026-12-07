@@ -30,7 +30,13 @@ Mail.to("user@example.com")
 
 ## Address validation
 
-`EmailAddress.isValid(value)` and `EmailAddress.requireValid(value)` are applied to every address added to a composer.
+`EmailAddress.requireValid(value)` is applied to every address added to a composer, so invalid addresses throw immediately. `EmailAddress.isValid(value)` is a standalone boolean check for your own validation code:
+
+```java
+if (EmailAddress.isValid("user@example.com")) {
+    String normalized = EmailAddress.requireValid("user@example.com");
+}
+```
 
 ## Configuration
 
@@ -68,6 +74,23 @@ Each `mail.smtp.<name>` block creates a named `SmtpTransport`. The generated def
 ## Logging
 
 `MailSubmissionLogger` records only recipient count, a masked first recipient, the transport name and attachment count. Message bodies, attachments, addresses in full and SMTP credentials are never logged.
+
+```java
+String masked = MailSubmissionLogger.mask("user@example.com");
+MailManager manager = app.make(MailManager.class);
+MailTransport transport = manager.transport("secondary");
+MailTransport fallback = manager.defaultTransport();
+Mail.use(manager);                 // explicit facade binding; Mail.active() reads it
+manager.send(new MailComposer().to("user@example.com").subject("Hi").text("hello"));
+```
+
+Inline images are referenced by content id from HTML:
+
+```java
+Mail.to("user@example.com").subject("Logo").html("<img src=\"cid:logo\">")
+    .attach(Attachment.inline("logo", "image/png", logoBytes)).send();
+TestMailTransport dev = new TestMailTransport(Path.of("storage/mail"));
+```
 
 ## Test transport
 

@@ -1,0 +1,188 @@
+/* Styles for the generated docs pages (site/docs/). Complements assets/site.css. */
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2rem;
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+  align-items: start;
+}
+
+.docs-side {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.docs-side h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b93a1;
+}
+
+.docs-side h3:first-of-type {
+  margin-top: 0.75rem;
+}
+
+.docs-side a {
+  display: block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  color: #c9d1d9;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.docs-side a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.docs-side a[aria-current="page"] {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.docs-filter {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+}
+
+.docs-main {
+  min-width: 0;
+}
+
+.docs-crumb {
+  font-size: 0.85rem;
+  color: #8b93a1;
+  margin-bottom: 0.75rem;
+}
+
+.docs-crumb a {
+  color: #6ee7b7;
+  text-decoration: none;
+}
+
+.docs-article {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.docs-article h1 {
+  font-size: 1.9rem;
+  margin: 0 0 1rem;
+}
+
+.docs-article h2 {
+  font-size: 1.35rem;
+  margin: 2rem 0 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.docs-article h3 {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.docs-article p,
+.docs-article ul,
+.docs-article ol {
+  margin: 0 0 0.9rem;
+}
+
+.docs-article ul,
+.docs-article ol {
+  padding-left: 1.5rem;
+}
+
+.docs-article li {
+  margin-bottom: 0.3rem;
+}
+
+.docs-article a {
+  color: #6ee7b7;
+}
+
+.docs-article code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+.docs-article pre {
+  background: #0b1117;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+
+.docs-article pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+.docs-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.2rem;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.docs-article th,
+.docs-article td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-article th {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.docs-article blockquote {
+  border-left: 3px solid #34d399;
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+  background: rgba(52, 211, 153, 0.07);
+  border-radius: 0 8px 8px 0;
+}
+
+.docs-foot {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.85rem;
+  color: #8b93a1;
+}
+
+@media (max-width: 860px) {
+  .docs-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .docs-side {
+    position: static;
+    max-height: none;
+  }
+}

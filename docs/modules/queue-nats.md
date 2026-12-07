@@ -38,7 +38,14 @@ queue.subscribe("emails.welcome", job -> {
 - On construction the queue creates the JetStream stream (file storage) if it does not exist, using `<prefix>.>` as its subject pattern.
 - Each subscription creates or updates a durable consumer with explicit acknowledgements, `maxDeliver` and a backoff list.
 - `attempts` passed to the handler comes from JetStream's delivery count.
-- `close()` closes the NATS connection.
+- `later()` publishes immediately (no delayed delivery); `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops.
+- `close()` closes the NATS connection: `queue.close()`.
+
+```java
+Job parsed = Job.parse(json);
+Job retried = job.withAttempts(2);
+long wait = new RetryPolicy(3, Duration.ofSeconds(1)).backoffFor(2);
+```
 
 ## NatsQueueServiceProvider
 

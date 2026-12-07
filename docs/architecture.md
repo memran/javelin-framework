@@ -58,7 +58,7 @@ Javelin is a modular Java web framework designed around explicit composition, sh
 
 ### Layer 2 — Adapters
 
-Each adapter module depends only on `javelin-core` and implements one of its interfaces:
+Adapter modules implement core contracts, but some also build on a sibling adapter: HTTP adapters depend on `javelin-http-common`, and `javelin-db-jdbc` depends on `javelin-db-migration`. Keep those boundaries explicit:
 
 | Module | Implements | Provides |
 |---|---|---|
@@ -74,13 +74,15 @@ Each adapter module depends only on `javelin-core` and implements one of its int
 
 | Module | Purpose | Dependencies |
 |---|---|---|
-| `javelin-console` | CLI commands (`javelin new`, `serve`, `make:*`, `migrate`, etc.), picocli-based command dispatch, file generation | `javelin-core`, `javelin-db-jdbc`, `javelin-support` |
+| `javelin-console` | CLI commands (`javelin new`, `serve`, `make:*`, `migrate`, etc.), picocli-based command dispatch, file generation | `javelin-core`, `javelin-db-jdbc`, `javelin-support`, `javelin-deployment`, `javelin-provider-loader`, `javelin-queue`, `javelin-scheduler` and others |
 
 ### Layer 4 — Aggregator
 
 | Module | Purpose | Dependencies |
 |---|---|---|
-| `javelin-starter` | Convenience dependency — wires the full default stack, provides `Javelin.run()` entry point, auto-loads validation rules | All modules above |
+| `javelin-starter` | Convenience dependency — wires the default stack, provides `Javelin.run()` entry point, auto-loads validation rules | Most adapter modules (notably not `javelin-queue-nats`, which apps opt into) |
+
+The full reactor is listed in the root `pom.xml`: beyond the table above it includes `javelin-http-common`, `javelin-http-netty`, `javelin-http-undertow`, `javelin-db-migration`, `javelin-exception`, `javelin-json-jackson`, `javelin-storage`, `javelin-validation`, `javelin-cache-caffeine`, `javelin-cache-valkey`, `javelin-queue`, `javelin-queue-file`, `javelin-queue-database`, `javelin-queue-valkey`, `javelin-queue-rabbitmq`, `javelin-queue-nats`, `javelin-events`, `javelin-scheduler`, `javelin-mail`, `javelin-provider-loader`, `javelin-observability`, `javelin-deployment`, `javelin-console`, `javelin-starter` and `javelin-bom`.
 
 ## Module Boundaries
 
@@ -115,7 +117,7 @@ javelin-starter
        ├─ YamlConfig.loadDirectory() → Config
        ├─ new Application(config, env)
        ├─ register Slf4jLogServiceProvider
-       ├─ register JdkHttpServiceProvider
+       ├─ register HttpServerDriverProvider  → selects netty by default
        ├─ register PebbleViewServiceProvider
        ├─ register JdbcDatabaseServiceProvider
        ├─ register SecurityServiceProvider
@@ -126,11 +128,11 @@ javelin-starter
        └─ return app
 ```
 
-To replace an adapter, register a different provider before `boot()`:
+To replace an adapter, change its configured driver or register a different provider before `boot()`. The default config already binds Caffeine/Valkey providers; set `cache.driver` to select one. `app.register(...)` is rejected after boot, so do all wiring before calling `boot()`:
 
 ```java
 Application app = Javelin.create(root);
-app.register(new MyCustomCacheServiceProvider()); // replaces InMemoryCache
+app.register(new MyCustomCacheServiceProvider()); // replaces the default cache binding
 app.boot();
 ```
 
@@ -138,16 +140,17 @@ app.boot();
 
 ### Container (DI)
 
-The container is a simple type-keyed registry with three binding strategies:
+The container is a simple type-keyed registry with four binding strategies:
 
-```
-instance(T, object)    → pre-built object, always returned as-is
-bind(A, B)             → new B() each time make(A) is called
-singleton(T, supplier) → supplier called once, result cached
-make(T)                → auto-constructs concrete classes by resolving constructor parameters
+```java
+app.instance(Path.class, root);                       // pre-built object, returned as-is
+app.bind(RequestScoped.class, RequestScopedImpl.class); // new instance per make()
+app.singleton(Cache.class, InMemoryCache::new);      // supplier called once, result cached
+app.factory(Response.class, () -> Response.text("hi")); // supplier called on every make()
+Response response = app.make(Response.class);        // resolves bindings or auto-constructs
 ```
 
-Auto-resolution finds the constructor with the most parameters and recursively resolves each one from the container. Interfaces must be explicitly bound.
+Auto-resolution picks the most-parameterized constructor and resolves each argument from the container. Interfaces must be explicitly bound.
 
 ### Service Provider lifecycle
 
@@ -164,7 +167,7 @@ Request → [global middleware] → [route middleware] → RouteHandler → Resp
                               each middleware can short-circuit
 ```
 
-Static fallback is consulted before routing and runs global middleware only. A matching file therefore shadows a route at the same path and bypasses route-level middleware (for example authentication), so avoid overlapping static and route paths.
+Static fallback is consulted before routing by default and runs global middleware only, so a matching file shadows a route at the same path and bypasses route-level middleware (for example authentication). Set `server.static_after_routes: true` to try routes first; avoid overlapping static and route paths in either mode.
 
 Middleware is a `@FunctionalInterface` following chain-of-responsibility:
 
@@ -258,6 +261,6 @@ javelin-starter
 | Interface-first adapters | Swap any backend without changing application code. |
 | ServiceProvider two-phase lifecycle | Registration before resolution prevents ordering bugs. |
 | Static facades (`Log`, `View`) | Convenience for common operations while the real implementation is swappable through the provider. |
-| Immutable Request | Route parameters are attached via `withParams()`, not mutation. Middleware can safely inspect the original request. |
+| Immutable Request | Route parameters are attached by the router through package-private `withParams()`, not public mutation. Handlers read them with `request.param(...)`; middleware cannot alter the original request. |
 | Model with explicit Database | No hidden global connection. Every model instance knows its database. |
 | YAML migrations | Human-readable, version-controlled, framework-independent schema definitions. |

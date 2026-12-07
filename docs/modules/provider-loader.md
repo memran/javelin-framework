@@ -68,3 +68,27 @@ The Maven form copies the jar into `modules/<artifact>/`, adds a POM dependency 
 ## Service provider
 
 `ProviderRegistryServiceProvider` builds the registry during the register phase, exposes it in the container and registers the enabled providers in dependency order. Generated apps and `demo-app` include it by default.
+
+```java
+new ProviderRegistryServiceProvider().register(app);
+ProviderRegistry registry = ProviderRegistry.from(app.config());
+ProviderRegistry direct = new ProviderRegistry(Path.of("modules"), List.of(), List.of(), false);
+```
+
+## Java API
+
+```java
+List<ProviderManifest> all = registry.manifests();
+List<ProviderManifest> active = registry.enabled();
+List<ProviderConflict> problems = registry.conflicts();
+List<ServiceProvider> providers = registry.providers();
+registry.register(app); // registers enabled() providers in dependency order
+
+ProviderManifest manifest = all.get(0);
+String name = manifest.name();
+String providerClass = manifest.providerClass();
+String version = manifest.version();
+boolean on = manifest.enabled();
+```
+
+Manifest coordinates, version bounds and dependency lists are validated when manifests load; see `ProviderVersion` and `JavelinVersion` for the comparison rules used by `conflicts()`.

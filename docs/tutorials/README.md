@@ -7,7 +7,8 @@ Step-by-step guides for building with Javelin:
 - [Reliable background jobs](background-jobs.md) — dispatch, delayed jobs, workers, retries and failed-job replay without Redis or RabbitMQ.
 - [Scheduling and events](scheduling-and-events.md) — cron/interval schedules, queue dispatch, locks and event listeners.
 - [Sending mail](mail.md) — templates, attachments, SMTP transports and queued delivery.
+- [Testing your app](testing.md) — unit tests, in-process route tests, container wiring and pre-ship checks.
 - [Distributing providers](provider-distribution.md) — manifests, generators, install and diagnostics.
 - [Production deployment](production-deployment.md) — observability, validation, service packaging and benchmarking.
 
-All tutorials use the runnable `demo-app` in this repository, so you can follow along without creating a project first. For command details see the [CLI Reference](../cli-reference.md); for module APIs see the [Module Index](../README.md).
+Most tutorials run against the repository `demo-app`, so you can follow along without creating a project first: build it with `mvn -pl demo-app -am package -DskipTests` and serve it with `javelin serve` (or `java -jar demo-app/target/javelin-demo-app-*.jar serve`). [Distributing providers](provider-distribution.md) and [Production deployment](production-deployment.md) instead assume a generated app (`javelin new my-app`), because they cover packaging and provider distribution. For command details see the [CLI Reference](../cli-reference.md); for module APIs see the [Module Index](../README.md). If you are an AI agent, read the [Agent Guide](../agent-guide.md) first: `docs/` is the single source of truth.

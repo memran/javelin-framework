@@ -29,7 +29,14 @@ app.boot();
 
 ## Application profile
 
-`Application.profile()` resolves `APP_ENV` from `.env` (falling back to `app.env` config, then `local`). In `dev`, the starter wires detailed exception responses and `DevProfileMiddleware` (`X-Javelin-Profile`, `Cache-Control: no-store`); in `prod`, responses stay generic. See [Application Profile](profile.md) for the full behavior table.
+`Application.profile()` resolves `APP_ENV` from `.env` (falling back to `app.env` config, then `local`):
+
+```java
+Application app = Javelin.create(Path.of("."));
+AppProfile profile = app.profile(); // AppProfile.parse("prod").isProd() == true
+```
+
+In `dev`, the starter wires detailed exception responses and `DevProfileMiddleware` (`X-Javelin-Profile`, `Cache-Control: no-store`); in `prod`, responses stay generic. See [Application Profile](profile.md) for the full behavior table.
 
 ## HTTP driver selection
 
@@ -45,9 +52,34 @@ javelin:
 - Only the selected adapter is wired. All three adapter dependencies are **optional** in the starter, so applications must add the matching `javelin-http-netty` (default), `javelin-http-jdk`, or `javelin-http-undertow` module to their own dependencies. The starter throws a clear error if the selected driver's module is missing.
 - Unknown driver values fail fast at boot with an explanatory `IllegalStateException`.
 
+### Switching drivers
+
+Generated apps ship the Netty adapter only. To switch to the JDK built-in server (virtual threads, no native transport) or Undertow (XNIO workers), add the dependency and change the key — no code changes needed:
+
+```xml
+<!-- pom.xml: versions come from javelin-bom, like the existing javelin-http-netty entry -->
+<dependency>
+    <groupId>io.github.memran</groupId>
+    <artifactId>javelin-http-jdk</artifactId>   <!-- or javelin-http-undertow -->
+</dependency>
+```
+
+```yaml
+# config/app.yaml
+javelin:
+  starter:
+    http-driver: jdk   # netty (default) | jdk | undertow
+```
+
+Keep or remove the unselected adapter dependency as you prefer; only the configured driver is wired, so an unused adapter is inert but still on the classpath. Driver trade-offs (threading model, timeouts, benchmark numbers) are compared in [Deployment](../deployment.md#production-performance-tuning).
+
 ```java
 // Single-line app launch
 System.exit(Javelin.run(MyApp.class, args));
+
+// Explicit driver wiring in your own provider (normally done by Javelin.create)
+new HttpServerDriverProvider().register(app);
+HttpServerAdapter server = app.make(HttpServerAdapter.class);
 ```
 
 ## JavelinStarterServiceProvider
@@ -59,7 +91,7 @@ System.exit(Javelin.run(MyApp.class, args));
 // - Reads database.migrations_dir from config (default: "database/migrations")
 // - Reads storage.upload_dir from config (default: "storage/uploads")
 // - Reads server.static_dir from config (default: "public")
-// - Reads security.max_request_bytes from config (default: 2097152)
+// - Reads security.max_request_bytes from config (default: 1048576)
 // - Registers WorkspaceDefaults with these resolved paths
 ```
 
@@ -119,13 +151,14 @@ List<ValidationRule> allRules = registry.all();
 `Javelin.create()` registers these providers in order:
 
 1. `Slf4jLogServiceProvider` -- binds `Slf4jLogger` as `Logger` and sets it as the active `Log` implementation.
-2. `JdkHttpServiceProvider` -- registers `HttpKernel` and `JdkHttpServer` singletons.
+2. `HttpServerDriverProvider` -- selects `netty` (default), `jdk` or `undertow`, then registers `HttpKernel` and the chosen adapter provider; in `dev` it also adds `DevProfileMiddleware`.
 3. `PebbleViewServiceProvider` -- registers `PebbleViewRenderer` as `ViewRenderer`.
 4. `JdbcDatabaseServiceProvider` -- binds `JdbcDatabase` as `Database` and registers `MigrationRunner`.
 5. `SecurityServiceProvider` -- registers `PasswordHasher` and adds `SecureHeadersMiddleware` + `RequestSizeLimitMiddleware` to the router.
 6. `CacheServiceProvider` -- binds `InMemoryCache` as `Cache` singleton.
 7. `ConsoleServiceProvider` -- registers `JavelinConsole` as `ConsoleKernel`.
 8. `JavelinStarterServiceProvider` -- resolves workspace paths and loads validation rules.
+9. `ProviderLoader` -- loads the `providers:` list from `config/app.yaml` as an ordered batch, including the generated `AppServiceProvider` and config-listed adapters.
 
 ## Notes
 

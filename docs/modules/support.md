@@ -132,6 +132,11 @@ Map<Integer, String> byLength = items.toMap(String::length);
 
 Map<Integer, Integer> withValues = items.toMap(String::length, String::length);
 // {1=1, 2=2, 3=3}
+
+// Predicate and collection overloads
+Collection<Integer> evens = Collection.of(1, 2, 3, 4).only(n -> n % 2 == 0);
+Collection<Integer> odds = Collection.of(1, 2, 3, 4).except(n -> n % 2 == 0);
+Collection<Integer> merged = Collection.of(1, 2).concat(List.of(3, 4));
 ```
 
 ### Conditional chaining and debugging
@@ -208,8 +213,8 @@ Optional<String> text = input.text("name");         // "Alice" (trimmed, no HTML
 String withDefault = input.text("name", "Guest");   // "Alice" or "Guest"
 
 // File paths:
-Optional<String> filename = input.filename("file"); // "etc_passwd" (sanitized)
-String filename = input.file("file", "default");    // alias for filename
+Optional<String> filename = input.filename("file"); // "passwd" (last path segment, sanitized)
+String namedFile = input.file("file", "default");   // alias for filename with a fallback
 String fileSafe = input.file("file", "default.txt");
 
 // Arrays:
@@ -239,6 +244,7 @@ Validation validation = input.validate(); // uses default validation rules
 // or with custom registry:
 ValidationRuleRegistry registry = app.make(ValidationRuleRegistry.class);
 Validation validation = input.validate(registry);
+Validation explicit = Validation.of(input, registry);
 ```
 
 ## Validation
@@ -389,8 +395,8 @@ Str.capitalize("hello");            // "Hello"
 Str.repeat("ab", 3);                // "ababab"
 
 Str.mask("alice@example.com", 2, 4, '*');
-// "al******************om"
-// shows first 2 and last 4 chars, masks the rest with '*'
+// "al***********.com" — first 2 and last 4 chars kept, 11 chars masked
+// when prefix + suffix >= length, the original value is returned unchanged
 ```
 
 ## Arr
@@ -434,8 +440,9 @@ boolean isPdf = File.hasExtension(Path.of("doc.pdf"), "pdf"); // true
 Path safePath = File.safeResolve(Path.of("/base"), "sub", "file.txt");
 // /base/sub/file.txt — prevents path traversal
 
-Path safeResolved = File.safeResolve(Path.of("/base"), "../../etc/passwd");
-// /base/etc/passwd — traversal is neutralized
+// Traversal is rejected rather than silently rewritten:
+// File.safeResolve(Path.of("/base"), "../../etc/passwd")
+//   throws IllegalArgumentException("Resolved path escapes base directory: ...")
 ```
 
 ## Image
@@ -487,8 +494,10 @@ HTTP client utility using JDK `HttpClient`.
 
 ```java
 Http.Handle client = Http.of("https://api.example.com");
+Http.Handle fromUri = Http.of(URI.create("https://api.example.com"));
 // or
 Http.Handle client = Http.client().baseUrl("https://api.example.com");
+Http.Handle uriBased = Http.client().baseUrl(URI.create("https://api.example.com")); // URI overload
 
 // GET
 Http.Response response = client.get("/users");
@@ -546,7 +555,12 @@ Ai.Handle ai = Ai.of("https://api.openai.com")
     .system("You are a helpful assistant.")
     .temperature(0.7)
     .timeout(Duration.ofSeconds(60))
-    .withHeader("X-Custom", "value");
+    .withHeader("X-Custom", "value")
+    .withHeaders(Map.of("X-Tenant", "acme"));
+
+String provider = ai.provider();
+String model = ai.model();
+String system = ai.system();
 ```
 
 ### Non-streaming chat
@@ -687,10 +701,10 @@ boolean notEqual = Security.constantTimeEquals("token123", "token456");
 String hash = Security.sha256Hex("hello");
 // "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 
-String token = Security.randomToken(32); // 32 random bytes, hex-encoded = 64 char string
+String token = Security.randomToken(32); // 32 random bytes, Base64URL without padding = 43 chars
 
 String safe = Security.sanitizeFilename("../../etc/passwd");
-// "etc_passwd" — removes path traversal, replaces non-alphanumeric
+// "passwd" — keeps the last path segment and replaces other characters
 ```
 
 ## Notes

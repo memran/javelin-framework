@@ -221,4 +221,5 @@ providers:
 
 javelin:
   starter:
+    # netty (default) | jdk | undertow; the matching javelin-http-* dependency must be on the classpath
     http-driver: netty

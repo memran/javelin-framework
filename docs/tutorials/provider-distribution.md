@@ -59,4 +59,4 @@ java -jar app.jar queue:work
 java -jar app.jar schedule:run
 ```
 
-See [Provider Loader](modules/provider-loader.md) for the manifest format and diagnostics.
+See [Provider Loader](../modules/provider-loader.md) for the manifest format and diagnostics.

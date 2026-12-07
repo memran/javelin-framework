@@ -30,7 +30,7 @@ security:
     hash: pbkdf2       # or bcrypt
     bcrypt_cost: 12
   jwt:
-    secret: ${APP_KEY:change-me}
+    secret: "demo-only-secret-change-me"
     issuer: ""
     audience: ""
     ttl_seconds: 3600
@@ -53,6 +53,8 @@ providers:
   - io.javelin.validation.ValidationServiceProvider
   - io.javelin.config.SecretsServiceProvider
 ```
+
+This is the demo configuration. Generated apps use `secret: ${APP_KEY:change-me}` instead, so the key comes from `.env` or the process environment — see [Security](../modules/security.md). `javelin new` writes a random 64-hex `APP_KEY` into the generated `.env`, so JWT works immediately; keep that file out of git (the generated `.gitignore` already excludes `.env`). Note the fallback only applies when `APP_KEY` is absent entirely — an empty value does **not** trigger it. Never ship the demo secret.
 
 `SessionServiceProvider` must come before CSRF and session auth, because both need a session on the request. CORS is a no-op until `allowed_origins` is non-empty. CSRF skips Bearer requests, so API clients are unaffected.
 

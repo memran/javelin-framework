@@ -93,7 +93,9 @@ public final class ConsoleKernel implements Runnable {
 
     @Override
     public void run() {
-        new CommandLine(this).usage(System.out);
+        CommandLine commandLine = new CommandLine(this);
+        registry.names().forEach(name -> commandLine.addSubcommand(name, registry.create(name)));
+        commandLine.usage(System.out);
     }
 
     private static CommandRegistry commands(CommandContext context) {

@@ -41,6 +41,36 @@ final class DeveloperWorkflowTest {
         assertTrue(Files.exists(minimal.resolve("config/app.yaml")));
         assertFalse(Files.exists(minimal.resolve("resources/views/welcome.peb")));
 
+        String version = cliVersion;
+        String docsRef = version.endsWith("-SNAPSHOT") ? "main" : "v" + version;
+        for (Path project : new Path[]{api, minimal, root.resolve("saas-app")}) {
+            Path agents = project.resolve("AGENTS.md");
+            assertTrue(Files.exists(agents), project.getFileName() + " should include agent instructions");
+            String instructions = Files.readString(agents);
+            assertTrue(instructions.contains("single source of truth"));
+            assertTrue(instructions.contains("docs/agent-guide.md"));
+            assertTrue(instructions.contains("docs/modules/<module>.md"));
+            assertTrue(instructions.contains("Routes.add"));
+            assertTrue(instructions.contains("config/app.yaml"));
+            assertTrue(instructions.contains("https://github.com/memran/javelin-framework/tree/" + docsRef + "/docs"));
+            assertFalse(instructions.contains("{{"));
+            assertTrue(Files.readString(project.resolve("README.md"))
+                    .contains("https://github.com/memran/javelin-framework/tree/" + docsRef + "/docs"));
+
+            // Every project gets a unique random JWT secret; the yaml fallback only applies when absent.
+            String env = Files.readString(project.resolve(".env"));
+            String appKey = env.lines().filter(line -> line.startsWith("APP_KEY=")).findFirst()
+                    .map(line -> line.substring("APP_KEY=".length())).orElseThrow();
+            assertTrue(appKey.matches("[0-9a-f]{64}"), "APP_KEY must be 64 hex chars");
+            assertFalse(env.contains("{{"));
+
+            // Secrets stay out of git by default.
+            assertTrue(Files.readString(project.resolve(".gitignore")).contains(".env"));
+        }
+        String apiKey = appKeyOf(api);
+        String minimalKey = appKeyOf(minimal);
+        assertTrue(!apiKey.equals(minimalKey), "each project gets its own APP_KEY");
+
         Path saas = root.resolve("saas-app");
         assertTrue(Files.exists(saas.resolve("resources/views/dashboard.peb")));
         assertTrue(Files.exists(saas.resolve("app/providers/BillingProvider.java")));
@@ -162,5 +192,11 @@ final class DeveloperWorkflowTest {
             index = text.indexOf(needle, index + needle.length());
         }
         return total;
+    }
+
+    private static String appKeyOf(Path project) throws Exception {
+        return Files.readString(project.resolve(".env")).lines()
+                .filter(line -> line.startsWith("APP_KEY=")).findFirst()
+                .map(line -> line.substring("APP_KEY=".length())).orElseThrow();
     }
 }

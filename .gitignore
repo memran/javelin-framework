@@ -15,6 +15,9 @@ Thumbs.db
 .m2repo/
 .opencode/
 
+# Generated docs site (built by scripts/build-docs-site.py in CI)
+site/docs/
+
 # Frontend build artifacts
 node_modules/
 bun.lock

@@ -36,7 +36,7 @@ server.stop(5);
 ```
 
 - Constructors mirror `JdkHttpServer`; the six-argument form sets the maximum request body size.
-- `start()` binds the socket using one boss event loop and a worker group sized to the available processors.
+- `start()` binds the socket using one boss event loop and a worker group sized by profile: `dev` uses 2 workers, `prod` uses `max(4, 2 × CPUs)`.
 - `stop(delaySeconds)` closes the channel and shuts down both event loop groups.
 
 ## Behavior

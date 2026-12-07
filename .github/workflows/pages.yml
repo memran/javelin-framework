@@ -25,6 +25,11 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Build docs site
+        shell: bash
+        run: |
+          pip install markdown
+          python scripts/build-docs-site.py
       - name: Stage site
         shell: bash
         run: |

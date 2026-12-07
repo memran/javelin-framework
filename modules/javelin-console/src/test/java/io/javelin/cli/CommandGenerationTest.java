@@ -177,6 +177,9 @@ final class CommandGenerationTest {
         Path project = root.resolve("crm-app");
         assertTrue(Files.exists(project.resolve("pom.xml")));
         assertTrue(Files.exists(project.resolve("README.md")));
+        assertTrue(Files.readString(project.resolve("README.md")).contains("docs/agent-guide.md"));
+        assertTrue(Files.exists(project.resolve("AGENTS.md")));
+        assertTrue(Files.readString(project.resolve("AGENTS.md")).contains("single source of truth"));
         assertTrue(Files.exists(project.resolve(".env")));
         assertTrue(Files.exists(project.resolve("Main.java")));
         assertTrue(Files.exists(project.resolve("install.sh")));
@@ -194,6 +197,13 @@ final class CommandGenerationTest {
         assertTrue(Files.exists(project.resolve("routes/web.java")));
         assertTrue(Files.exists(project.resolve("database/migrations")));
         assertTrue(Files.exists(project.resolve("modules")));
+        assertTrue(Files.readString(project.resolve(".gitignore")).contains(".env"));
+        String nativeImage = Files.readString(project.resolve("config/native-image.txt"));
+        assertTrue(nativeImage.contains("class: app.providers.AppServiceProvider"));
+        assertTrue(nativeImage.contains("class: app.controllers.HomeController"));
+        assertFalse(nativeImage.contains("InvoiceJob"), "stale class entry");
+        // Pebble variables survive generation; only {{ project }}/{{ docsRef }}/etc. are baked in.
+        assertTrue(Files.readString(project.resolve("resources/views/welcome.peb")).contains("{{ name }}"));
     }
 
     @Test

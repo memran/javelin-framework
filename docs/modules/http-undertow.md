@@ -37,7 +37,7 @@ server.stop(0);
 
 - Constructors mirror `JdkHttpServer`; the six-argument form sets the maximum request body size.
 - `start()` creates and starts the Undertow server.
-- `stop(delaySeconds)` delegates to Undertow's graceful stop.
+- `stop(delaySeconds)` calls Undertow's `stop()`; `delaySeconds` is accepted for API parity but currently ignored, so there is no tunable grace period.
 
 ## Behavior
 

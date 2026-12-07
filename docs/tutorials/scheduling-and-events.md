@@ -1,6 +1,11 @@
 # Scheduling and events
 
-This tutorial uses the runnable `demo-app`. Both providers are registered by default and need no external service.
+This tutorial uses the runnable `demo-app`. Both providers are registered by default and need no external service. Start it first:
+
+```bash
+mvn -pl demo-app -am package -DskipTests
+javelin serve   # from the demo-app directory; or: java -jar demo-app/target/javelin-demo-app-*.jar serve
+```
 
 ## 1. Configure
 

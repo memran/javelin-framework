@@ -19,6 +19,15 @@ javelin deploy:validate
 - CORS wildcard combined with credentials,
 - in-memory scheduler history/lock in production.
 
+```java
+List<ValidationIssue> issues = ProductionValidator.validate(app.config(), app.env());
+for (ValidationIssue issue : issues) {
+    System.out.println(issue); // "ERROR app.name: ..."
+}
+ValidationIssue error = ValidationIssue.error("app.name", "missing application name");
+ValidationIssue warning = ValidationIssue.warning("mail.driver", "test driver in production");
+```
+
 `javelin doctor` includes the same validation when run with an application context.
 
 ## Linux service
@@ -28,6 +37,13 @@ javelin deploy:service --app billing --user javelin
 ```
 
 Generates `deploy/billing.service` with `WorkingDirectory`, `EnvironmentFile`, `ExecStart=java -jar ... serve`, restart policy and basic hardening (`NoNewPrivileges`, `PrivateTmp`).
+
+```java
+SystemdUnit unit = new SystemdUnit("billing", "javelin", "/srv/billing",
+    "/srv/billing/app.jar", System.getProperty("java.home"), "/srv/billing/.env");
+String rendered = unit.render();
+String app = unit.appName();
+```
 
 ## GraalVM metadata
 
@@ -41,6 +57,11 @@ Generates starter `reflect-config.json` and `resource-config.json` under `resour
 javelin deploy:native-config --class app.providers.BillingProvider --resource 'errors/.*'
 ```
 
+```java
+List<Path> generated = new GraalvmConfigGenerator()
+    .write(Path.of("."), List.of("app.providers.BillingProvider"), List.of("errors/.*"));
+```
+
 For a repeatable setup, list the same entries in `config/native-image.txt` (created by `javelin new`), one `class: ...` or `resource: ...` per line. `deploy:native-config` reads that file automatically and merges it with any CLI flags. `demo-app/config/native-image.txt` and `demo-app/resources/META-INF/native-image/demo/` show committed examples covering the demo controllers, providers, jobs, DTOs, templates and error pages.
 
 ## Benchmarks
@@ -50,6 +71,12 @@ javelin bench --url http://127.0.0.1:8080/health --concurrency 20 --seconds 10
 ```
 
 `BenchmarkRunner` uses JDK HttpClient on virtual threads and reports total requests, successes/failures, requests per second and p50/p95 latency. It is intentionally small and repeatable rather than a full load-testing product.
+
+```java
+BenchmarkRunner.Result result = new BenchmarkRunner()
+    .run("http://127.0.0.1:8080/health", 10, Duration.ofSeconds(5));
+long rps = result.requestsPerSecond();
+```
 
 ## Performance regression suite
 

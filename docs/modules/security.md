@@ -13,7 +13,7 @@ PasswordHasher hasher = new PasswordHasher();
 
 // Hash a password for storage
 String hash = hasher.hash("user-secret-123");
-// $Pbkdf2-Sha256$210000$...
+// "210000:<base64-salt>:<base64-digest>"
 
 // Verify against stored hash
 boolean correct = hasher.verify("user-secret-123", hash);  // true
@@ -49,8 +49,8 @@ SecureHeadersMiddleware middleware = new SecureHeadersMiddleware();
 Applied headers:
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
-- `Referrer-Policy: strict-origin-when-cross-origin`
-- `Permissions-Policy: geolocation=(), camera=(), microphone=()`
+- `Referrer-Policy: no-referrer`
+- `Permissions-Policy: geolocation=(), microphone=(), camera=()`
 
 Registered automatically by `SecurityServiceProvider` on all routes.
 
@@ -63,11 +63,12 @@ Registered automatically by `SecurityServiceProvider` on all routes.
 RequestSizeLimitMiddleware middleware = new RequestSizeLimitMiddleware(1_048_576);
 ```
 
-- `new RequestSizeLimitMiddleware(int maxBytes)` -- creates a middleware that returns a 413 (Payload Too Large) response if `request.body().length > maxBytes`.
+- `new RequestSizeLimitMiddleware(int maxBytes)` -- creates a middleware that returns a 413 (Payload Too Large) response if `request.bodyLength() > maxBytes`.
 
 ```java
 // Register on specific routes:
-router.post("/upload", uploadHandler).middleware(new RequestSizeLimitMiddleware(10_485_760));
+app.router().add(Route.post("/upload", uploadHandler)
+    .middleware(new RequestSizeLimitMiddleware(10_485_760)));
 
 // Or globally:
 router.middleware(new RequestSizeLimitMiddleware(2_097_152));
@@ -111,7 +112,7 @@ provider.boot(app);
 
 ```java
 // Config keys used:
-// security.max_request_body: 2097152 (2 MB default)
+// security.max_request_bytes: 1048576 (1 MB default)
 // security.trusted_proxies: (list of trusted proxy IPs)
 ```
 
@@ -132,7 +133,7 @@ security:
     - 10.0.0.0/8
 ```
 
-This is read by `JdkHttpServiceProvider` and passed to the configured HTTP adapter (Netty, JDK or Undertow). Client IP resolution from `X-Forwarded-For` or `Forwarded` headers only happens when the immediate connection is from a trusted IP or CIDR range. Wildcard trust (`"*"`) is rejected; see [HTTP Common](http-common.md) for the chain-parsing rules.
+Each selected HTTP adapter provider (Netty, JDK or Undertow) reads `security.trusted_proxies` itself through `TrustedProxyResolver`; `JdkHttpServiceProvider` only wires the JDK adapter when the driver is `jdk`. Client IP resolution from `X-Forwarded-For` or `Forwarded` headers only happens when the immediate connection is from a trusted IP or CIDR range. Wildcard trust (`"*"`) is rejected; see [HTTP Common](http-common.md) for the chain-parsing rules.
 
 ## Bearer authentication
 
@@ -187,6 +188,13 @@ cors:
 
 `CorsMiddleware` handles preflight (`OPTIONS` with `Access-Control-Request-Method`) and returns 204 with `Allow-Origin`, `Allow-Methods`, `Allow-Headers`, `Max-Age` and `Vary: Origin`. Unknown origins are rejected on preflight with 403 and receive no CORS headers on actual requests. `*` must be listed explicitly; combine it with `allow_credentials: false` (the middleware echoes the concrete origin when credentials are enabled). The kernel's automatic OPTIONS response now passes through global middleware, so preflight works on routes that only define GET.
 
+```java
+new CorsServiceProvider().register(app);
+new CorsServiceProvider().boot(app);
+CorsConfig cors = CorsConfig.from(app.config());
+app.router().middleware(new CorsMiddleware(cors));
+```
+
 ## CSRF
 
 `CsrfServiceProvider` adds the synchronizer-token pattern for browser sessions. Register it after `SessionServiceProvider`.
@@ -199,6 +207,11 @@ providers:
 
 Safe methods (`GET`, `HEAD`, `OPTIONS`) create a token in the session and return it as `X-CSRF-Token`. Unsafe methods must supply the same token in `X-CSRF-Token` or the `_token` form field; mismatches return 403. Comparison uses `MessageDigest.isEqual`. Requests with a Bearer token are skipped, so API clients are not forced through browser CSRF.
 
+```java
+new CsrfServiceProvider().register(app);
+new CsrfServiceProvider().boot(app);
+```
+
 ## Session authentication
 
 `SessionAuthServiceProvider` resolves a principal from `javelin.user` in the session and exposes it under the same attribute used by `RequiresAuthenticationMiddleware` and `RequiresPermissionMiddleware`.
@@ -210,9 +223,24 @@ session.put("javelin.user", new Authenticated("alice", Set.of("users.read")));
 
 Register it after `SessionServiceProvider`; it is a no-op when there is no session or no principal.
 
+```java
+new SessionAuthServiceProvider().register(app);
+new SessionAuthServiceProvider().boot(app);
+SessionConfig sessionConfig = SessionConfig.from(app.config());
+SessionStore sessions = app.make(SessionStore.class);
+app.router().middleware(new SessionAuthMiddleware());
+```
+
 ## JWT adapter
 
-`JwtTokenResolver` verifies HS256 JWTs with JDK crypto and maps `sub` and `permissions`/`scope` claims to `Authenticated`.
+`JwtTokenResolver` verifies HS256 JWTs with JDK crypto and maps `sub` and `permissions`/`scope` claims to `Authenticated`:
+
+```java
+JwtTokenIssuer issuer = new JwtTokenIssuer(secret, "javelin", "my-api", 3600);
+String token = issuer.issue("alice", Set.of("users.read"));
+JwtTokenResolver resolver = new JwtTokenResolver(secret, "javelin", "my-api");
+Optional<Authenticated> principal = resolver.resolve(token);
+```
 
 ```yaml
 security:
@@ -225,11 +253,16 @@ security:
 `JwtAuthServiceProvider` binds a `BearerTokenResolver`; combine it with core's `BearerAuthMiddleware` on protected routes:
 
 ```java
-app.router().get("/me", user::show)
-        .middleware(new BearerAuthMiddleware(app.make(BearerTokenResolver.class)));
+new JwtAuthServiceProvider().register(app);
+app.router().add(Route.get("/me", user::show)
+        .middleware(new BearerAuthMiddleware(app.make(BearerTokenResolver.class))));
 ```
 
-Tokens with an invalid signature, unsupported `alg`, expired `exp`, future `nbf` or mismatched issuer/audience are rejected.
+Tokens with an invalid signature, unsupported `alg`, expired `exp`, future `nbf` or mismatched issuer/audience are rejected. `SecureHeadersMiddleware` also accepts explicit config:
+
+```java
+new SecureHeadersMiddleware(app.config());
+```
 
 ## Password hashing
 
@@ -243,6 +276,11 @@ security:
 ```
 
 `verify(...)` also accepts legacy PBKDF2 and BCrypt hashes regardless of the active strategy, so changing strategies does not lock out existing users.
+
+```java
+PasswordHasher bcrypt = new PasswordHasher(new BcryptStrategy(12));
+PasswordHasher pbkdf2 = new PasswordHasher(new Pbdkdf2Strategy());
+```
 
 ## HSTS and CSP
 

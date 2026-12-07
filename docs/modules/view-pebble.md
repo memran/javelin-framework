@@ -10,12 +10,20 @@ Artifact: `io.github.memran:javelin-view-pebble`
 PebbleViewRenderer renderer = new PebbleViewRenderer("resources/views");
 HtmlResponse html = renderer.render("users/index", Map.of("name", "Javelin"));
 
-// Filesystem root (used by the service provider when a Path is bound)
+// Filesystem root with an explicit list of Pebble extensions
 PebbleViewRenderer fileRenderer = new PebbleViewRenderer(
-        Path.of("."), "resources/views", PebbleViewRenderer.Options.defaults(), extensions.extensions());
+        Path.of("."), "resources/views", PebbleViewRenderer.Options.defaults(), List.of());
 ```
 
-Constructors accept a classpath prefix or a filesystem root plus prefix, with optional `Options` and `List<Extension>`. `renderer.share(key, value)` adds a global variable available in every template; `render(template, data)` merges per-request data over globals.
+Constructors accept a classpath prefix or a filesystem root plus prefix, with optional `Options` and `List<Extension>`. Supply your own Pebble `Extension` instances in the list; `PebbleViewExtensions.extensions()` is package-private and is used by the service provider, so application code should bind `PebbleViewExtensions` in the container and call its public `filter`, `function`, `test`, `global` and `extension` methods instead:
+
+```java
+app.instance(PebbleViewExtensions.class, new PebbleViewExtensions()
+        .global("app_name", "Javelin"));
+ViewRenderer renderer = app.make(ViewRenderer.class);
+```
+
+`renderer.share(key, value)` adds a global variable available in every template; `render(template, data)` merges per-request data over globals. `View.view("users/index")` and `View.view("users/index", Map.of("name", "Ada"))` render through the active `ViewRenderer`.
 
 ## Options and caching
 

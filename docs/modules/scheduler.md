@@ -27,7 +27,23 @@ public final class BackupJob implements ScheduledTask {
 }
 ```
 
-Each registration uses the class name as the task name and disables overlap by default. Use `Schedule.register(name, spec, task)` for explicit control.
+Each registration uses the class name as the task name and disables overlap by default. Use `Schedule.register(name, spec, task)` for explicit control:
+
+```java
+Schedule.register("cleanup", new Schedules.Interval(Duration.ofHours(1)), new CleanupTask());
+Schedule.use(app.make(Scheduler.class));  // explicit facade binding; Schedule.active() reads it
+List<ExecutionRecord> recent = Schedule.history(20);
+Scheduler scheduler = Schedule.active();
+scheduler.runDue();          // same work as `javelin schedule:run`
+```
+
+`CronExpression` also exposes `expression()` and `nextRun(Instant)` for inspection:
+
+```java
+CronExpression cron = new CronExpression("0 2 * * *");
+String source = cron.expression();
+Instant next = cron.nextRun(Instant.now(), ZoneId.of("UTC"));
+```
 
 ## Dispatching to queues
 
