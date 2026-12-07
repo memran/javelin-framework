@@ -102,7 +102,21 @@ public final class Container {
 
     private <T> T construct(Class<T> type) {
         try {
-            Constructor<?> constructor = Arrays.stream(type.getDeclaredConstructors())
+            Constructor<?>[] declared = type.getDeclaredConstructors();
+            // Kotlin classes with default arguments compile to an extra synthetic
+            // constructor shaped (..., int, DefaultConstructorMarker). It always has
+            // more parameters than the real primary constructor, so the max-arity
+            // heuristic below would pick it and then fail resolving int/marker.
+            // Skip synthetic constructors (and the marker overload by name, in case
+            // a Kotlin version ever omits the synthetic flag). Falls back to all
+            // constructors when filtering leaves nothing, preserving Java behavior.
+            List<Constructor<?>> candidates = Arrays.stream(declared)
+                    .filter(c -> !c.isSynthetic() && !hasDefaultConstructorMarker(c))
+                    .toList();
+            if (candidates.isEmpty()) {
+                candidates = Arrays.asList(declared);
+            }
+            Constructor<?> constructor = candidates.stream()
                     .max(Comparator.comparingInt((Constructor<?> c) -> c.getParameterCount())
                             .thenComparing(c -> Arrays.stream(c.getParameterTypes())
                                     .map(Class::getName).collect(Collectors.joining(","))))
@@ -113,6 +127,11 @@ public final class Container {
         } catch (ReflectiveOperationException | InaccessibleObjectException | SecurityException exception) {
             throw new IllegalStateException("Unable to resolve " + type.getName(), exception);
         }
+    }
+
+    private static boolean hasDefaultConstructorMarker(Constructor<?> constructor) {
+        return Arrays.stream(constructor.getParameterTypes())
+                .anyMatch(param -> param.getSimpleName().equals("DefaultConstructorMarker"));
     }
 
     private void track(Object object) {

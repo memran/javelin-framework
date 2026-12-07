@@ -84,6 +84,20 @@ final class ContainerTest {
         assertTrue(error.getMessage().contains(Failing.class.getName()));
     }
 
+    @Test
+    void ignoresKotlinDefaultArgumentMarkerOverloads() {
+        // Mirrors what kotlinc emits for `class GreetingService(val dep: Dependency, val name: String = "x")`:
+        // a real primary constructor plus a wider (..., int, DefaultConstructorMarker) overload.
+        // The container must pick the real one instead of trying to resolve int/marker.
+        Container container = new Container();
+        container.singleton(Dependency.class, Dependency::new);
+
+        KotlinLike service = container.make(KotlinLike.class);
+
+        assertEquals("real", service.selected());
+        assertSame(container.make(Dependency.class), service.dependency());
+    }
+
     static final class Alpha {
     }
 
@@ -129,6 +143,33 @@ final class ContainerTest {
     }
 
     static final class Dependency {
+    }
+
+    /** Stand-in for kotlin.jvm.internal.DefaultConstructorMarker (name match is what matters). */
+    static final class DefaultConstructorMarker {
+    }
+
+    static final class KotlinLike {
+        private final Dependency dependency;
+        private final String selected;
+
+        KotlinLike(Dependency dependency) {
+            this.dependency = dependency;
+            this.selected = "real";
+        }
+
+        KotlinLike(Dependency dependency, String name, int mask, DefaultConstructorMarker marker) {
+            this.dependency = dependency;
+            this.selected = "synthetic";
+        }
+
+        String selected() {
+            return selected;
+        }
+
+        Dependency dependency() {
+            return dependency;
+        }
     }
 
     record Service(Dependency dependency) {

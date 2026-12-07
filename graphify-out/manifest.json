@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/Container.java": {
-    "mtime": 1795722225.6356096,
-    "seen": 1795722318.557073,
-    "ast_hash": "1d1ceb4d9a589a09014efedfc0f703bb",
+    "mtime": 1796662393.9283068,
+    "seen": 1796662518.4562533,
+    "ast_hash": "f57e727d8f98a918bc2b27f841c8996d",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/Database.java": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-core/src/test/java/io/javelin/core/ContainerTest.java": {
-    "mtime": 1795722112.0888615,
-    "seen": 1795722318.5571303,
-    "ast_hash": "49756470b3da0270c15b005464f35cfd",
+    "mtime": 1796662344.917804,
+    "seen": 1796662518.456482,
+    "ast_hash": "e2170cfd979deab4b701608a02113eac",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/test/java/io/javelin/core/DefaultExceptionHandlerTest.java": {
@@ -1542,9 +1542,9 @@
     "semantic_hash": ""
   },
   "docs/quick-start.md": {
-    "mtime": 1796624924.1999214,
-    "seen": 1796624958.4045784,
-    "ast_hash": "f5be79312c3093573e8415f9a9f49a38",
+    "mtime": 1796662437.6434443,
+    "seen": 1796662518.4573863,
+    "ast_hash": "a42b963b98e5b417422e46a1e1677ce1",
     "semantic_hash": ""
   },
   "modules/javelin-http-common/src/main/java/io/javelin/http/common/HttpTimeoutConfig.java": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "docs/tutorials/README.md": {
-    "mtime": 1796660722.0665708,
-    "seen": 1796660830.285724,
-    "ast_hash": "b39bed73defd61c18e20784d0605523f",
+    "mtime": 1796662430.903712,
+    "seen": 1796662518.4573874,
+    "ast_hash": "db51206bb255eabd74252f893e5cba4a",
     "semantic_hash": ""
   },
   "docs/tutorials/secure-web-app.md": {
@@ -3471,6 +3471,12 @@
     "mtime": 1796660711.9047742,
     "seen": 1796660830.2857249,
     "ast_hash": "42e9e2e7b929dfb8ff1213d7d8517a04",
+    "semantic_hash": ""
+  },
+  "docs/tutorials/kotlin.md": {
+    "mtime": 1796662423.5292697,
+    "seen": 1796662518.4573941,
+    "ast_hash": "bfb9444650aa5d0cb41ffc54d6594e76",
     "semantic_hash": ""
   }
 }

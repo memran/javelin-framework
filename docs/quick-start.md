@@ -203,6 +203,7 @@ The generated `nginx.conf` / `Caddyfile` forward `X-Forwarded-*` headers, and th
 - [Agent Guide](agent-guide.md) — how AI agents read the docs, bootstrap an app and write Javelin code
 - [Testing tutorial](tutorials/testing.md) — unit, route and wiring tests with `javelin test`
 - [Database CRUD tutorial](tutorials/database-crud.md) — migration, model, controller and routes for a JSON resource API
+- [Kotlin tutorial](tutorials/kotlin.md) — Kotlin setup, SAM handlers, providers and container interop
 - [Installation Guide](installation.md) — prerequisites, CLI install, Maven Central/BOM, source builds, troubleshooting
 - [CLI Reference](cli-reference.md) — every command and its output
 - [Core](modules/core.md) — container, providers, routing, request/response

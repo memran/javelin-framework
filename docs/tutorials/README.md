@@ -3,6 +3,7 @@
 Step-by-step guides for building with Javelin:
 
 - [Build a secure web app and API](secure-web-app.md) — sessions, CSRF, validation, JWT bearer tokens, CORS and secrets in one generated app.
+- [Using Kotlin in your app](kotlin.md) — Kotlin setup, SAM handlers, providers, container interop and testing.
 - [Database CRUD](database-crud.md) — migration, model, controller, routes and tests for a JSON resource API.
 - [Files and caching](files-and-cache.md) — named disks, private downloads, S3/MinIO and the Caffeine cache.
 - [Reliable background jobs](background-jobs.md) — dispatch, delayed jobs, workers, retries and failed-job replay without Redis or RabbitMQ.
