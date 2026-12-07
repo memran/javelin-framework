@@ -57,6 +57,7 @@
         <module>modules/javelin-queue</module>
         <module>modules/javelin-events</module>
         <module>modules/javelin-events-outbox</module>
+        <module>modules/javelin-mcp</module>
         <module>modules/javelin-scheduler</module>
         <module>modules/javelin-mail</module>
         <module>modules/javelin-provider-loader</module>

@@ -40,6 +40,7 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Storage](modules/storage.md) — named disks, x-file-storage adapters, uploads, private downloads, S3/MinIO
 - [Scheduler](modules/scheduler.md) — intervals, cron, daily/weekly/monthly, locks, history and queue dispatch
 - [Events](modules/events.md) — synchronous, queued and transactional-outbox listeners
+- [MCP](modules/mcp.md) — Model Context Protocol server: tools, provider wiring and client setup
 - [Mail](modules/mail.md) — SMTP, Pebble templates, attachments, queued delivery and test transport
 - [Observability](modules/observability.md) — health, readiness, metrics and tracing
 - [Deployment](modules/deployment.md) — config validation, systemd, GraalVM metadata and benchmarks (see also the [deployment guide](deployment.md))

@@ -40,7 +40,8 @@ It is deliberately *not* Spring Boot and deliberately *not* an ORM. If you need 
 - **Caching** — a small `Cache` contract with an in-memory TTL implementation and a Lettuce-backed Valkey adapter for distributed caching.
 - **Queues** — a `JobQueue` contract with immediate and delayed dispatch, a background worker with bounded concurrency, timeouts and exponential backoff, atomic leases, durable failed-job storage with inspection (`queue:failed`) and replay (`queue:retry`), and adapters for file, database, Valkey/Redis, RabbitMQ (durable failed queue) and NATS (durable delayed delivery) — no broker required by default. A transactional outbox (`javelin-events-outbox`) publishes events exactly once per commit for non-database backends.
 - **CLI and generators** — Picocli commands to scaffold apps, controllers, models, providers, middleware, migrations and validation rules, plus route listing, queue inspection (`queue:status`/`queue:failed`/`queue:retry`), diagnostics and worker commands. Providers can be distributed as versioned JARs with manifests, compatibility checks, conflict reporting and `provider:install`. Generated projects include Docker Compose, a multi-stage Dockerfile, Tailwind CSS, Alpine.js, npm/bun scripts with auto-detection, build scripts, and opt-in Nginx/Caddy proxy configs.
-- **Support helpers** — small, stateless facades for strings, arrays, dates, files, images, resilient HTTP client (retries, connect/request timeouts, circuit breaker), AI client, objects, validation, HTML, and security.
+- **Support helpers** — small, stateless facades for strings, arrays, dates, files, images, resilient HTTP client (retries, connect/request timeouts, circuit breaker), OpenAI-compatible AI chat client, objects, validation, HTML, and security.
+- **AI and MCP** — `javelin ai:*` workspace helpers, agent instructions generated into every app (`AGENTS.md` + agent guide), and a Model Context Protocol server module so assistants can call your tools over Streamable HTTP.
 
 ## Architecture at a glance
 
@@ -86,6 +87,7 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 - `modules/javelin-scheduler` - interval/cron/daily/weekly/monthly schedules, locks and execution history
 - `modules/javelin-events` - event dispatcher with synchronous and queued listeners
 - `modules/javelin-events-outbox` - transactional outbox relay for exactly-once-per-commit event publishing
+- `modules/javelin-mcp` - Model Context Protocol server: JSON-RPC tools over Streamable HTTP
 - `modules/javelin-mail` - SMTP transports, Pebble templates, attachments and queued delivery
 - `modules/javelin-support` - short Laravel-style helper facades for strings, dates, arrays, files, images, resilient HTTP client, AI client, objects, validation, HTML, and security
 - `modules/javelin-cache` - simple in-memory cache contract and implementation
@@ -107,7 +109,7 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 - [Architecture](docs/architecture.md) — design principles and module dependency graph
 - [Exception handling](docs/modules/exception.md) — global handler, error pages and redaction
 - [Security](docs/modules/security.md) — rate limiting, idempotency keys, revocable API tokens, CORS, CSRF, sessions, JWT and password strategies
-- [Tutorials](docs/tutorials/README.md) — secure web apps, files/cache, jobs, scheduling, events, mail, providers and production deployment
+- [Tutorials](docs/tutorials/README.md) — secure web apps, files/cache, jobs, scheduling, events, mail, AI integration, providers and production deployment
 - [Application Flow](docs/application-flow.md) — boot sequence and request lifecycle
 - [Deployment](docs/deployment.md) — production tuning, Docker Compose, proxies, health checks, benchmarks
 - [CLI Reference](docs/cli-reference.md) — every `javelin` command

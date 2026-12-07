@@ -9,6 +9,7 @@ Step-by-step guides for building with Javelin:
 - [Scheduling and events](scheduling-and-events.md) — cron/interval schedules, queue dispatch, locks and event listeners.
 - [Sending mail](mail.md) — templates, attachments, SMTP transports and queued delivery.
 - [Testing your app](testing.md) — unit tests, in-process route tests, container wiring and pre-ship checks.
+- [AI integration](ai-integration.md) — agents, CLI AI helpers, the chat client and MCP tools.
 - [Distributing providers](provider-distribution.md) — manifests, generators, install and diagnostics.
 - [Production deployment](production-deployment.md) — observability, validation, service packaging and benchmarking.
 

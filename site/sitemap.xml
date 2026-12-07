@@ -151,6 +151,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://memran.github.io/javelin-framework/docs/modules/mcp.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://memran.github.io/javelin-framework/docs/modules/observability.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -227,6 +232,11 @@
   </url>
   <url>
     <loc>https://memran.github.io/javelin-framework/docs/tutorials/README.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://memran.github.io/javelin-framework/docs/tutorials/ai-integration.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
