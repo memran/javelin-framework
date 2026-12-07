@@ -60,7 +60,9 @@ jobs:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: mvn -B -P release -DskipTests -pl '!demo-app' deploy
+        # !cli-bundle keeps the 25 MB `all` classifier uber-jar (templates/dev tooling)
+        # out of the Central deployment; plain `package` builds still attach it.
+        run: mvn -B -P 'release,!cli-bundle' -DskipTests -pl '!demo-app' deploy
       - name: Verify artifacts are publicly available
         shell: bash
         env:

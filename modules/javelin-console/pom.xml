@@ -89,32 +89,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals><goal>shade</goal></goals>
-                        <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <shadedArtifactAttached>true</shadedArtifactAttached>
-                            <shadedClassifierName>all</shadedClassifierName>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>io.javelin.cli.JavelinCli</mainClass>
-                                    <manifestEntries>
-                                        <Implementation-Title>${project.artifactId}</Implementation-Title>
-                                        <Implementation-Version>${project.version}</Implementation-Version>
-                                        <Implementation-Vendor>${project.groupId}</Implementation-Vendor>
-                                    </manifestEntries>
-                                </transformer>
-                            </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.graalvm.buildtools</groupId>
                 <artifactId>native-maven-plugin</artifactId>
                 <version>0.11.5</version>
@@ -129,6 +103,48 @@
         </plugins>
     </build>
     <profiles>
+        <!-- Builds the attached `all` classifier uber-jar used by the release templates
+             job, the CI template matrix, dev-install scripts and the repo-local launchers.
+             It is on by default so plain `package` keeps working, but any explicit `-P`
+             selection (notably `-P release` for Central deploys and `-Pnative`) turns it
+             off: the 25 MB tool artifact must not be published to Maven Central.
+             Re-enable explicitly with `-P release,cli-bundle` if ever needed. -->
+        <profile>
+            <id>cli-bundle</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-shade-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals><goal>shade</goal></goals>
+                                <configuration>
+                                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                                    <shadedArtifactAttached>true</shadedArtifactAttached>
+                                    <shadedClassifierName>all</shadedClassifierName>
+                                    <transformers>
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                            <mainClass>io.javelin.cli.JavelinCli</mainClass>
+                                            <manifestEntries>
+                                                <Implementation-Title>${project.artifactId}</Implementation-Title>
+                                                <Implementation-Version>${project.version}</Implementation-Version>
+                                                <Implementation-Vendor>${project.groupId}</Implementation-Vendor>
+                                            </manifestEntries>
+                                        </transformer>
+                                    </transformers>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>native</id>
             <build>

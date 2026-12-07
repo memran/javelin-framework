@@ -70,11 +70,9 @@ Javelin is not Spring Boot. Keep behavior explicit, modular, and cheap to start.
 
 ## Next Useful Work
 
-- Run the next `v*` release with `central-publishing-maven-plugin` 0.12.0 and smoke-test both one-line installers against the published assets.
-- Export metrics over OTLP through the demo's OTel SDK so the collector receives metrics alongside traces.
-- Persist RabbitMQ failed jobs instead of the in-memory list.
-- Honor `later()` delays on NATS with a durable delayed-delivery subject.
-- Add a failed-job inspection CLI for the database, file and Valkey adapters.
+- Publish at most one release per calendar month: Sonatype's free Central limits (currently ~80 MB release size, ~1,000 files) are evaluated monthly per organization, and December 2026 already burned ~196 MB / 1,350 files on v1.0.0 (font-bloated javadocs) + v1.1.0. The `all` classifier uber-jar is excluded from Central deploys via `-P '!cli-bundle'` in release.yml; plain `package` builds still attach it.
+- WebSocket support.
+- OAuth / external identity providers.
 
 ## Do / Don’t
 

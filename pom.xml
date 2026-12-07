@@ -215,6 +215,10 @@
                             </execution>
                         </executions>
                     </plugin>
+                    <!-- The console `all` classifier uber-jar is attached by the `cli-bundle`
+                         profile (active by default). Central deploys exclude it with
+                         `-P '!cli-bundle'` in release.yml; plain `package` builds
+                         still attach it for the templates job and dev scripts. -->
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
