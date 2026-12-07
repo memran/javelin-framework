@@ -5,42 +5,50 @@ import io.javelin.core.Middleware;
 import io.javelin.core.Request;
 import io.javelin.core.Response;
 
-import java.time.Clock;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.time.Duration;
+import java.util.Objects;
 
 public final class RateLimitMiddleware implements Middleware {
+    private final RateLimitStore store;
+    private final String name;
     private final int maxRequests;
-    private final long windowMillis;
-    private final Clock clock;
-    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+    private final Duration window;
 
     public RateLimitMiddleware(int maxRequests, long windowMillis) {
-        this(maxRequests, windowMillis, Clock.systemUTC());
+        this(new MemoryRateLimitStore(), "default", maxRequests, Duration.ofMillis(windowMillis));
     }
 
-    RateLimitMiddleware(int maxRequests, long windowMillis, Clock clock) {
+    public RateLimitMiddleware(RateLimitStore store, int maxRequests, long windowMillis) {
+        this(store, "default", maxRequests, Duration.ofMillis(windowMillis));
+    }
+
+    public RateLimitMiddleware(RateLimitStore store, String name, int maxRequests, long windowMillis) {
+        this(store, name, maxRequests, Duration.ofMillis(windowMillis));
+    }
+
+    public RateLimitMiddleware(RateLimitStore store, String name, int maxRequests, Duration window) {
+        this.store = Objects.requireNonNull(store, "store");
+        this.name = Objects.requireNonNull(name, "name");
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("name must not be blank");
+        }
+        if (maxRequests < 1) {
+            throw new IllegalArgumentException("maxRequests must be at least 1");
+        }
+        Objects.requireNonNull(window, "window");
+        if (window.isZero() || window.isNegative()) {
+            throw new IllegalArgumentException("window must be positive");
+        }
         this.maxRequests = maxRequests;
-        this.windowMillis = windowMillis;
-        this.clock = clock;
+        this.window = window;
     }
 
     @Override
     public Response handle(Request request, Next next) throws Exception {
-        Bucket bucket = buckets.compute(request.remoteAddress(), (ignored, current) -> current == null || expired(current)
-                ? new Bucket(clock.millis(), new AtomicInteger())
-                : current);
-        if (bucket.count().incrementAndGet() > maxRequests) {
+        long hits = store.increment(name + ":" + request.remoteAddress(), window);
+        if (hits > maxRequests) {
             return JsonResponse.error("Too Many Requests", 429);
         }
         return next.handle(request);
-    }
-
-    private boolean expired(Bucket bucket) {
-        return clock.millis() - bucket.startedAt() >= windowMillis;
-    }
-
-    private record Bucket(long startedAt, AtomicInteger count) {
     }
 }

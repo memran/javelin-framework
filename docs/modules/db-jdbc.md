@@ -44,6 +44,10 @@ int deleted = db.table("users").where("id", 1).delete();
 // Raw SQL (DDL / migration runner only; values cannot be bound here)
 int affected = db.execute("DELETE FROM sessions WHERE expires < NOW()");
 
+// Parameterized writes (values are bound, never concatenated)
+int bumped = db.execute(
+    "update users set age = age + ? where age < ?", List.of(5, 30));
+
 // Raw parameterized SQL (values are bound, never concatenated)
 List<Map<String, Object>> rows = db.select(
     "select id, email from users where active = ?", List.of(true));

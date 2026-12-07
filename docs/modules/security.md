@@ -76,14 +76,12 @@ router.middleware(new RequestSizeLimitMiddleware(2_097_152));
 
 ## RateLimitMiddleware
 
-`RateLimitMiddleware` limits repeated requests from the same client IP.
+`RateLimitMiddleware` limits repeated requests from the same client IP. The default constructor keeps counters in memory; pass a `RateLimitStore` to share them across instances.
 
 ```java
 // Allow 100 requests per 60 seconds per client IP
 RateLimitMiddleware middleware = new RateLimitMiddleware(100, 60_000);
 ```
-
-- `new RateLimitMiddleware(int maxRequests, long windowMillis)` -- creates a middleware that returns a 429 (Too Many Requests) response when the client exceeds the limit within the time window. Tracks clients by `request.remoteAddress()`.
 
 ```java
 // Apply to an API group:
@@ -96,6 +94,38 @@ router.group("/api", List.of(new RateLimitMiddleware(60, 60_000)), api -> {
 router.get("/search", searchHandler)
     .middleware(new RateLimitMiddleware(30, 60_000));
 ```
+
+Over-limit requests get a 429 (`Too Many Requests`) JSON response. Limits must be at least 1 and windows positive, otherwise the constructor throws.
+
+### RateLimitStore
+
+```java
+RateLimitStore store = app.make(RateLimitStore.class); // memory default, bound by SecurityServiceProvider
+long hits = store.increment("api:127.0.0.1", Duration.ofMinutes(1)); // 1, 2, 3, ... per fixed window
+```
+
+- `store.increment(key, window)` -- records one hit and returns the hits in the current fixed window. Windows are fixed (`windowStart = now - (now % window)`), not sliding.
+- `MemoryRateLimitStore` -- process-local `ConcurrentHashMap` counters. Cheap, no dependencies, but resets on restart and is not shared between instances.
+- `DatabaseRateLimitStore` -- counters in a `rate_limits` table through the application's `Database`, shared by every instance and surviving restarts. The table is created lazily with `create table if not exists` on first use.
+
+```java
+// Shared counters; replace the default binding in your own provider:
+app.instance(RateLimitStore.class, new DatabaseRateLimitStore(app.make(Database.class)));
+
+router.group("/api", List.of(
+    new RateLimitMiddleware(app.make(RateLimitStore.class), "api", 60, 60_000)), api -> { ... });
+```
+
+The `name` (`"api"` above) prefixes keys as `name:remoteAddress`, so limiters with different budgets sharing one store never count against each other. Old windows accumulate one row per key per window, so prune on a schedule you already own:
+
+```java
+DatabaseRateLimitStore limits = (DatabaseRateLimitStore) app.make(RateLimitStore.class);
+Schedule.dispatchJob("prune-rate-limits", new Schedules.Interval(Duration.ofHours(1)),
+        () -> Job.of("ratelimit.prune", Map.of()));
+// ... in the handler: limits.prune(Duration.ofHours(1));
+```
+
+`prune(window)` deletes windows older than the current one and returns the deleted row count.
 
 ## SecurityServiceProvider
 

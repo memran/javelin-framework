@@ -13,6 +13,15 @@ public interface Database extends AutoCloseable {
     }
 
     /**
+     * Runs a parameterized INSERT/UPDATE/DELETE and returns the affected row
+     * count. Values are bound, never concatenated. The default implementation
+     * is unsupported; JDBC overrides it.
+     */
+    default int execute(String sql, List<Object> bindings) {
+        throw new UnsupportedOperationException("Parameterized execute is not supported");
+    }
+
+    /**
      * Runs a parameterized SELECT and returns rows as maps.
      * Callers pass bindings separately so values are always bound,
      * never concatenated. The default implementation is unsupported;

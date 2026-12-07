@@ -64,6 +64,31 @@ public final class JdbcDatabase implements Database {
         return timer.measure(sql, () -> selectInternal(sql, copy));
     }
 
+    @Override
+    public int execute(String sql, List<Object> bindings) {
+        Objects.requireNonNull(sql, "sql");
+        Objects.requireNonNull(bindings, "bindings");
+        List<Object> copy = new ArrayList<>(bindings);
+        return timer.measure(sql, () -> executeBoundInternal(sql, copy));
+    }
+
+    private int executeBoundInternal(String sql, List<Object> bindings) {
+        Connection connection = null;
+        try {
+            connection = connection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                for (int i = 0; i < bindings.size(); i++) {
+                    statement.setObject(i + 1, bindings.get(i));
+                }
+                return statement.executeUpdate();
+            }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Statement failed", exception);
+        } finally {
+            closeIfNeeded(connection);
+        }
+    }
+
     private List<Map<String, Object>> selectInternal(String sql, List<Object> bindings) {
         Connection connection = null;
         try {

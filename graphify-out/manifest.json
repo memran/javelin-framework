@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/Database.java": {
-    "mtime": 1796624631.2904205,
-    "seen": 1796624772.4491367,
-    "ast_hash": "c78f80e54c1ddc31718c96f53d0ad2c5",
+    "mtime": 1796627552.7455673,
+    "seen": 1796627702.8465776,
+    "ast_hash": "21a25f3f523f5312c6ac26209aedb8af",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/DefaultExceptionHandler.java": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcDatabase.java": {
-    "mtime": 1796624667.0959947,
-    "seen": 1796624772.4492176,
-    "ast_hash": "055f15bd3d182641f6f60872e8db5146",
+    "mtime": 1796627559.3404646,
+    "seen": 1796627702.8466558,
+    "ast_hash": "cdc905c752d74084afa10a837ce60f98",
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/main/java/io/javelin/db/jdbc/JdbcDatabaseServiceProvider.java": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-security/src/main/java/io/javelin/security/RateLimitMiddleware.java": {
-    "mtime": 1777064945.598188,
-    "seen": 1795452651.0134969,
-    "ast_hash": "15ff71461dbefa4311e093a7b9b5d3ed",
+    "mtime": 1796627548.1243365,
+    "seen": 1796627702.8468726,
+    "ast_hash": "967e734f279080aab384b0473a43c2c5",
     "semantic_hash": ""
   },
   "modules/javelin-security/src/main/java/io/javelin/security/RequestSizeLimitMiddleware.java": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-security/src/main/java/io/javelin/security/SecurityServiceProvider.java": {
-    "mtime": 1795552108.5828586,
-    "seen": 1795552799.685455,
-    "ast_hash": "9275bb6f4fed066d55422c79ee2038a8",
+    "mtime": 1796627548.1243365,
+    "seen": 1796627702.8468766,
+    "ast_hash": "04b2ff17547084513f5defb9178b7f32",
     "semantic_hash": ""
   },
   "modules/javelin-starter/pom.xml": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "docs/modules/db-jdbc.md": {
-    "mtime": 1796624752.9536715,
-    "seen": 1796624772.4495344,
-    "ast_hash": "7332fc8883e5cab22a52fb1247e51567",
+    "mtime": 1796627666.1613858,
+    "seen": 1796627702.8469777,
+    "ast_hash": "1fdbfa7e31267babb270a34a32625a05",
     "semantic_hash": ""
   },
   "docs/modules/http-jdk.md": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "docs/modules/security.md": {
-    "mtime": 1796621246.272286,
-    "seen": 1796621298.3263338,
-    "ast_hash": "3ea429eb1363fd29fd1ca25c9d9ee8af",
+    "mtime": 1796627661.3328598,
+    "seen": 1796627702.847,
+    "ast_hash": "87da9fe9de161bc4198b074cdbe1aafd",
     "semantic_hash": ""
   },
   "docs/modules/starter.md": {
@@ -3240,15 +3240,51 @@
     "semantic_hash": ""
   },
   "modules/javelin-db-jdbc/src/test/java/io/javelin/db/jdbc/JdbcQueryBuilderTest.java": {
-    "mtime": 1796624683.0527644,
-    "seen": 1796624772.449227,
-    "ast_hash": "a15767172f3f9a419064248a73637333",
+    "mtime": 1796627613.7070184,
+    "seen": 1796627702.8466654,
+    "ast_hash": "698a229ee75695dc3460d4cbe9f10be9",
     "semantic_hash": ""
   },
   "docs/tutorials/database-crud.md": {
     "mtime": 1796624933.1881845,
     "seen": 1796624958.4045885,
     "ast_hash": "e27994d6ffdcd73c8690d038b9aa7831",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/DatabaseRateLimitStore.java": {
+    "mtime": 1796627543.3386328,
+    "seen": 1796627702.8468618,
+    "ast_hash": "8300509c205507f9ab3b82a9fc66d02a",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/MemoryRateLimitStore.java": {
+    "mtime": 1796627537.1513493,
+    "seen": 1796627702.8468683,
+    "ast_hash": "d5954020682eab08cb33a224e07ff20b",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/RateLimitStore.java": {
+    "mtime": 1796627537.1513493,
+    "seen": 1796627702.8468735,
+    "ast_hash": "c8d23b666b22180109b86ff6a874e9a1",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/DatabaseRateLimitStoreTest.java": {
+    "mtime": 1796627639.5604832,
+    "seen": 1796627702.8468854,
+    "ast_hash": "9b7e5eb87fc6b7bc92beab6796d35564",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/MemoryRateLimitStoreTest.java": {
+    "mtime": 1796627577.6348746,
+    "seen": 1796627702.8468874,
+    "ast_hash": "c6ac7c6e1f0475b83f66963db4cb87e8",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/RateLimitMiddlewareTest.java": {
+    "mtime": 1796627608.1556695,
+    "seen": 1796627702.8468895,
+    "ast_hash": "9d531bbbe1aa54434ed5006069771480",
     "semantic_hash": ""
   }
 }

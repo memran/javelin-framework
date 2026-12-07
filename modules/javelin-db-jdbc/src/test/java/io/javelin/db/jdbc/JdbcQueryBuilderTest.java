@@ -78,8 +78,22 @@ final class JdbcQueryBuilderTest {
     }
 
     @Test
-    void writesAndReadsRawSelects() {
+    void parameterizedExecuteBindsValues() {
         try (JdbcDatabase database = database()) {
+            database.table("users").insert(Map.of("name", "Alice", "age", 30));
+            database.table("users").insert(Map.of("name", "Bob", "age", 25));
+
+            int updated = database.execute(
+                    "update users set age = age + ? where age < ?", List.of(5, 30));
+
+            assertEquals(1, updated);
+            assertEquals(30, ((Number) database.table("users").where("name", "Bob").first()
+                    .orElseThrow().get("age")).intValue());
+        }
+    }
+
+    @Test
+    void writesAndReadsRawSelects() {        try (JdbcDatabase database = database()) {
             long id = database.table("users").insert(Map.of("name", "Alice", "age", 30));
             assertTrue(id > 0);
 
