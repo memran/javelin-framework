@@ -47,6 +47,8 @@ javelin version
 # Queue
 javelin queue:work
 javelin queue:status
+javelin queue:failed
+javelin queue:retry
 
 # Scheduling
 javelin schedule:run

@@ -42,6 +42,7 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Events](modules/events.md) — synchronous, queued and transactional-outbox listeners
 - [MCP](modules/mcp.md) — Model Context Protocol server: tools, provider wiring and client setup
 - [Mail](modules/mail.md) — SMTP, Pebble templates, attachments, queued delivery and test transport
+- [MCP](modules/mcp.md) — Model Context Protocol server: tools, provider wiring and client setup
 - [Observability](modules/observability.md) — health, readiness, metrics and tracing
 - [Deployment](modules/deployment.md) — config validation, systemd, GraalVM metadata and benchmarks (see also the [deployment guide](deployment.md))
 - [Queue](modules/queue.md) — JobQueue contract, handler registry, worker, dispatch/later facade, retry and shutdown

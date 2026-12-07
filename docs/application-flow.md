@@ -330,7 +330,7 @@ JavelinConsole.run(args)
         │     make:provider, make:middleware, make:view, make:job,
         │     migrate, migrate:rollback, seed,
         │     test, build, native, serve --watch,
-        │     queue:work, queue:status, queue:retry,
+        │     queue:work, queue:status, queue:failed, queue:retry,
         │     schedule:run,
         │     cache:clear, config:cache,
         │     logs, docker, module:list/add/remove/update,
