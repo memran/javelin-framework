@@ -34,6 +34,7 @@ import io.javelin.cli.commands.NativeCommand;
 import io.javelin.cli.commands.NewCommand;
 import io.javelin.cli.commands.ProviderInstallCommand;
 import io.javelin.cli.commands.ProviderListCommand;
+import io.javelin.cli.commands.QueueFailedCommand;
 import io.javelin.cli.commands.QueueRetryCommand;
 import io.javelin.cli.commands.QueueStatusCommand;
 import io.javelin.cli.commands.QueueWorkCommand;
@@ -128,6 +129,7 @@ public final class ConsoleKernel implements Runnable {
                 .register("native", () -> new NativeCommand(context))
                 .register("queue:work", () -> new QueueWorkCommand(context))
                 .register("queue:status", () -> new QueueStatusCommand(context))
+                .register("queue:failed", () -> new QueueFailedCommand(context))
                 .register("queue:retry", () -> new QueueRetryCommand(context))
                 .register("schedule:run", () -> new ScheduleRunCommand(context))
                 .register("cache:clear", () -> new CacheClearCommand(context))

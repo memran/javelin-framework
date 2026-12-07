@@ -37,8 +37,8 @@ queue.subscribe("emails.welcome", job -> {
 - Subjects are namespaced: a job with subject `emails.welcome` is published to `javelin.emails.welcome` with the default prefix.
 - On construction the queue creates the JetStream stream (file storage) if it does not exist, using `<prefix>.>` as its subject pattern.
 - Each subscription creates or updates a durable consumer with explicit acknowledgements, `maxDeliver` and a backoff list.
-- `attempts` passed to the handler comes from JetStream's delivery count.
-- `later()` publishes immediately (no delayed delivery); `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops.
+- `attempts` passed to the handler comes from JetStream's delivery count for immediate jobs; delayed `later()` jobs are handled with their original `attempts` once due.
+- `later(job, delay)` publishes a durable `{job, runAt}` envelope; the subscriber `nakWithDelay`s until due instead of handling early. `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops.
 - `close()` closes the NATS connection: `queue.close()`.
 
 ```java
@@ -73,7 +73,7 @@ The `Queue` singleton is resolved lazily, so listing the provider does not conne
 
 ## Notes
 
-- The CLI `queue:work` / `queue:status` commands are implemented for the polling adapters (file, database, Valkey and RabbitMQ). `NatsQueue.claim()` and `pendingCount()` are no-ops because NATS uses push subscriptions, so register handlers with `Queue.subscribe(...)` for this driver.
-- `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops. JetStream handles redelivery of unacknowledged messages; there is no failed-job store to inspect or replay. Use the database adapter if failed-job durability matters.
+- The CLI `queue:work` / `queue:status` commands are implemented for the polling adapters (file, database, Valkey and RabbitMQ). `NatsQueue.claim()` and `pendingCount()` are no-ops because NATS uses push subscriptions, so register handlers with `Queue.subscribe(...)` for this driver. `queue:failed` / `queue:retry` list and replay failed jobs on the polling adapters; NATS has no failed-job store.
+- `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops. JetStream handles redelivery of unacknowledged messages; there is no failed-job store to inspect or replay. Delayed `later()` jobs are durable envelopes held with `nakWithDelay` until due.
 - No server is started by the framework — use the generated `docker-compose.yml` (NATS with `-js`) or an external NATS server with JetStream enabled. The generated `queue.url` points at `nats://localhost:4222` locally and is overridden to `nats://nats:4222` by Compose; override `NATS_URL` for an external server.
 - Unit tests cover job serialization, retry validation and provider selection without requiring a server.

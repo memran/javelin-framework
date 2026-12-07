@@ -56,7 +56,7 @@ int processed = worker.runOnce(10); // foreground batch; start() runs continuous
 
 `QueueWorker` polls a `JobQueue` with bounded concurrency (virtual threads), applies a timeout per job, and acknowledges or reschedules failures. `QueueServiceProvider` starts it in the background when `queue.worker.enabled` is true (default) and closes it during `Application.shutdown()`.
 
-`javelin queue:work --once` processes one job in the foreground; without `--once` it runs until interrupted. `javelin queue:status` shows the backend, pending count and handler count.
+`javelin queue:work --once` processes one job in the foreground; without `--once` it runs until interrupted. `javelin queue:status` shows the backend, pending and failed counts, and handler count. `javelin queue:failed` lists failed jobs; `javelin queue:retry [id]` replays one or all of them.
 
 ## Configuration
 

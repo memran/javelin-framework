@@ -46,9 +46,11 @@ final class NatsQueueIntegrationTest {
                 delayedDelivery.countDown();
             }, new RetryPolicy(2, Duration.ofMillis(50)));
 
-            Job later = Job.of("delayed", Map.of("tag", "now"));
-            queue.later(later, Duration.ofSeconds(30));
-            assertTrue(delayedDelivery.await(2, TimeUnit.SECONDS), "later() should publish immediately on NATS");
+            Job later = Job.of("delayed", Map.of("tag", "later"));
+            queue.later(later, Duration.ofMillis(1200));
+            assertTrue(!delayedDelivery.await(400, TimeUnit.MILLISECONDS),
+                    "later() must not deliver before its delay on NATS");
+            assertTrue(delayedDelivery.await(10, TimeUnit.SECONDS), "delayed job was not delivered");
             assertEquals(later.id(), delayed.get().id());
 
             assertTrue(queue.failedJobs().isEmpty());

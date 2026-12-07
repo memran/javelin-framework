@@ -22,14 +22,14 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-/** RabbitMQ adapter. Delayed jobs use a TTL queue with dead-lettering to the main queue. */
+/** RabbitMQ adapter. Delayed jobs use a TTL queue with dead-lettering to the main queue. Failed jobs live in a durable queue. */
 public final class RabbitMqQueue implements JobQueue {
     private static final String MAIN = "javelin.jobs";
     private static final String DELAY = "javelin.jobs.delay";
+    private static final String FAILED = "javelin.jobs.failed";
 
     private final Connection connection;
     private final Channel channel;
-    private final List<Job> failedJobs = new ArrayList<>();
     private final Map<String, Claim> claimedJobs = new java.util.concurrent.ConcurrentHashMap<>();
     private final ScheduledExecutorService leases = Executors.newSingleThreadScheduledExecutor(task -> {
         Thread thread = new Thread(task, "javelin-rabbitmq-lease");
@@ -47,6 +47,7 @@ public final class RabbitMqQueue implements JobQueue {
             channel.queueDeclare(DELAY, true, false, false, Map.of(
                     "x-dead-letter-exchange", "",
                     "x-dead-letter-routing-key", MAIN));
+            channel.queueDeclare(FAILED, true, false, false, Map.of());
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to connect to RabbitMQ", exception);
         }
@@ -123,17 +124,19 @@ public final class RabbitMqQueue implements JobQueue {
         Claim claim = claimedJobs.remove(leaseToken);
         Job claimed = claim == null ? null : claim.job();
         try {
-            if (retryDelay.isZero() || retryDelay.isNegative()) {
-                synchronized (failedJobs) {
-                    failedJobs.add(claimed == null
-                            ? Job.of("failed", Map.of("id", id, "error", error))
-                            : new Job(claimed.id(), "failed", Json.stringify(Map.of(
-                                    "payload", claimed.payload(), "error", error)), claimed.attempts() + 1));
-                }
+            int attempts = claimed == null ? 1 : claimed.attempts() + 1;
+            boolean terminal = retryDelay == null || retryDelay.isZero() || retryDelay.isNegative()
+                    || attempts >= RetryPolicy.DEFAULT.maxAttempts();
+            if (terminal) {
+                Job failed = claimed == null
+                        ? new Job(id, "failed", Json.stringify(Map.of(
+                                "id", id, "error", error == null ? "" : error)), attempts)
+                        : claimed.withAttempts(attempts);
+                publish(FAILED, failed, null);
             } else {
                 Job retry = claimed == null
-                        ? Job.of("retry", Map.of("original", id))
-                        : claimed.withAttempts(claimed.attempts() + 1);
+                        ? new Job(id, "retry", Json.stringify(Map.of("original", id)), attempts)
+                        : claimed.withAttempts(attempts);
                 publish(DELAY, retry, String.valueOf(Math.max(1, retryDelay.toMillis())));
             }
             long tag = claim == null ? Long.parseLong(leaseToken) : claim.deliveryTag();
@@ -143,20 +146,50 @@ public final class RabbitMqQueue implements JobQueue {
         }
     }
 
-    /** Failed jobs are held in memory for this adapter instance, not in a broker queue. */
+    /**
+     * Failed jobs live in the durable {@code javelin.jobs.failed} queue, so they
+     * survive restarts and are shared by every instance. Reads drain and republish
+     * to inspect without losing messages.
+     */
     @Override
     public List<Job> failedJobs() {
-        synchronized (failedJobs) {
-            return List.copyOf(failedJobs);
+        try {
+            List<Job> jobs = drainFailed();
+            for (Job job : jobs) {
+                publish(FAILED, job, null);
+            }
+            return List.copyOf(jobs);
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to list failed jobs", exception);
         }
     }
 
     @Override
     public void replay(String failedId) {
-        synchronized (failedJobs) {
-            failedJobs.removeIf(job -> job.id().equals(failedId));
+        Objects.requireNonNull(failedId, "failedId");
+        try {
+            List<Job> jobs = drainFailed();
+            boolean replayed = false;
+            for (Job job : jobs) {
+                if (!replayed && job.id().equals(failedId)) {
+                    dispatch(job.withAttempts(0));
+                    replayed = true;
+                } else {
+                    publish(FAILED, job, null);
+                }
+            }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to replay failed job " + failedId, exception);
         }
-        dispatch(Job.of("replay", Map.of("id", failedId)));
+    }
+
+    private List<Job> drainFailed() throws Exception {
+        List<Job> jobs = new ArrayList<>();
+        GetResponse response;
+        while ((response = channel.basicGet(FAILED, true)) != null) {
+            jobs.add(Json.parse(new String(response.getBody(), StandardCharsets.UTF_8), Job.class));
+        }
+        return jobs;
     }
 
     @Override

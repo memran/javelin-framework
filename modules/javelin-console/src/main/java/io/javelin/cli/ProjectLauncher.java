@@ -20,6 +20,8 @@ final class ProjectLauncher {
             "seed",
             "queue:work",
             "queue:status",
+            "queue:failed",
+            "queue:retry",
             "schedule:run",
             "cache:clear",
             "config:cache",

@@ -96,7 +96,19 @@ public final class NatsQueue implements JobQueue {
 
             jetStream.subscribe(fullSubject, connection.createDispatcher(), message -> {
                 try {
-                    Job incoming = Json.parse(new String(message.getData(), StandardCharsets.UTF_8), Job.class);
+                    String raw = new String(message.getData(), StandardCharsets.UTF_8);
+                    DelayedEnvelope envelopeJob = readDelayedEnvelope(raw);
+                    if (envelopeJob != null) {
+                        if (envelopeJob.runAt() > System.currentTimeMillis()) {
+                            message.nakWithDelay(java.time.Duration.ofMillis(
+                                    Math.max(1, envelopeJob.runAt() - System.currentTimeMillis())));
+                            return;
+                        }
+                        handler.handle(envelopeJob.job());
+                        message.ack();
+                        return;
+                    }
+                    Job incoming = Json.parse(raw, Job.class);
                     long delivered = message.isJetStream() ? message.metaData().deliveredCount() : 1;
                     handler.handle(incoming.withAttempts((int) Math.max(1, delivered)));
                     message.ack();
@@ -121,8 +133,18 @@ public final class NatsQueue implements JobQueue {
 
     @Override
     public void later(Job job, java.time.Duration delay) {
-        // JetStream push consumers have no native scheduled delivery; publish immediately.
-        publish(job);
+        Objects.requireNonNull(job, "job");
+        Objects.requireNonNull(delay, "delay");
+        long runAt = System.currentTimeMillis() + Math.max(0, delay.toMillis());
+        java.util.Map<String, Object> envelope = new java.util.LinkedHashMap<>();
+        envelope.put("job", Json.stringify(job));
+        envelope.put("runAt", runAt);
+        try {
+            jetStream.publish(subjectPrefix + "." + job.subject(),
+                    Json.stringify(envelope).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to publish delayed job to " + job.subject(), exception);
+        }
     }
 
     @Override
@@ -169,5 +191,26 @@ public final class NatsQueue implements JobQueue {
         // NATS forbids '.', '*', '>', '\\' and '/' in durable consumer names.
         String name = subject.replaceAll("[^A-Za-z0-9_-]", "-").replaceAll("^-+|-+$", "");
         return name.isBlank() ? "worker" : name;
+    }
+
+    private record DelayedEnvelope(Job job, long runAt) {
+    }
+
+    private static DelayedEnvelope readDelayedEnvelope(String raw) {
+        java.util.Map<?, ?> map;
+        try {
+            map = Json.parse(raw, java.util.Map.class);
+        } catch (RuntimeException notJsonObject) {
+            return null;
+        }
+        if (map == null || !map.containsKey("job") || !map.containsKey("runAt")
+                || !(map.get("job") instanceof String jobJson) || !(map.get("runAt") instanceof Number runAt)) {
+            return null;
+        }
+        try {
+            return new DelayedEnvelope(Json.parse(jobJson, Job.class), runAt.longValue());
+        } catch (RuntimeException notAJob) {
+            return null;
+        }
     }
 }

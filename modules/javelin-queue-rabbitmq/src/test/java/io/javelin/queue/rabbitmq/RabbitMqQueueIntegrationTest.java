@@ -41,7 +41,7 @@ final class RabbitMqQueueIntegrationTest {
             assertTrue(queue.failedJobs().stream().anyMatch(job -> job.id().equals(failing.id())));
 
             queue.replay(failing.id());
-            JobQueue.ClaimedJob replayed = claimBySubject(queue, "replay");
+            JobQueue.ClaimedJob replayed = claimById(queue, failing.id());
             queue.ack(replayed.id(), replayed.leaseToken());
             assertTrue(queue.pendingCount() >= 0);
         }

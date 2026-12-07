@@ -63,7 +63,7 @@ final class CliOutputTest {
                 "make:controller", "make:service", "make:model", "make:module", "make:migration",
                 "make:provider", "make:middleware", "make:view", "make:job",
                 "migrate", "migrate:rollback", "seed", "test", "build", "native",
-                "queue:work", "queue:status", "queue:retry", "schedule:run",
+                "queue:work", "queue:status", "queue:failed", "queue:retry", "schedule:run",
                 "cache:clear", "config:cache", "doctor", "logs", "docker",
                 "deploy:validate", "deploy:service", "deploy:native-config", "bench",
                 "version", "update", "provider:install", "provider:list",
@@ -106,6 +106,7 @@ final class CliOutputTest {
         String text = output.toString();
         assertTrue(text.contains("Queue: not configured"));
         assertTrue(text.contains("Pending: 0"));
+        assertTrue(text.contains("Failed: 0"));
     }
 
     @Test

@@ -33,7 +33,7 @@ queue:
     uri: amqp://guest:guest@localhost:5672/%2F
 ```
 
-The main queue is `javelin.jobs`. Delayed jobs use a per-message TTL on `javelin.jobs.delay` with dead-lettering back to the main queue. Failed jobs are held in memory by the adapter instance; use the database adapter when failed-job durability across restarts matters.
+The main queue is `javelin.jobs`. Delayed jobs use a per-message TTL on `javelin.jobs.delay` with dead-lettering back to the main queue. Failed jobs live in the durable `javelin.jobs.failed` queue, so they survive restarts and are shared by every instance; `failedJobs()` drains and republishes to inspect without loss, and `replay(id)` restores the original job with `attempts=0`. Jobs that fail with no retry delay, or that reach `RetryPolicy.DEFAULT.maxAttempts`, go to the failed queue; other failures are republished to the delay queue.
 
 ## NATS JetStream (`javelin-queue-nats`)
 
@@ -44,7 +44,7 @@ queue:
   stream: JAVELIN
 ```
 
-The original push-consumer adapter. Handlers are registered through `Queue.subscribe(subject, handler, retryPolicy)` and retries are configured on the JetStream consumer. `later()` publishes immediately because JetStream push consumers have no native scheduled delivery; use the database or file adapter for durable delays. `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops: unacknowledged messages are retained by JetStream, and there is no separate failed-job store.
+The original push-consumer adapter. Handlers are registered through `Queue.subscribe(subject, handler, retryPolicy)` and retries are configured on the JetStream consumer. `later(job, delay)` publishes a `{job, runAt}` envelope on the live subject; the subscriber holds it with `nakWithDelay(remaining)` until due, then handles the original job — durable via the file-backed stream, no extra infra. `fail()`, `failedJobs()`, `replay()` and `pendingCount()` are no-ops: unacknowledged messages are retained by JetStream, and there is no separate failed-job store.
 
 ## Programmatic construction
 
@@ -73,7 +73,7 @@ JAVELIN_NATS_URL=nats://localhost:4222 \
   mvn -pl :javelin-queue-nats test
 ```
 
-The RabbitMQ test covers dispatch/claim/ack, delayed delivery, failure recording and replay. The NATS test covers push delivery, immediate `later()` publishing and the absence of polling/failed-job APIs.
+The RabbitMQ test covers dispatch/claim/ack, delayed delivery, durable failure recording and replay. The NATS test covers push delivery, delayed `later()` delivery (not delivered before due, delivered after) and the absence of polling/failed-job APIs.
 
 ## Choosing an adapter
 
@@ -82,5 +82,5 @@ The RabbitMQ test covers dispatch/claim/ack, delayed delivery, failure recording
 | `file` | none | files | yes |
 | `database` | existing database | table | yes |
 | `valkey` / `redis` | Valkey/Redis | list | yes (sorted set) |
-| `rabbitmq` | RabbitMQ | in-memory | TTL queue |
-| `nats` | NATS JetStream | JetStream redelivery (no failed-job store or replay API) | immediate |
+| `rabbitmq` | RabbitMQ | durable queue (`javelin.jobs.failed`) | TTL queue |
+| `nats` | NATS JetStream | JetStream redelivery (no failed-job store or replay API) | yes (envelope + `nakWithDelay`) |

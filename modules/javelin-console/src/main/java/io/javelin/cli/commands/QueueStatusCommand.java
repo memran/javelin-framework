@@ -18,6 +18,7 @@ public final class QueueStatusCommand extends AbstractCommand {
         if (context.application().isEmpty() || !context.application().get().has(JobQueue.class)) {
             context.output().line("Queue: not configured");
             context.output().line("Pending: 0");
+            context.output().line("Failed: 0");
             return;
         }
         Application app = context.application().get();
@@ -27,6 +28,7 @@ public final class QueueStatusCommand extends AbstractCommand {
                 : null;
         context.output().line("Queue: " + queue.getClass().getSimpleName());
         context.output().line("Pending: " + queue.pendingCount());
+        context.output().line("Failed: " + queue.failedJobs().size());
         context.output().line("Handlers: " + (registry == null ? 0 : registry.subjects().size()));
     }
 }

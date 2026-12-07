@@ -56,6 +56,7 @@ Commands:
   native                Build a GraalVM native image
   queue:work            Start a queue worker
   queue:status          Show queue backend status
+  queue:failed          List failed jobs stored by the configured queue
   queue:retry           Replay failed jobs from the configured queue
   schedule:run          Run due scheduled tasks
   cache:clear           Clear framework cache files
@@ -686,8 +687,24 @@ javelin queue:status
 ```
 Queue: FileQueue
   Pending: 12
+  Failed: 2
   Handlers: 3
 ```
+
+---
+
+## queue:failed — List failed jobs
+
+```bash
+javelin queue:failed
+```
+
+```
+abc123  emails.welcome  attempts=3
+def456  invoices.send  attempts=5
+```
+
+Read-only inspection for the file, database, Valkey and RabbitMQ backends. NATS has no failed-job store.
 
 ---
 
@@ -698,7 +715,7 @@ javelin queue:retry                 # replay every failed job in the backend
 javelin queue:retry <failed-id>     # replay one job
 ```
 
-The file, database, Valkey and RabbitMQ adapters keep a failed-job store. NATS does not, so the command reports that no failed jobs are available instead of inventing an id.
+The file, database, Valkey and RabbitMQ adapters keep a durable failed-job store (RabbitMQ uses the `javelin.jobs.failed` queue). NATS does not, so the command reports that no failed jobs are available instead of inventing an id.
 
 ---
 
@@ -1005,6 +1022,7 @@ java -Djavelin.root=/var/www/my-app -Dserver.port=9000 \
 | `native` | Build GraalVM native image |
 | `queue:work` | Process the job queue |
 | `queue:status` | Show queue status |
+| `queue:failed` | List failed jobs |
 | `queue:retry` | Replay failed jobs |
 | `schedule:run` | Run scheduled tasks |
 | `cache:clear` | Clear application cache |
