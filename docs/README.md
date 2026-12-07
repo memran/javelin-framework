@@ -32,14 +32,14 @@ This folder documents the public API of each Javelin module with small usage exa
 - [View Pebble](modules/view-pebble.md) — Pebble templates, layouts, includes, macros, escaping, caching, shared data
 - [JSON Jackson](modules/json-jackson.md) — configurable Jackson mapper, JSON config keys, facade integration
 - [Console](modules/console.md) — CLI commands, JavelinConsole, CommandRegistry, generator helpers, AI commands
-- [Security](modules/security.md) — password strategies (PBKDF2/BCrypt), secure headers, HSTS/CSP, CORS, CSRF, sessions, session auth, JWT, rate limiting, trusted proxies
+- [Security](modules/security.md) — password strategies (PBKDF2/BCrypt), secure headers, HSTS/CSP, CORS, CSRF, sessions, session auth, JWT, revocable API tokens, idempotency keys, rate limiting, trusted proxies
 - [Validation](modules/validation.md) — string-rule Validator, supported rules, 422 error rendering relationship
 - [Cache](modules/cache.md) — Cache interface, InMemoryCache, CacheServiceProvider, TTL-based storage
 - [Cache Valkey](modules/cache-valkey.md) — Lettuce-backed Valkey cache provider and config keys
 - [Cache Caffeine](modules/cache-caffeine.md) — fast bounded local cache, per-entry TTL, static facade
 - [Storage](modules/storage.md) — named disks, x-file-storage adapters, uploads, private downloads, S3/MinIO
 - [Scheduler](modules/scheduler.md) — intervals, cron, daily/weekly/monthly, locks, history and queue dispatch
-- [Events](modules/events.md) — synchronous and queued listeners
+- [Events](modules/events.md) — synchronous, queued and transactional-outbox listeners
 - [Mail](modules/mail.md) — SMTP, Pebble templates, attachments, queued delivery and test transport
 - [Observability](modules/observability.md) — health, readiness, metrics and tracing
 - [Deployment](modules/deployment.md) — config validation, systemd, GraalVM metadata and benchmarks (see also the [deployment guide](deployment.md))

@@ -4,7 +4,7 @@ Javelin is a lightweight, modular Java web framework inspired by MarwaPHP-style 
 
 Website: <https://memran.github.io/javelin-framework/>
 
-This repository is the first production-oriented MVP phase. It includes a deterministic boot flow, a small DI container, provider-based wiring, three pluggable HTTP drivers (Netty by default, JDK and Undertow alternatives), routing with named routes, middleware and bearer-token security, YAML + `.env` config, SLF4J logging, Pebble views, HikariCP-backed JDBC with YAML migrations, in-memory, Caffeine and Valkey-backed caches, a durable queue with file/database/Valkey/RabbitMQ/NATS adapters, a Picocli CLI with project generators, static assets, and a runnable demo app.
+This repository is past its MVP phase: `v1.1.0` is released to [Maven Central](https://repo1.maven.org/maven2/io/github/memran/) (`io.github.memran:javelin-*:1.1.0` via `javelin-bom`) with signed GraalVM native CLI binaries on [GitHub Releases](https://github.com/memran/javelin-framework/releases). It includes a deterministic boot flow, a small DI container, provider-based wiring, three pluggable HTTP drivers (Netty by default, JDK and Undertow alternatives), routing with named routes, middleware and bearer-token security, YAML + `.env` config, SLF4J logging, Pebble views, HikariCP-backed JDBC with YAML migrations, in-memory, Caffeine and Valkey-backed caches, a durable queue with file/database/Valkey/RabbitMQ/NATS adapters, a transactional outbox for events, idempotency keys and revocable API tokens, distributed rate limiting, a resilient HTTP client with retries and circuit breaking, a Picocli CLI with project generators, static assets, OTLP observability, and a runnable demo app. Browsable docs are at <https://memran.github.io/javelin-framework/docs/>.
 
 ## Why Javelin
 
@@ -28,19 +28,19 @@ It is deliberately *not* Spring Boot and deliberately *not* an ORM. If you need 
 - **Dependency injection** — type-keyed container with instance, transient, and singleton bindings plus deterministic constructor auto-resolution, factory bindings, and circular-dependency detection.
 - **Service providers** — a two-phase `register()` / `boot()` lifecycle with explicit ordering; adapters are activated by listing providers in config, never by scanning.
 - **Routing** — method + path routes with `{parameters}`, inline constraints, named routes with URL generation, automatic `HEAD` and `OPTIONS` responses, `405` + `Allow`, and duplicate route/name rejection.
-- **Middleware** — a chain-of-responsibility pipeline for global and per-route middleware, including secure headers, request-size limits, rate limiting, bearer-token authentication, and optional request logging with request/correlation IDs and duration.
+- **Middleware** — a chain-of-responsibility pipeline for global and per-route middleware, including secure headers, request-size limits, distributed rate limiting, idempotency keys, bearer-token authentication, and optional request logging with request/correlation IDs and duration.
 - **Logging and error handling** — SLF4J/Logback with structured context in the MDC, config-driven levels, a dependency-free JSON encoder with rotating file output, plus a global exception handler with dev-only stack traces, custom HTML error pages, and sensitive-data redaction.
 - **Three HTTP drivers** — Netty (event loops, default), JDK `HttpServer` (virtual threads), and Undertow (worker dispatch), all behind one `HttpServerAdapter` contract.
 - **Configuration** — YAML config files and `.env` loading with `${ENV_VAR}` resolution, `APP_ENV` dev/prod profiles, and explicit config keys with documented defaults.
-- **Security defaults** — secure response headers with opt-in HSTS/CSP, configurable trusted proxies (IP/CIDR), request size limits, configurable CORS, opt-in CSRF, cookie-backed sessions with session authentication, JWT bearer verification, PBKDF2/BCrypt hashing, rate limiting, secret providers, and dev/prod error handling.
+- **Security defaults** — secure response headers with opt-in HSTS/CSP, configurable trusted proxies (IP/CIDR), request size limits, configurable CORS, opt-in CSRF, cookie-backed sessions with session authentication, JWT bearer verification, revocable API tokens with immediate effect, PBKDF2/BCrypt hashing, idempotency keys for at-most-once execution, distributed rate limiting (memory/database), secret providers, and dev/prod error handling.
 - **Static assets** — ETag and `304` support, byte ranges, cache headers, `nosniff`, path-traversal and symlink containment, and a middleware-friendly pipeline.
-- **Database** — bounded HikariCP pools, multiple named connections, a prepared-statement query builder with CRUD and pagination, transactions with rollback, slow-query logging, bundled PostgreSQL/MySQL/MariaDB/SQLite drivers, and dialect-aware YAML migrations with history and batch rollback.
+- **Database** — bounded HikariCP pools, multiple named connections, a prepared-statement query builder with CRUD, filtering (`whereIn`/`whereNull`), ordering, slicing, pagination, aggregates (`count`/`exists`), explicit typed `RowMapper`s and bound raw SQL, transactions with rollback, slow-query logging, bundled PostgreSQL/MySQL/MariaDB/SQLite drivers, and dialect-aware YAML migrations with history and batch rollback.
 - **Views** — Pebble templates with layouts, includes, blocks, reusable macros, shared globals, automatic escaping and configurable caching; a `View` facade for convenient rendering.
 - **JSON and web responses** — a configurable Jackson mapper behind `Json`/`JsonResponse`, HTML/JSON/redirect/file/stream responses, secure static assets, cookies, opt-in sessions, and 422 validation-error rendering for both HTML and JSON clients.
 - **Caching** — a small `Cache` contract with an in-memory TTL implementation and a Lettuce-backed Valkey adapter for distributed caching.
-- **Queues** — a `JobQueue` contract with immediate and delayed dispatch, a background worker with bounded concurrency, timeouts and exponential backoff, atomic leases, failed-job replay, and adapters for file, database, Valkey/Redis, RabbitMQ and NATS — no broker required by default.
-- **CLI and generators** — Picocli commands to scaffold apps, controllers, models, providers, middleware, migrations and validation rules, plus route listing, diagnostics and worker commands. Providers can be distributed as versioned JARs with manifests, compatibility checks, conflict reporting and `provider:install`. Generated projects include Docker Compose, a multi-stage Dockerfile, Tailwind CSS, Alpine.js, npm/bun scripts with auto-detection, build scripts, and opt-in Nginx/Caddy proxy configs.
-- **Support helpers** — small, stateless facades for strings, arrays, dates, files, images, HTTP client, AI client, objects, validation, HTML, and security.
+- **Queues** — a `JobQueue` contract with immediate and delayed dispatch, a background worker with bounded concurrency, timeouts and exponential backoff, atomic leases, durable failed-job storage with inspection (`queue:failed`) and replay (`queue:retry`), and adapters for file, database, Valkey/Redis, RabbitMQ (durable failed queue) and NATS (durable delayed delivery) — no broker required by default. A transactional outbox (`javelin-events-outbox`) publishes events exactly once per commit for non-database backends.
+- **CLI and generators** — Picocli commands to scaffold apps, controllers, models, providers, middleware, migrations and validation rules, plus route listing, queue inspection (`queue:status`/`queue:failed`/`queue:retry`), diagnostics and worker commands. Providers can be distributed as versioned JARs with manifests, compatibility checks, conflict reporting and `provider:install`. Generated projects include Docker Compose, a multi-stage Dockerfile, Tailwind CSS, Alpine.js, npm/bun scripts with auto-detection, build scripts, and opt-in Nginx/Caddy proxy configs.
+- **Support helpers** — small, stateless facades for strings, arrays, dates, files, images, resilient HTTP client (retries, connect/request timeouts, circuit breaker), AI client, objects, validation, HTML, and security.
 
 ## Architecture at a glance
 
@@ -81,12 +81,13 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 - `modules/javelin-provider-loader` - provider manifests, compatibility checks, conflict reports and install
 - `modules/javelin-observability` - health, readiness, metrics and OpenTelemetry adapter
 - `modules/javelin-deployment` - config validation, systemd units, GraalVM metadata and benchmarks
-- `modules/javelin-security` - secure headers, HSTS/CSP, CORS, CSRF, sessions, session auth, JWT, PBKDF2/BCrypt, rate limiting
+- `modules/javelin-security` - secure headers, HSTS/CSP, CORS, CSRF, sessions, session auth, JWT, revocable API tokens, PBKDF2/BCrypt, idempotency keys, distributed rate limiting
 - `modules/javelin-validation` - explicit string-rule Validator for HTML and JSON input
 - `modules/javelin-scheduler` - interval/cron/daily/weekly/monthly schedules, locks and execution history
 - `modules/javelin-events` - event dispatcher with synchronous and queued listeners
+- `modules/javelin-events-outbox` - transactional outbox relay for exactly-once-per-commit event publishing
 - `modules/javelin-mail` - SMTP transports, Pebble templates, attachments and queued delivery
-- `modules/javelin-support` - short Laravel-style helper facades for strings, dates, arrays, files, images, HTTP client, AI client, objects, validation, HTML, and security
+- `modules/javelin-support` - short Laravel-style helper facades for strings, dates, arrays, files, images, resilient HTTP client, AI client, objects, validation, HTML, and security
 - `modules/javelin-cache` - simple in-memory cache contract and implementation
 - `modules/javelin-cache-valkey` - Lettuce-backed Valkey cache adapter
 - `modules/javelin-cache-caffeine` - bounded Caffeine cache with per-entry TTL and static facade
@@ -105,7 +106,7 @@ Core owns the contracts; adapters implement them; the starter wires defaults; ap
 - [Development setup](docs/installation.md#working-on-the-framework-from-source) — build from source, run tests and the demo app
 - [Architecture](docs/architecture.md) — design principles and module dependency graph
 - [Exception handling](docs/modules/exception.md) — global handler, error pages and redaction
-- [Security](docs/modules/security.md) — CORS, CSRF, sessions, JWT and password strategies
+- [Security](docs/modules/security.md) — rate limiting, idempotency keys, revocable API tokens, CORS, CSRF, sessions, JWT and password strategies
 - [Tutorials](docs/tutorials/README.md) — secure web apps, files/cache, jobs, scheduling, events, mail, providers and production deployment
 - [Application Flow](docs/application-flow.md) — boot sequence and request lifecycle
 - [Deployment](docs/deployment.md) — production tuning, Docker Compose, proxies, health checks, benchmarks
@@ -209,7 +210,7 @@ Windows PowerShell:
 irm https://memran.github.io/javelin-framework/install.ps1 | iex
 ```
 
-The installer detects the OS and CPU, downloads the matching GraalVM native binary from the latest GitHub Release, verifies its SHA-256 checksum, installs it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), adds that directory to the user PATH and verifies with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade, `--uninstall` to remove it, or `JAVELIN_VERSION=v1.0.0` to pin a release. No JVM is needed for the CLI; generated apps need Java 25+ and Maven 3.9+.
+The installer detects the OS and CPU, downloads the matching GraalVM native binary from the latest GitHub Release, verifies its SHA-256 checksum, installs it into `~/.javelin/bin` (Windows: `%USERPROFILE%\.javelin\bin`), adds that directory to the user PATH and verifies with `javelin doctor`. Use `sh -s -- --update` / `.\install.ps1 -Update` to upgrade, `--uninstall` to remove it, or `JAVELIN_VERSION=v1.1.0` to pin a release. No JVM is needed for the CLI; generated apps need Java 25+ and Maven 3.9+.
 
 Verify:
 
@@ -559,13 +560,9 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 
 ## Roadmap
 
-The MVP is complete. Natural next additions include:
+The MVP and the first production hardening pass are complete and released (`v1.0.0`, `v1.1.0`): query builder without an ORM, distributed rate limiting, idempotency keys, revocable API tokens, transactional outbox, resilient outbound HTTP with circuit breaking, durable RabbitMQ/NATS queue behavior, failed-job inspection, OTLP metrics, and the browsable docs site. Natural next additions include:
 
-- Multipart upload parsing and a larger static-assets story
-- Integration tests for the JDK HTTP adapter
-- A scheduler and recurring-job support
 - WebSocket support
 - OAuth / external identity providers
-- Metrics and observability hooks
 
 Have an idea? Open an issue or a pull request — contributions that keep the explicit, provider-based, JDK-first design are welcome.
