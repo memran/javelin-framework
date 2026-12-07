@@ -58,6 +58,7 @@ public final class SmtpTransport implements MailTransport {
         properties.put("mail.smtp.starttls.enable", String.valueOf(config.starttls()));
         properties.put("mail.smtp.connectiontimeout", String.valueOf(config.timeoutMs()));
         properties.put("mail.smtp.timeout", String.valueOf(config.timeoutMs()));
+        properties.put("mail.smtp.writetimeout", String.valueOf(config.timeoutMs()));
         if (config.ssl()) {
             properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
             properties.put("mail.smtp.socketFactory.fallback", "false");

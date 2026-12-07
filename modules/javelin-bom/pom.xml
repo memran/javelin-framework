@@ -37,6 +37,7 @@
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-cache-caffeine</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-queue</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-events</artifactId><version>${project.version}</version></dependency>
+            <dependency><groupId>io.github.memran</groupId><artifactId>javelin-events-outbox</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-scheduler</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-mail</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>io.github.memran</groupId><artifactId>javelin-provider-loader</artifactId><version>${project.version}</version></dependency>

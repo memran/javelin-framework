@@ -178,6 +178,47 @@ Schedule.dispatchJob("prune-idempotency-keys", new Schedules.Interval(Duration.o
 
 `prune()` deletes expired entries and returns the deleted row count.
 
+## Revocable API tokens
+
+`ApiTokenStore` issues opaque bearer tokens that can be revoked before they expire. Unlike stateless JWTs, every token is looked up server-side, so `revoke` and `revokeAll` take effect immediately. Only SHA-256 hashes are stored; raw tokens are shown once at creation.
+
+```java
+ApiTokenStore tokens = app.make(ApiTokenStore.class); // memory default, bound by SecurityServiceProvider
+
+// Issue a token (show `token()` to the caller exactly once):
+ApiTokenStore.CreatedToken issued = tokens.create("alice", Set.of("users.read"), Duration.ofDays(30));
+// issued.id(), issued.token() -> "jvt_<id>.<secret>", issued.expiresAt()
+
+// Protect routes with the existing bearer middleware plus permission checks:
+router.get("/api/users", userController::index)
+    .middleware(new BearerAuthMiddleware(new ApiTokenResolver(tokens)))
+    .middleware(new RequiresPermissionMiddleware("users.read"));
+
+// Revoke one token, or every token belonging to a subject:
+tokens.revoke(issued.id());
+tokens.revokeAll("alice");
+```
+
+- `verify(rawToken)` resolves a token to its `Authenticated` principal, or empty when the token is unknown, revoked or expired. `ApiTokenResolver` adapts the store to `BearerTokenResolver`, so `BearerAuthMiddleware` (401 on unknown) and the `Requires*` middleware keep working unchanged. It deliberately does not replace the global `BearerTokenResolver` binding, so JWT and API-token routes coexist — wire each route explicitly.
+- `MemoryApiTokenStore` -- process-local `ConcurrentHashMap` entries. Cheap, no dependencies, but resets on restart and is not shared between instances.
+- `DatabaseApiTokenStore` -- tokens in an `api_tokens` table through the application's `Database`, shared by every instance and surviving restarts. The table is created lazily with `create table if not exists` on first use.
+
+```java
+// Shared revocation; replace the default binding in your own provider:
+app.instance(ApiTokenStore.class, new DatabaseApiTokenStore(app.make(Database.class)));
+```
+
+Expired tokens behave as unknown and are never returned. Reclaim them on a schedule you already own:
+
+```java
+ApiTokenStore tokens = app.make(ApiTokenStore.class);
+Schedule.dispatchJob("prune-api-tokens", new Schedules.Interval(Duration.ofHours(1)),
+        () -> Job.of("apitokens.prune", Map.of()));
+// ... in the handler: tokens.prune();
+```
+
+`prune()` deletes expired tokens and returns the deleted count. Requires `BearerAuthMiddleware` from `javelin-core` (`io.javelin.core.security`) and `RequiresPermissionMiddleware` on the same route for authorization.
+
 ## SecurityServiceProvider
 
 `SecurityServiceProvider` wires security defaults into the application.

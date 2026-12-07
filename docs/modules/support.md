@@ -532,11 +532,24 @@ Http.Response custom = client.send("GET", "/path", null, null);
 // Configuration
 Http.Handle configured = Http.of("https://api.example.com")
     .timeout(Duration.ofSeconds(10))
+    .connectTimeout(Duration.ofSeconds(5))
     .withHeader("Authorization", "Bearer token123")
     .withHeaders(Map.of("X-Custom", "value"))
     .when(useRetry, c -> c.timeout(Duration.ofSeconds(30)))
     .unless(debug, c -> c.withHeader("X-Debug", "off"));
+
+// Resilience: retries + circuit breaker (opt-in, off by default)
+Http.Handle resilient = Http.of("https://api.example.com")
+    .connectTimeout(Duration.ofSeconds(5))
+    .timeout(Duration.ofSeconds(10))       // per-attempt bound
+    .retry(3, Duration.ofMillis(200))      // IO failures + 408/429/502/503/504
+    .circuitBreaker(new CircuitBreaker(5, Duration.ofSeconds(30)));
 ```
+
+- `retry(maxAttempts, backoff)` retries IO failures and statuses `408/429/502/503/504` with a constant backoff; other statuses return immediately. The default is a single attempt, so existing callers are unaffected.
+- `connectTimeout(duration)` bounds connection setup; `timeout(duration)` bounds each attempt.
+- `circuitBreaker(breaker)` rejects calls while the breaker is open (`IllegalStateException`), counts IO failures and `5xx` against it, and resets on any other result. Share one `CircuitBreaker` per host; `breaker.state()` reports `CLOSED`, `OPEN` or `HALF_OPEN` (half-open admits one trial after the reset timeout).
+- Delivery is still at-most-once per attempt set: use it together with [idempotency keys](security.md#idempotencymiddleware) for safe retries of mutating calls.
 
 ## Ai
 

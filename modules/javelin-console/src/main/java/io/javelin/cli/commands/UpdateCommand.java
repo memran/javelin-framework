@@ -60,7 +60,9 @@ public final class UpdateCommand extends AbstractCommand {
                 .GET()
                 .build();
         try {
-            HttpResponse<String> response = HttpClient.newHttpClient()
+            HttpResponse<String> response = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(5))
+                    .build()
                     .send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 throw new CliException("Release lookup failed with HTTP " + response.statusCode(),

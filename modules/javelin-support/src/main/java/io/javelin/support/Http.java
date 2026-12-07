@@ -23,7 +23,7 @@ public final class Http {
     }
 
     public static Handle client() {
-        return new Handle(null, HttpClient.newHttpClient(), Map.of(), null);
+        return new Handle(null, HttpClient.newHttpClient(), Map.of(), null, 1, null, null);
     }
 
     public static Handle of(String baseUrl) {
@@ -39,12 +39,22 @@ public final class Http {
         private final HttpClient client;
         private final Map<String, String> headers;
         private final Duration timeout;
+        private final int maxAttempts;
+        private final Duration backoff;
+        private final CircuitBreaker breaker;
 
-        private Handle(URI baseUrl, HttpClient client, Map<String, String> headers, Duration timeout) {
+        private Handle(URI baseUrl, HttpClient client, Map<String, String> headers, Duration timeout,
+                int maxAttempts, Duration backoff, CircuitBreaker breaker) {
             this.baseUrl = baseUrl;
             this.client = Objects.requireNonNull(client, "client");
             this.headers = Map.copyOf(headers);
             this.timeout = timeout;
+            if (maxAttempts < 1) {
+                throw new IllegalArgumentException("maxAttempts must be at least 1");
+            }
+            this.maxAttempts = maxAttempts;
+            this.backoff = backoff;
+            this.breaker = breaker;
         }
 
         public Handle baseUrl(String baseUrl) {
@@ -52,11 +62,46 @@ public final class Http {
         }
 
         public Handle baseUrl(URI baseUrl) {
-            return new Handle(normalizeBaseUrl(baseUrl), client, headers, timeout);
+            return new Handle(normalizeBaseUrl(baseUrl), client, headers, timeout, maxAttempts, backoff, breaker);
         }
 
         public Handle timeout(Duration timeout) {
-            return new Handle(baseUrl, client, headers, Objects.requireNonNull(timeout, "timeout"));
+            return new Handle(baseUrl, client, headers, Objects.requireNonNull(timeout, "timeout"),
+                    maxAttempts, backoff, breaker);
+        }
+
+        /**
+         * Sets a connect timeout by rebuilding the underlying client. Applies to
+         * new connections; the per-request {@link #timeout(Duration)} still bounds
+         * each attempt.
+         */
+        public Handle connectTimeout(Duration connectTimeout) {
+            Objects.requireNonNull(connectTimeout, "connectTimeout");
+            return new Handle(baseUrl,
+                    HttpClient.newBuilder().connectTimeout(connectTimeout).build(),
+                    headers, timeout, maxAttempts, backoff, breaker);
+        }
+
+        /**
+         * Retries idempotent failures up to {@code maxAttempts} times with a constant
+         * {@code backoff} between attempts. Retried: IO failures and statuses
+         * {@code 408/429/502/503/504}. Other statuses return immediately.
+         */
+        public Handle retry(int maxAttempts, Duration backoff) {
+            Objects.requireNonNull(backoff, "backoff");
+            if (backoff.isNegative()) {
+                throw new IllegalArgumentException("backoff must not be negative");
+            }
+            return new Handle(baseUrl, client, headers, timeout, maxAttempts, backoff, breaker);
+        }
+
+        /**
+         * Rejects calls while the breaker is open. IO failures and {@code 5xx}
+         * statuses count against the breaker; other results reset it.
+         */
+        public Handle circuitBreaker(CircuitBreaker breaker) {
+            return new Handle(baseUrl, client, headers, timeout, maxAttempts, backoff,
+                    Objects.requireNonNull(breaker, "breaker"));
         }
 
         public Handle withHeader(String name, String value) {
@@ -64,7 +109,7 @@ public final class Http {
             Objects.requireNonNull(value, "value");
             Map<String, String> next = new LinkedHashMap<>(headers);
             next.put(name, value);
-            return new Handle(baseUrl, client, next, timeout);
+            return new Handle(baseUrl, client, next, timeout, maxAttempts, backoff, breaker);
         }
 
         public Handle withHeaders(Map<String, String> values) {
@@ -75,7 +120,7 @@ public final class Http {
                     next.put(name, value);
                 }
             });
-            return new Handle(baseUrl, client, next, timeout);
+            return new Handle(baseUrl, client, next, timeout, maxAttempts, backoff, breaker);
         }
 
         public Handle when(boolean condition, UnaryOperator<Handle> callback) {
@@ -138,28 +183,73 @@ public final class Http {
         public Response send(String method, String path, String body, String contentType) {
             Objects.requireNonNull(method, "method");
             Objects.requireNonNull(path, "path");
+            if (breaker != null && !breaker.allowCall()) {
+                throw new IllegalStateException("Circuit is open for " + resolve(path).getHost());
+            }
+            IOException lastFailure = null;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    HttpRequest.Builder builder = HttpRequest.newBuilder(resolve(path));
+                    if (timeout != null) {
+                        builder.timeout(timeout);
+                    }
+                    headers.forEach(builder::header);
+                    if (contentType != null) {
+                        builder.header("Content-Type", contentType);
+                    }
+                    if (body == null) {
+                        builder.method(method, HttpRequest.BodyPublishers.noBody());
+                    } else {
+                        builder.method(method, HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
+                    }
+                    HttpResponse<byte[]> response = client.send(builder.build(), BodyHandlers.ofByteArray());
+                    if (isRetryable(response.statusCode()) && attempt < maxAttempts) {
+                        sleepBeforeRetry();
+                        continue;
+                    }
+                    recordOutcome(response.statusCode());
+                    return new Response(response.statusCode(), response.headers().map(), response.body());
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("HTTP request interrupted", exception);
+                } catch (IOException exception) {
+                    lastFailure = exception;
+                    if (attempt < maxAttempts) {
+                        sleepBeforeRetry();
+                    }
+                }
+            }
+            if (breaker != null) {
+                breaker.recordFailure();
+            }
+            throw new IllegalStateException("Unable to execute HTTP request", lastFailure);
+        }
+
+        private void recordOutcome(int status) {
+            if (breaker == null) {
+                return;
+            }
+            if (status >= 500) {
+                breaker.recordFailure();
+            } else {
+                breaker.recordSuccess();
+            }
+        }
+
+        private void sleepBeforeRetry() {
+            if (backoff == null || backoff.isZero()) {
+                return;
+            }
             try {
-                HttpRequest.Builder builder = HttpRequest.newBuilder(resolve(path));
-                if (timeout != null) {
-                    builder.timeout(timeout);
-                }
-                headers.forEach(builder::header);
-                if (contentType != null) {
-                    builder.header("Content-Type", contentType);
-                }
-                if (body == null) {
-                    builder.method(method, HttpRequest.BodyPublishers.noBody());
-                } else {
-                    builder.method(method, HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
-                }
-                HttpResponse<byte[]> response = client.send(builder.build(), BodyHandlers.ofByteArray());
-                return new Response(response.statusCode(), response.headers().map(), response.body());
+                Thread.sleep(backoff.toMillis());
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
-                throw new IllegalStateException("HTTP request interrupted", exception);
-            } catch (IOException exception) {
-                throw new IllegalStateException("Unable to execute HTTP request", exception);
+                throw new IllegalStateException("HTTP retry interrupted", exception);
             }
+        }
+
+        private static boolean isRetryable(int status) {
+            return status == 408 || status == 429 || status == 502 || status == 503 || status == 504;
         }
 
         private URI resolve(String path) {
