@@ -127,6 +127,57 @@ Schedule.dispatchJob("prune-rate-limits", new Schedules.Interval(Duration.ofHour
 
 `prune(window)` deletes windows older than the current one and returns the deleted row count.
 
+## IdempotencyMiddleware
+
+`IdempotencyMiddleware` turns a client-supplied `Idempotency-Key` header into at-most-once execution for mutating requests. Send a unique key per operation (a UUID is ideal); a retry with the same key on the same `METHOD path` gets the original status, headers and body without running the handler again.
+
+```java
+router.group("/api", List.of(new IdempotencyMiddleware(Duration.ofHours(24))), api -> {
+    api.post("/payments", paymentController::charge);
+});
+```
+
+```java
+// Retries are safe: the second POST returns the stored 201 without charging twice.
+curl -X POST http://127.0.0.1:8080/api/payments \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000' \
+  -d '{"amount":100}'
+```
+
+- Requests without the header pass straight through, as do `GET`/`HEAD` even with the header. A blank header value answers `400`.
+- Keys are scoped to `METHOD path:key`, so the same value on different endpoints never collides.
+- Replays add an `Idempotent-Replayed: true` header.
+- A key claimed by a request still executing answers `409`, so concurrent duplicates never double-execute.
+- Server errors (`5xx`), handler exceptions and streaming (file) responses are never stored: the claim is released and a retry re-executes instead of replaying the failure.
+
+### IdempotencyStore
+
+```java
+IdempotencyStore store = app.make(IdempotencyStore.class); // memory default, bound by SecurityServiceProvider
+```
+
+- `MemoryIdempotencyStore` -- process-local `ConcurrentHashMap` entries. Cheap, no dependencies, but resets on restart and is not shared between instances.
+- `DatabaseIdempotencyStore` -- entries in an `idempotency_keys` table through the application's `Database`, shared by every instance and surviving restarts. The table is created lazily with `create table if not exists` on first use; claims are a single `INSERT` and first-claim races resolve through the primary key.
+
+```java
+// Shared keys; replace the default binding in your own provider:
+app.instance(IdempotencyStore.class, new DatabaseIdempotencyStore(app.make(Database.class)));
+
+router.group("/api", List.of(
+    new IdempotencyMiddleware(app.make(IdempotencyStore.class), Duration.ofHours(24))), api -> { ... });
+```
+
+Expired entries behave as a miss on lookup and are deleted lazily. Reclaim the rest on a schedule you already own:
+
+```java
+DatabaseIdempotencyStore keys = (DatabaseIdempotencyStore) app.make(IdempotencyStore.class);
+Schedule.dispatchJob("prune-idempotency-keys", new Schedules.Interval(Duration.ofHours(1)),
+        () -> Job.of("idempotency.prune", Map.of()));
+// ... in the handler: keys.prune();
+```
+
+`prune()` deletes expired entries and returns the deleted row count.
+
 ## SecurityServiceProvider
 
 `SecurityServiceProvider` wires security defaults into the application.

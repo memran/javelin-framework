@@ -16,6 +16,7 @@ public final class SecurityServiceProvider implements ServiceProvider {
         });
         app.singleton(PasswordHasher.class, () -> new PasswordHasher(app.make(PasswordHashStrategy.class)));
         app.singleton(RateLimitStore.class, MemoryRateLimitStore::new);
+        app.singleton(IdempotencyStore.class, MemoryIdempotencyStore::new);
     }
 
     @Override

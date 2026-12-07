@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-security/src/main/java/io/javelin/security/SecurityServiceProvider.java": {
-    "mtime": 1796627548.1243365,
-    "seen": 1796627702.8468766,
-    "ast_hash": "04b2ff17547084513f5defb9178b7f32",
+    "mtime": 1796632475.2373757,
+    "seen": 1796632577.583305,
+    "ast_hash": "7b54c1d4500f956196f2b65eff9680ef",
     "semantic_hash": ""
   },
   "modules/javelin-starter/pom.xml": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "docs/modules/security.md": {
-    "mtime": 1796627661.3328598,
-    "seen": 1796627702.847,
-    "ast_hash": "87da9fe9de161bc4198b074cdbe1aafd",
+    "mtime": 1796632540.1701677,
+    "seen": 1796632577.583439,
+    "ast_hash": "b80b2e7d03615556f7a1657114ce94c9",
     "semantic_hash": ""
   },
   "docs/modules/starter.md": {
@@ -3291,6 +3291,48 @@
     "mtime": 1796628308.2316136,
     "seen": 1796628530.1992135,
     "ast_hash": "66eacdd81d375f09f1aff2665e8108a7",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/DatabaseIdempotencyStore.java": {
+    "mtime": 1796632463.5766268,
+    "seen": 1796632577.5832841,
+    "ast_hash": "52da14c0d4ca3aafa59c2b2af0a30890",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/IdempotencyMiddleware.java": {
+    "mtime": 1796632470.3965456,
+    "seen": 1796632577.5832875,
+    "ast_hash": "25205c2d149ae9e0479150ee9c31ad96",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/IdempotencyStore.java": {
+    "mtime": 1796632440.029606,
+    "seen": 1796632577.5832887,
+    "ast_hash": "f56e60ba2b0f9168bbced0ce1fd390fa",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/main/java/io/javelin/security/MemoryIdempotencyStore.java": {
+    "mtime": 1796632446.293209,
+    "seen": 1796632577.5832946,
+    "ast_hash": "55854c0f84503619cdc467993ce86c3b",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/DatabaseIdempotencyStoreTest.java": {
+    "mtime": 1796632521.2958403,
+    "seen": 1796632577.5833142,
+    "ast_hash": "8bf13767484356407f8230273ce68213",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/IdempotencyMiddlewareTest.java": {
+    "mtime": 1796632508.9972377,
+    "seen": 1796632577.5833163,
+    "ast_hash": "085de49d7a169af819a04a39ee516943",
+    "semantic_hash": ""
+  },
+  "modules/javelin-security/src/test/java/io/javelin/security/MemoryIdempotencyStoreTest.java": {
+    "mtime": 1796632482.5342262,
+    "seen": 1796632577.5833185,
+    "ast_hash": "cbbb87678a18c9fd3d8de60fd80de8d8",
     "semantic_hash": ""
   }
 }
