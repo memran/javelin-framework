@@ -13,6 +13,7 @@ stdlib. Runtime output has no external dependencies (no CDN, no JS libs).
 import html
 import pathlib
 import re
+import shutil
 import sys
 
 try:
@@ -48,6 +49,7 @@ GROUPS = [
 
 MD_LINK = re.compile(r"\]\(([^)]+)\)")
 GITHUB_BLOB = "https://github.com/memran/javelin-framework/blob/main"
+ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
 
 def convert_links(text, source):
@@ -233,6 +235,14 @@ def main():
         (OUT / rel).write_text(render_page(source, rel, pages, rel), encoding="utf-8")
         if rel.as_posix() == "README.html":
             (OUT / "index.html").write_text(render_page(source, rel, pages, rel), encoding="utf-8")
+
+    # Copy diagrams and other image assets referenced from the Markdown.
+    for asset in DOCS.rglob("*"):
+        if asset.is_file() and asset.suffix.lower() in ASSET_SUFFIXES:
+            target = OUT / asset.relative_to(DOCS)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(asset, target)
+
     write_sitemap(pages)
     write_group_indexes(pages)
     print(f"docs site: {len(pages)} pages -> {OUT}")

@@ -11,7 +11,7 @@ This folder documents the public API of each Javelin module with small usage exa
 - [Provider Loader](modules/provider-loader.md) — manifests, compatibility checks, conflict reports and install
 - [Tutorials](tutorials/README.md) — Step-by-step guides, starting with a secure web app and API
 - [Architecture](architecture.md) — Module dependency graph, design principles, module boundaries, core abstractions
-- [Application Flow](application-flow.md) — Boot sequence, HTTP request lifecycle, middleware pipeline, console command flow, container resolution
+- [Application Flow](application-flow.md) — Startup, command dispatch, HTTP request lifecycle, middleware order and shutdown
 - [Module Authoring](module-authoring.md) — How to create, structure, test, and integrate a Javelin module
 - [CLI Reference](cli-reference.md) — Every `javelin` command with examples and output
 - [Agent Guide](agent-guide.md) — How AI agents read these docs, bootstrap an app and write Javelin code (`javelin new` generates an `AGENTS.md` that points here)
