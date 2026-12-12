@@ -267,7 +267,7 @@ Inside an existing generated workspace, rebuild assets with `./build.sh` and rer
 
 ## 8. Maven Central and the BOM
 
-Released framework modules, adapters, providers, starters and `javelin-bom` are published to Maven Central by the `v*` tag workflow under the `io.github.memran` group. The current release is `1.0.0`; the demo app is never published.
+Released framework modules, adapters, providers, starters and `javelin-bom` are published to Maven Central under the `io.github.memran` group by the manual, module-scoped **Maven Release** workflow. Tag pushes do not publish to Maven Central. The current release is `1.0.0`; the demo app is never published.
 
 Generated projects import `javelin-bom`, so their Javelin dependencies have no explicit versions. `javelin module:add` extends the same managed set; pass `--version` only to pin an override. To upgrade a workspace, change its `<javelin.version>` property and run `mvn -U test`.
 

@@ -96,11 +96,14 @@ Results print as `[PERF] ...` lines and are written as JSON to `modules/javelin-
 The repository includes:
 
 - `.github/workflows/ci.yml` — JDK 25 setup, Maven cache, `mvn verify`, demo jar build, performance reports and a Windows/Linux/macOS CLI E2E matrix that generates and builds every template on push/PR. Docker-backed broker tests are not part of CI; they remain opt-in locally.
-- `.github/workflows/release.yml` — on a `v*` tag: validates the version, tests every module, builds native `javelin` binaries with GraalVM Native Image for Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon, packages versioned template archives, publishes signed modules and `javelin-bom` to Maven Central, verifies public availability, then creates a GitHub Release with checksums and signatures.
+- `.github/workflows/release.yml` — on a `v*` tag: validates the version, tests every module, builds native `javelin` binaries with GraalVM Native Image for Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon, packages versioned template archives, then creates a GitHub Release with checksums and signatures. This workflow does **not** publish to Maven Central.
+- `.github/workflows/maven-release.yml` — manual `workflow_dispatch` only: publishes an explicit list of modules to Maven Central. It requires a module list and typing `publish` to confirm. Tag pushes never trigger it.
 
 ## Publishing to Maven Central
 
-Releases are published from the `v*` tag workflow, but two account prerequisites are outside the repository:
+Maven Central publishing is manual and module-scoped. A tag or GitHub Release never runs `mvn deploy`.
+
+Two account prerequisites are outside the repository:
 
 1. **Verify the `io.github.memran` namespace** in the [Sonatype Central Portal](https://central.sonatype.com/) under *Namespaces*. For a code-hosting namespace, add `io.github.memran` and click *Verify Namespace*. If the portal shows *Verification Pending* with a **Verification Key**, create a temporary **public repository named exactly with that key** under the `memran` GitHub account, wait a few minutes, refresh the namespace page until it shows *Verified*, then delete the temporary repository. A DNS TXT record is only used for domain-based namespaces such as `com.example`, not `io.github.*`. If you registered the portal with an email account instead of GitHub, the verification key flow is how you prove ownership. Publishing under a namespace you do not control is rejected by Central.
 2. **Create a Central user token** (*Account → Generate User Token*) and store it as the GitHub secrets `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`.
@@ -112,16 +115,32 @@ gpg --full-generate-key
 gpg --armor --export-secret-keys <key-id>   # store as GPG_PRIVATE_KEY
 ```
 
-Store its passphrase as `GPG_PASSPHRASE`. All four secrets are used by the `publish-maven` job; never commit them.
+Store its passphrase as `GPG_PASSPHRASE`. These secrets are read only by the manual `Maven Release` workflow; never commit them.
 
-Then push a matching tag:
+Run the workflow from **Actions → Maven Release → Run workflow**, or:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+gh workflow run maven-release.yml \
+  -f version=1.1.1 \
+  -f modules=javelin-core,javelin-http-netty \
+  -f include_dependencies=true \
+  -f confirm=publish
 ```
 
-The workflow validates the tag, tests the full reactor, publishes signed POMs/jars/sources/javadocs plus `javelin-bom` through `central-publishing-maven-plugin`, waits for Central to make them public, and only then creates the GitHub Release with native CLIs, template archives, checksums and signatures. `demo-app` is excluded from publishing. Generated applications import `javelin-bom`, so no module version needs to be edited after a release.
+The workflow:
+
+1. validates the version and every requested artifact ID against the reactor;
+2. builds/tests the selected modules and their reactor dependencies into the local repository;
+3. deploys only the selected modules with `-pl` (plus upstream dependencies with `-am` when `include_dependencies=true`);
+4. verifies the selected POMs are publicly available and writes the result to the job summary.
+
+`demo-app` is rejected by the validator. The job targets the `maven-central` environment, so you can configure required reviewers there for a second approval gate before anything reaches Central.
+
+### Version and BOM caveat
+
+All reactor modules share the parent version. If a selected module depends on another Javelin module that is not already on Central at the new version, leave `include_dependencies=true` (or list the dependency explicitly). Publishing only a downstream module without its new-version dependencies produces POMs that consumers cannot resolve.
+
+Publish `javelin-bom` only when the complete module set for that version exists on Central. A partial BOM that points at unpublished module versions is worse than not publishing the BOM.
 
 Progress and validation failures can be inspected in the Central Portal's *Publishing* view. Common blockers are an unverified namespace, missing POM metadata (`description`, `url`, `licenses`, `developers`, `scm` — all present in the root POM), or an expired GPG key.
 

@@ -1,0 +1,151 @@
+name: Maven Release
+
+# Manual, module-scoped Maven Central publishing.
+#
+# This workflow is intentionally NOT triggered by tags. A release requires:
+#   1. an explicit workflow_dispatch run,
+#   2. an explicit module list, and
+#   3. typing "publish" into the confirm field.
+#
+# Only the selected projects are deployed. With include_dependencies=true,
+# Maven also deploys their upstream reactor dependencies so the selected
+# modules resolve at the new version. It never deploys the whole reactor.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the v prefix (for example 1.1.1)"
+        required: true
+        type: string
+      modules:
+        description: "Comma-separated artifact IDs (for example javelin-core,javelin-http-netty)"
+        required: true
+        type: string
+      include_dependencies:
+        description: "Also publish the selected modules' upstream reactor dependencies"
+        required: true
+        default: true
+        type: boolean
+      confirm:
+        description: 'Type "publish" to confirm the Central deployment'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: maven-central
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release inputs
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_MODULES: ${{ inputs.modules }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          if [ "$INPUT_CONFIRM" != "publish" ]; then
+            echo "Refusing to publish: set confirm to exactly 'publish'." >&2
+            exit 1
+          fi
+
+          VERSION="${INPUT_VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "Invalid release version: $VERSION" >&2
+            exit 1
+          fi
+
+          MAVEN_MODULES="$(python scripts/validate-maven-modules.py "$INPUT_MODULES")"
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "MAVEN_MODULES=$MAVEN_MODULES" >> "$GITHUB_ENV"
+          echo "INCLUDE_DEPENDENCIES=${{ inputs.include_dependencies }}" >> "$GITHUB_ENV"
+
+          {
+            echo "## Maven Central release"
+            echo ""
+            echo "- Version: \`$VERSION\`"
+            echo "- Requested modules: \`$INPUT_MODULES\`"
+            echo "- Maven selectors: \`$MAVEN_MODULES\`"
+            echo "- Include upstream dependencies: \`${{ inputs.include_dependencies }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 25 with Central credentials and signing
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Set release version
+        shell: bash
+        run: mvn -B -q versions:set -DnewVersion="$RELEASE_VERSION" -DgenerateBackupPoms=false
+
+      - name: Build and install selected modules
+        shell: bash
+        # Build/test the selected modules and their reactor dependencies into
+        # the local repository. Nothing is deployed by this step.
+        run: mvn -B -pl "$MAVEN_MODULES" -am install
+
+      - name: Publish selected modules to Maven Central
+        shell: bash
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          DEPLOY_ARGS=(-pl "$MAVEN_MODULES")
+          if [ "$INCLUDE_DEPENDENCIES" = "true" ]; then
+            DEPLOY_ARGS+=(-am)
+          fi
+
+          # !cli-bundle keeps the 25 MB `all` classifier uber-jar
+          # (templates/dev tooling) out of the Central deployment.
+          mvn -B -P 'release,!cli-bundle' -DskipTests "${DEPLOY_ARGS[@]}" deploy
+
+      - name: Verify selected artifacts are publicly available
+        shell: bash
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra SELECTORS <<< "$MAVEN_MODULES"
+          for selector in "${SELECTORS[@]}"; do
+            artifact="${selector#:}"
+            url="https://repo1.maven.org/maven2/io/github/memran/$artifact/$RELEASE_VERSION/$artifact-$RELEASE_VERSION.pom"
+            for attempt in $(seq 1 30); do
+              if curl -fsSI "$url" >/dev/null 2>&1; then
+                echo "Published: $url"
+                break
+              fi
+              if [ "$attempt" -eq 30 ]; then
+                echo "Artifact did not become available: $url" >&2
+                exit 1
+              fi
+              echo "Waiting for Maven Central ($attempt/30): $artifact ..."
+              sleep 20
+            done
+          done
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo ""
+            echo "Completed version \`${RELEASE_VERSION:-unknown}\` for \`${MAVEN_MODULES:-no modules}\`."
+            echo "Check <https://central.sonatype.com/publishing> for deployment status."
+          } >> "$GITHUB_STEP_SUMMARY"
