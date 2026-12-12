@@ -30,6 +30,7 @@ BASE_URL = "https://memran.github.io/javelin-framework"
 GUIDE_ORDER = [
     "README.md",
     "quick-start.md",
+    "docker.md",
     "installation.md",
     "agent-guide.md",
     "architecture.md",

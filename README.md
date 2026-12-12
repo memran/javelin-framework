@@ -78,6 +78,7 @@ Set `<javelin.version>` to the release you want to use. The [installation guide]
 ## Documentation
 
 - [Quick Start](docs/quick-start.md) — create and run your first application.
+- [Docker Tutorial](docs/docker.md) — run the generated stack with PostgreSQL, Valkey, NATS, and OpenTelemetry.
 - [Installation](docs/installation.md) — CLI installation, Maven coordinates, source builds, and troubleshooting.
 - [Architecture](docs/architecture.md) — design principles and module boundaries.
 - [Application Flow](docs/application-flow.md) — boot sequence and request lifecycle.

@@ -103,6 +103,7 @@ Every generated project includes a local `README.md`, `install.sh` / `install.ps
 
 ## Next steps
 
+- [Docker Tutorial](docker.md) — run the generated `web`/`saas` stack with PostgreSQL, Valkey, NATS, and OpenTelemetry.
 - [Installation](installation.md) — source builds, Maven coordinates, and troubleshooting.
 - [Application Flow](application-flow.md) — boot sequence and request lifecycle.
 - [CLI Reference](cli-reference.md) — generators, migrations, diagnostics, and queue commands.

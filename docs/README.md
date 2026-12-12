@@ -3,6 +3,7 @@
 This folder documents the public API of each Javelin module with small usage examples and short function-usage notes. It is the single source of truth — the browsable site at <https://memran.github.io/javelin-framework/docs/> is generated from these files by `scripts/build-docs-site.py`, so edit the Markdown here, never the generated HTML.
 
 - [Quick Start](quick-start.md) — Create, build and run your first Javelin app
+- [Docker Tutorial](docker.md) — Run an app with PostgreSQL, Valkey, NATS and OpenTelemetry
 - [Installation](installation.md) — Prerequisites, CLI install, Maven Central/BOM, Docker, troubleshooting
 - [Development setup](installation.md#working-on-the-framework-from-source) — Build the framework from source, run tests and the demo app
 - [Observability](modules/observability.md) — health, readiness, metrics, tracing and pool monitoring
