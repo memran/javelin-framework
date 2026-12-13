@@ -3532,5 +3532,11 @@
     "seen": 1797150293.6693149,
     "ast_hash": "86daf47c1c85c5e9119e69e8bd415176",
     "semantic_hash": ""
+  },
+  "context7.json": {
+    "mtime": 1797150676.4142294,
+    "seen": 1797150684.0835958,
+    "ast_hash": "b0e450ac25e4102c85e9ce1389bc79ed",
+    "semantic_hash": ""
   }
 }
