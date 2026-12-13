@@ -2,7 +2,7 @@
 
 Artifact: `io.github.memran:javelin-support`
 
-`javelin-support` provides small, strict helper facades for common string, array, file, image, HTTP client, AI client, object, collection, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
+`javelin-support` provides small, strict helper facades for common collection, pagination, number, string, array, file, image, HTTP client, AI client, object, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
 
 ## Collection
 
@@ -184,6 +184,29 @@ p.matching(); // [4, 5]
 p.rejected(); // [1, 2, 3]
 ```
 
+## Page
+
+`Page<T>` is a single page of results: the items plus the totals needed to render pagination. Pair it with `Collection.forPage` for in-memory lists, or with `QueryBuilder.limit(...).offset(...)` for databases.
+
+```java
+Page<String> page = new Page<>(List.of("c", "d"), 5, 2, 2);
+
+page.items();       // ["c", "d"]
+page.total();       // 5
+page.page();        // 2
+page.perPage();     // 2
+page.totalPages();  // 3
+page.hasMore();     // true (page 2 of 3)
+page.hasPrevious(); // true
+page.offset();      // 2 — feed straight into .offset(page.offset())
+
+Page<String> empty = Page.empty(1, 10); // zero-result page
+
+// In-memory slicing (1-based pages; past the end returns empty):
+Collection<String> slice = Collection.of("a", "b", "c", "d", "e").forPage(2, 2);
+// ["c", "d"]
+```
+
 ## Input
 
 `Input` wraps user input from requests with sanitization methods.
@@ -287,6 +310,13 @@ Validation.of(input)
     .between("age", 18, 120)                            // integer within range
     .matches("color", Pattern.compile("#[0-9a-fA-F]{6}")) // regex match
     .email("email")                                     // RFC-like email pattern
+    .url("website")                                     // http(s) URL
+    .uuid("token")                                      // canonical UUID hex form
+    .date("birthdate")                                  // valid YYYY-MM-DD date
+    .before("birthdate", LocalDate.of(2020, 1, 1))      // date strictly before
+    .after("signed_at", LocalDate.of(2024, 1, 1))       // date strictly after
+    .confirmed("password")                              // equals password_confirmation
+    .unique("email", email -> users.existsByEmail(email)) // repository exists-check
     .oneOf("role", List.of("admin", "user"))            // must be in allowed set
     .pathExists("upload_dir")                           // filesystem path exists
     .fileExists("config_path")                          // file exists
@@ -509,6 +539,15 @@ boolean ok = response.successful(); // status 2xx
 Optional<String> ct = response.contentType();
 Optional<String> header = response.header("Content-Type");
 
+// Encoded query parameters (repeat names keep every value)
+Http.Response search = Http.of("https://api.example.com")
+    .query("q", "hello world")
+    .query("tag", "a")
+    .query("tag", "b") // ?q=hello+world&tag=a&tag=b
+    .get("/search");
+Http.Response paged = client.query(Map.of("page", "2")).get("/users?sort=asc");
+// merges with the query already in the path: /users?sort=asc&page=2
+
 // Convenience methods
 Http.Response json = client.getJson("/users/1");
 Http.Response head = client.head("/resource");
@@ -648,6 +687,27 @@ LocalDate earlier = Date.subtractDays(today, 3);
 // Comparison
 boolean past = Date.isPast(today.minusDays(1));   // true
 boolean future = Date.isFuture(today.plusDays(1)); // true
+```
+
+## Num
+
+Number utility methods.
+
+```java
+Num.clamp(15, 1, 10);   // 10
+Num.clamp(-5, 1, 10);   // 1
+Num.clamp(99L, 1L, 10L); // 10
+Num.clamp(9.9, 0.0, 5.0); // 5.0
+
+Num.parseInt("42");       // Optional[42]
+Num.parseInt("  42  ");   // Optional[42] (trimmed)
+Num.parseInt("abc");      // Optional.empty() — no NumberFormatException tax
+Num.parseInt(null);       // Optional.empty()
+Num.parseInt("abc", 7);   // 7 (fallback)
+
+Num.parseLong("1234567890123"); // Optional[1234567890123]
+Num.parseLong("12.5");          // Optional.empty()
+Num.parseDouble("2.5");         // Optional[2.5]
 ```
 
 ## Obj

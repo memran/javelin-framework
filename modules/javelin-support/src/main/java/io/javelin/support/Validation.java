@@ -6,13 +6,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 public final class Validation {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    private static final Pattern URL = Pattern.compile("^https?://[^\\s/$.?#].[^\\s]*$");
+    private static final Pattern UUID = Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
 
     private final Input input;
     private final ValidationRuleRegistry registry;
@@ -121,6 +126,71 @@ public final class Validation {
 
     public Validation email(String key) {
         return matches(key, EMAIL);
+    }
+
+    public Validation url(String key) {
+        return matches(key, URL);
+    }
+
+    public Validation uuid(String key) {
+        return matches(key, UUID);
+    }
+
+    public Validation date(String key) {
+        requireDate(key);
+        return this;
+    }
+
+    public Validation before(String key, LocalDate date) {
+        Objects.requireNonNull(date, "date");
+        Optional<LocalDate> parsed = requireDate(key);
+        if (parsed.isPresent() && !parsed.get().isBefore(date)) {
+            addError(key, "must be before " + date);
+        }
+        return this;
+    }
+
+    public Validation after(String key, LocalDate date) {
+        Objects.requireNonNull(date, "date");
+        Optional<LocalDate> parsed = requireDate(key);
+        if (parsed.isPresent() && !parsed.get().isAfter(date)) {
+            addError(key, "must be after " + date);
+        }
+        return this;
+    }
+
+    /**
+     * Requires {@code key} to equal {@code key + "_confirmation"} (for example
+     * {@code password} and {@code password_confirmation}).
+     */
+    public Validation confirmed(String key) {
+        String value = input.text(key).orElse(null);
+        if (value == null) {
+            addError(key, "is required");
+            return this;
+        }
+        if (!Objects.equals(value, input.text(key + "_confirmation").orElse(null))) {
+            addError(key, "confirmation does not match");
+        }
+        return this;
+    }
+
+    /**
+     * Requires {@code exists} to return false for the value — wire it to a
+     * repository check without coupling this module to the database, for
+     * example {@code v.unique("email", email -> users.existsByEmail(email))}.
+     */
+    public Validation unique(String key, Predicate<String> exists) {
+        Objects.requireNonNull(exists, "exists");
+        String value = input.text(key).orElse(null);
+        if (value == null) {
+            addError(key, "is required");
+            return this;
+        }
+        if (exists.test(value)) {
+            addError(key, "has already been taken");
+        }
+        return this;
     }
 
     public Validation oneOf(String key, Collection<? extends String> allowed) {
@@ -246,7 +316,18 @@ public final class Validation {
         return this;
     }
 
-    private String formatErrors() {
+    private Optional<LocalDate> requireDate(String key) {
+        String value = input.text(key).orElse(null);
+        if (value == null) {
+            addError(key, "is required");
+            return Optional.empty();
+        }
+        Optional<LocalDate> parsed = Date.parseDate(value);
+        if (parsed.isEmpty()) {
+            addError(key, "must be a valid date (YYYY-MM-DD)");
+        }
+        return parsed;
+    }    private String formatErrors() {
         StringBuilder builder = new StringBuilder("Validation failed");
         for (Map.Entry<String, List<String>> entry : errors.entrySet()) {
             builder.append(System.lineSeparator())

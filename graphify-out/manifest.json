@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/Collection.java": {
-    "mtime": 1777635460.9752042,
-    "seen": 1795452651.013511,
-    "ast_hash": "ed7d75b3ac7670c3d005c009575d406f",
+    "mtime": 1797144830.2602499,
+    "seen": 1797145073.4773982,
+    "ast_hash": "492487a7ab5e94df69e08555e2a46515",
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/Date.java": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/Http.java": {
-    "mtime": 1796632994.3226652,
-    "seen": 1796633242.715622,
-    "ast_hash": "0a3be8fc2c01306b8df7a7abd513eb52",
+    "mtime": 1797144882.3313622,
+    "seen": 1797145073.4774034,
+    "ast_hash": "6c7debd3fd87831b89a492df00579d9c",
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/Image.java": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/Validation.java": {
-    "mtime": 1777642621.8411417,
-    "seen": 1795452651.013519,
-    "ast_hash": "76309a807495259de759d8450d703023",
+    "mtime": 1797144854.2727108,
+    "seen": 1797145073.4774132,
+    "ast_hash": "93708581e7ee39d8b8ca9d1b7081430c",
     "semantic_hash": ""
   },
   "modules/javelin-support/src/main/java/io/javelin/support/ValidationRule.java": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "modules/javelin-support/src/test/java/io/javelin/support/SupportUtilitiesTest.java": {
-    "mtime": 1777643761.6055903,
-    "seen": 1795452651.0135224,
-    "ast_hash": "8c5ad2957b3a3ad83653745456a1bc01",
+    "mtime": 1797144944.3923125,
+    "seen": 1797145073.4774196,
+    "ast_hash": "1da5cfaa06c5b0b7c063a8bbf2e121a5",
     "semantic_hash": ""
   },
   "modules/javelin-view-pebble/pom.xml": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "docs/modules/support.md": {
-    "mtime": 1796633203.1499698,
-    "seen": 1796633242.7157085,
-    "ast_hash": "0ac21292e9ec0c111cd72f3933510483",
+    "mtime": 1797144983.4089909,
+    "seen": 1797145073.4774861,
+    "ast_hash": "51499ad1cc1fabe2e45d01c379f273c5",
     "semantic_hash": ""
   },
   "docs/modules/view-pebble.md": {
@@ -3501,6 +3501,18 @@
     "mtime": 1797064009.7517083,
     "seen": 1797143434.4186506,
     "ast_hash": "5140073ad1f18879bd1384791668cb4a",
+    "semantic_hash": ""
+  },
+  "modules/javelin-support/src/main/java/io/javelin/support/Num.java": {
+    "mtime": 1797144924.4628448,
+    "seen": 1797145073.477407,
+    "ast_hash": "b2d1769c8d86a3a7d296e021da21e538",
+    "semantic_hash": ""
+  },
+  "modules/javelin-support/src/main/java/io/javelin/support/Page.java": {
+    "mtime": 1797144826.5075085,
+    "seen": 1797145073.4774094,
+    "ast_hash": "129b3cf5a3ca47f1549e2ef51aa3af53",
     "semantic_hash": ""
   }
 }

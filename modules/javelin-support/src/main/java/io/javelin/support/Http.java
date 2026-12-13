@@ -11,6 +11,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +25,7 @@ public final class Http {
     }
 
     public static Handle client() {
-        return new Handle(null, HttpClient.newHttpClient(), Map.of(), null, 1, null, null);
+        return new Handle(null, HttpClient.newHttpClient(), Map.of(), Map.of(), null, 1, null, null);
     }
 
     public static Handle of(String baseUrl) {
@@ -38,16 +40,21 @@ public final class Http {
         private final URI baseUrl;
         private final HttpClient client;
         private final Map<String, String> headers;
+        private final Map<String, List<String>> queryParams;
         private final Duration timeout;
         private final int maxAttempts;
         private final Duration backoff;
         private final CircuitBreaker breaker;
 
-        private Handle(URI baseUrl, HttpClient client, Map<String, String> headers, Duration timeout,
+        private Handle(URI baseUrl, HttpClient client, Map<String, String> headers,
+                Map<String, List<String>> queryParams, Duration timeout,
                 int maxAttempts, Duration backoff, CircuitBreaker breaker) {
             this.baseUrl = baseUrl;
             this.client = Objects.requireNonNull(client, "client");
             this.headers = Map.copyOf(headers);
+            Map<String, List<String>> query = new LinkedHashMap<>();
+            queryParams.forEach((name, values) -> query.put(name, List.copyOf(values)));
+            this.queryParams = Collections.unmodifiableMap(query);
             this.timeout = timeout;
             if (maxAttempts < 1) {
                 throw new IllegalArgumentException("maxAttempts must be at least 1");
@@ -62,11 +69,11 @@ public final class Http {
         }
 
         public Handle baseUrl(URI baseUrl) {
-            return new Handle(normalizeBaseUrl(baseUrl), client, headers, timeout, maxAttempts, backoff, breaker);
+            return new Handle(normalizeBaseUrl(baseUrl), client, headers, queryParams, timeout, maxAttempts, backoff, breaker);
         }
 
         public Handle timeout(Duration timeout) {
-            return new Handle(baseUrl, client, headers, Objects.requireNonNull(timeout, "timeout"),
+            return new Handle(baseUrl, client, headers, queryParams, Objects.requireNonNull(timeout, "timeout"),
                     maxAttempts, backoff, breaker);
         }
 
@@ -79,7 +86,7 @@ public final class Http {
             Objects.requireNonNull(connectTimeout, "connectTimeout");
             return new Handle(baseUrl,
                     HttpClient.newBuilder().connectTimeout(connectTimeout).build(),
-                    headers, timeout, maxAttempts, backoff, breaker);
+                    headers, queryParams, timeout, maxAttempts, backoff, breaker);
         }
 
         /**
@@ -92,7 +99,7 @@ public final class Http {
             if (backoff.isNegative()) {
                 throw new IllegalArgumentException("backoff must not be negative");
             }
-            return new Handle(baseUrl, client, headers, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, headers, queryParams, timeout, maxAttempts, backoff, breaker);
         }
 
         /**
@@ -100,7 +107,7 @@ public final class Http {
          * statuses count against the breaker; other results reset it.
          */
         public Handle circuitBreaker(CircuitBreaker breaker) {
-            return new Handle(baseUrl, client, headers, timeout, maxAttempts, backoff,
+            return new Handle(baseUrl, client, headers, queryParams, timeout, maxAttempts, backoff,
                     Objects.requireNonNull(breaker, "breaker"));
         }
 
@@ -109,7 +116,7 @@ public final class Http {
             Objects.requireNonNull(value, "value");
             Map<String, String> next = new LinkedHashMap<>(headers);
             next.put(name, value);
-            return new Handle(baseUrl, client, next, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker);
         }
 
         public Handle withHeaders(Map<String, String> values) {
@@ -120,7 +127,31 @@ public final class Http {
                     next.put(name, value);
                 }
             });
-            return new Handle(baseUrl, client, next, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker);
+        }
+
+        /**
+         * Appends an encoded query parameter to every request made by the
+         * returned handle. Repeat calls with the same name keep every value
+         * ({@code ?tag=a&tag=b}). Merges with any query already in the path.
+         */
+        public Handle query(String name, String value) {
+            Objects.requireNonNull(name, "name");
+            Objects.requireNonNull(value, "value");
+            Map<String, List<String>> next = copyQueryParams();
+            next.computeIfAbsent(name, ignored -> new ArrayList<>()).add(value);
+            return new Handle(baseUrl, client, headers, next, timeout, maxAttempts, backoff, breaker);
+        }
+
+        public Handle query(Map<String, String> params) {
+            Objects.requireNonNull(params, "params");
+            Handle handle = this;
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null) {
+                    handle = handle.query(entry.getKey(), entry.getValue());
+                }
+            }
+            return handle;
         }
 
         public Handle when(boolean condition, UnaryOperator<Handle> callback) {
@@ -258,13 +289,42 @@ public final class Http {
                 if (!uri.isAbsolute() && baseUrl == null) {
                     throw new IllegalStateException("baseUrl is required for relative request paths");
                 }
-                return uri;
+                return appendQuery(uri);
             }
             String base = baseUrl.toString();
             if (!base.endsWith("/") && !path.startsWith("/")) {
                 base += "/";
             }
-            return URI.create(base + path);
+            return appendQuery(URI.create(base + path));
+        }
+
+        private URI appendQuery(URI uri) {
+            if (queryParams.isEmpty()) {
+                return uri;
+            }
+            String text = uri.toString();
+            return URI.create(text + (text.contains("?") ? "&" : "?") + encodeQuery());
+        }
+
+        private Map<String, List<String>> copyQueryParams() {
+            Map<String, List<String>> copy = new LinkedHashMap<>();
+            queryParams.forEach((name, values) -> copy.put(name, new ArrayList<>(values)));
+            return copy;
+        }
+
+        private String encodeQuery() {
+            StringBuilder builder = new StringBuilder();
+            queryParams.forEach((name, values) -> {
+                for (String value : values) {
+                    if (!builder.isEmpty()) {
+                        builder.append('&');
+                    }
+                    builder.append(URLEncoder.encode(name, StandardCharsets.UTF_8));
+                    builder.append('=');
+                    builder.append(URLEncoder.encode(value, StandardCharsets.UTF_8));
+                }
+            });
+            return builder.toString();
         }
 
         private static URI normalizeBaseUrl(URI baseUrl) {

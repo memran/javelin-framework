@@ -192,6 +192,24 @@ public final class Collection<T> implements Iterable<T> {
         return new Collection<>(values.subList(count, values.size()));
     }
 
+    /**
+     * Returns the 1-based page slice: page 1 holds the first {@code perPage}
+     * items. Pages past the end return an empty collection.
+     */
+    public Collection<T> forPage(int page, int perPage) {
+        if (page < 1) {
+            throw new IllegalArgumentException("page must be at least 1");
+        }
+        if (perPage < 1) {
+            throw new IllegalArgumentException("perPage must be at least 1");
+        }
+        long offset = (long) (page - 1) * perPage;
+        if (offset >= values.size()) {
+            return empty();
+        }
+        return skip((int) offset).take(perPage);
+    }
+
     public Collection<T> concat(Collection<? extends T> other) {
         Objects.requireNonNull(other, "other");
         return concat(other.values);

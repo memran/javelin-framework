@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -208,6 +209,133 @@ final class SupportUtilitiesTest {
             assertEquals("hello", streamed.text());
             assertTrue(streamed.streamed());
             assertEquals(List.of("hel", "lo"), chunks);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void numSupportClampsAndParses() {
+        assertEquals(10, Num.clamp(15, 1, 10));
+        assertEquals(1, Num.clamp(-5, 1, 10));
+        assertEquals(5, Num.clamp(5, 1, 10));
+        assertEquals(10L, Num.clamp(99L, 1L, 10L));
+        assertEquals(2.5, Num.clamp(2.5, 0.0, 5.0));
+        assertEquals(5.0, Num.clamp(9.9, 0.0, 5.0));
+        assertThrows(IllegalArgumentException.class, () -> Num.clamp(1, 10, 1));
+
+        assertEquals(Optional.of(42), Num.parseInt("42"));
+        assertEquals(Optional.of(42), Num.parseInt("  42  "));
+        assertTrue(Num.parseInt("abc").isEmpty());
+        assertTrue(Num.parseInt("").isEmpty());
+        assertTrue(Num.parseInt(null).isEmpty());
+        assertEquals(7, Num.parseInt("abc", 7));
+        assertEquals(Optional.of(1234567890123L), Num.parseLong("1234567890123"));
+        assertTrue(Num.parseLong("12.5").isEmpty());
+        assertEquals(1L, Num.parseLong("nope", 1L));
+        assertEquals(Optional.of(2.5), Num.parseDouble("2.5"));
+        assertTrue(Num.parseDouble("NaN-ish").isEmpty());
+        assertEquals(0.5, Num.parseDouble("", 0.5));
+    }
+
+    @Test
+    void pageSupportPaginatesSlicesAndTotals() {
+        Collection<Integer> all = Collection.of(1, 2, 3, 4, 5);
+
+        assertEquals(List.of(1, 2), all.forPage(1, 2).values());
+        assertEquals(List.of(3, 4), all.forPage(2, 2).values());
+        assertEquals(List.of(5), all.forPage(3, 2).values());
+        assertTrue(all.forPage(4, 2).isEmpty());
+        assertEquals(List.of(1, 2, 3, 4, 5), all.forPage(1, 10).values());
+        assertThrows(IllegalArgumentException.class, () -> all.forPage(0, 2));
+        assertThrows(IllegalArgumentException.class, () -> all.forPage(1, 0));
+
+        Page<Integer> page = new Page<>(List.of(3, 4), 5, 2, 2);
+        assertEquals(3L, page.totalPages());
+        assertTrue(page.hasMore());
+        assertTrue(page.hasPrevious());
+        assertEquals(2L, page.offset());
+        assertEquals(List.of(3, 4), page.items());
+
+        assertEquals(0L, Page.empty(1, 10).totalPages());
+        assertFalse(Page.empty(1, 10).hasMore());
+        assertFalse(new Page<>(List.of(1), 1, 1, 10).hasMore());
+        assertThrows(IllegalArgumentException.class, () -> new Page<>(List.of(1), 5, 0, 10));
+        assertThrows(IllegalArgumentException.class, () -> new Page<>(List.of(1), -1, 1, 10));
+    }
+
+    @Test
+    void validationSupportCoversNewRules() {
+        Input input = Input.from(Map.of(
+                "website", "https://example.com/docs?q=1",
+                "bad_url", "notaurl",
+                "token", "550e8400-e29b-41d4-a716-446655440000",
+                "birthdate", "2000-05-01",
+                "password", "secret123",
+                "password_confirmation", "secret123",
+                "email", "taken@example.com"));
+
+        Validation valid = Validation.of(input)
+                .url("website")
+                .uuid("token")
+                .date("birthdate")
+                .before("birthdate", LocalDate.of(2020, 1, 1))
+                .after("birthdate", LocalDate.of(1990, 1, 1))
+                .confirmed("password")
+                .unique("email", value -> false);
+        assertTrue(valid.errors().isEmpty());
+
+        Validation invalid = Validation.of(input)
+                .url("bad_url")
+                .uuid("website")
+                .date("website")
+                .before("birthdate", LocalDate.of(1990, 1, 1))
+                .after("birthdate", LocalDate.of(2020, 1, 1))
+                .confirmed("email")
+                .unique("email", value -> true);
+        assertEquals(4, invalid.errors().size());
+        assertEquals(7, invalid.errors().values().stream().mapToInt(List::size).sum());
+        assertTrue(invalid.errors().get("email").contains("has already been taken"));
+        assertTrue(invalid.errors().get("birthdate").size() == 2);
+
+        Validation missing = Validation.of(Input.empty())
+                .url("website")
+                .date("birthdate")
+                .confirmed("password")
+                .unique("email", value -> false);
+        assertTrue(missing.errors().containsKey("website"));
+        assertTrue(missing.errors().containsKey("birthdate"));
+        assertTrue(missing.errors().containsKey("password"));
+        assertTrue(missing.errors().containsKey("email"));
+        assertThrows(IllegalArgumentException.class, missing::validate);
+    }
+
+    @Test
+    void httpSupportEncodesQueryParams() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/search", exchange -> respond(exchange, 200,
+                exchange.getRequestURI().getRawQuery() == null ? "" : exchange.getRequestURI().getRawQuery(),
+                "text/plain; charset=utf-8"));
+        server.start();
+
+        try {
+            String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+            Http.Response single = Http.of(baseUrl)
+                    .query("q", "hello world")
+                    .query("tag", "a")
+                    .query("tag", "b")
+                    .get("/search");
+            assertEquals(200, single.status());
+            assertEquals("q=hello+world&tag=a&tag=b", single.bodyText());
+
+            Http.Response merged = Http.of(baseUrl)
+                    .query(Map.of("page", "2"))
+                    .get("/search?sort=asc");
+            assertEquals("sort=asc&page=2", merged.bodyText());
+
+            // The base handle keeps no query state: configuration is immutable.
+            Http.Response plain = Http.of(baseUrl).get("/search");
+            assertEquals("", plain.bodyText());
         } finally {
             server.stop(0);
         }
