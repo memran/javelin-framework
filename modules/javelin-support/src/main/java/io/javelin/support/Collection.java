@@ -2,6 +2,7 @@ package io.javelin.support;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -15,6 +16,7 @@ import java.util.Iterator;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Consumer;
+import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -226,6 +228,27 @@ public final class Collection<T> implements Iterable<T> {
         return new Collection<>(merged);
     }
 
+    /**
+     * Combines this collection with another element-wise, stopping at the
+     * shorter one: {@code [1, 2].zip(["a", "b", "c"], ...)} pairs two items.
+     */
+    public <U, R> Collection<R> zip(Collection<? extends U> other, BiFunction<? super T, ? super U, ? extends R> combiner) {
+        Objects.requireNonNull(other, "other");
+        return zip(other.values, combiner);
+    }
+
+    public <U, R> Collection<R> zip(java.util.Collection<? extends U> other, BiFunction<? super T, ? super U, ? extends R> combiner) {
+        Objects.requireNonNull(other, "other");
+        Objects.requireNonNull(combiner, "combiner");
+        int size = Math.min(values.size(), other.size());
+        List<R> zipped = new ArrayList<>(size);
+        Iterator<? extends U> right = other.iterator();
+        for (int index = 0; index < size; index++) {
+            zipped.add(combiner.apply(values.get(index), right.next()));
+        }
+        return new Collection<>(zipped);
+    }
+
     public Collection<T> sort(Comparator<? super T> comparator) {
         Objects.requireNonNull(comparator, "comparator");
         if (values.size() <= 1) {
@@ -304,6 +327,33 @@ public final class Collection<T> implements Iterable<T> {
 
     public double sum() {
         return sum(value -> requireNumber(value, "sum").doubleValue());
+    }
+
+    /**
+     * Exact decimal total: {@code [0.1, 0.2]} sums to {@code 0.3}, where the
+     * double {@code sum} gives {@code 0.30000000000000004}. Null mapped
+     * values are skipped; empty collections total {@link BigDecimal#ZERO}.
+     */
+    public BigDecimal sumBigDecimal(Function<? super T, BigDecimal> mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        BigDecimal total = BigDecimal.ZERO;
+        for (T value : values) {
+            BigDecimal amount = mapper.apply(value);
+            if (amount != null) {
+                total = total.add(amount);
+            }
+        }
+        return total;
+    }
+
+    public BigDecimal sumBigDecimal() {
+        BigDecimal total = BigDecimal.ZERO;
+        for (T value : values) {
+            if (value != null) {
+                total = total.add(requireDecimal(value, "sumBigDecimal"));
+            }
+        }
+        return total;
     }
 
     public OptionalDouble average(ToDoubleFunction<? super T> mapper) {
@@ -454,6 +504,14 @@ public final class Collection<T> implements Iterable<T> {
             throw new IllegalStateException("Cannot compute " + operation + " on value of type " + actual);
         }
         return number;
+    }
+
+    private static BigDecimal requireDecimal(Object value, String operation) {
+        if (!(value instanceof BigDecimal decimal)) {
+            String actual = value == null ? "null" : value.getClass().getName();
+            throw new IllegalStateException("Cannot compute " + operation + " on value of type " + actual);
+        }
+        return decimal;
     }
 
     @SuppressWarnings("unchecked")

@@ -8,6 +8,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -423,6 +425,74 @@ final class SupportUtilitiesTest {
         assertEquals(List.of("world"), tokens);
         assertEquals("world", fake.chat("again").text());
         assertThrows(IllegalArgumentException.class, () -> Ai.fake(List.of()));
+    }
+
+    @Test
+    void retryCallsUntilSuccessHonorsPredicateAndArgs() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        String result = Retry.call(3, Duration.ZERO, () -> {
+            if (attempts.incrementAndGet() < 3) {
+                throw new IllegalStateException("flaky");
+            }
+            return "ok";
+        });
+
+        assertEquals("ok", result);
+        assertEquals(3, attempts.get());
+
+        AtomicInteger guarded = new AtomicInteger();
+        assertThrows(IllegalArgumentException.class, () -> Retry.call(3, Duration.ZERO,
+                exception -> exception instanceof IllegalStateException,
+                () -> {
+                    guarded.incrementAndGet();
+                    throw new IllegalArgumentException("fatal");
+                }));
+        assertEquals(1, guarded.get());
+
+        AtomicInteger exhausted = new AtomicInteger();
+        IllegalStateException failure = assertThrows(IllegalStateException.class, () -> Retry.call(2, Duration.ZERO,
+                () -> {
+                    exhausted.incrementAndGet();
+                    throw new IllegalStateException("down");
+                }));
+        assertEquals("down", failure.getMessage());
+        assertEquals(2, exhausted.get());
+
+        AtomicInteger ran = new AtomicInteger();
+        Retry.run(2, Duration.ZERO, ran::incrementAndGet);
+        assertEquals(1, ran.get());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> Retry.call(0, Duration.ZERO, () -> "nope"));
+        assertThrows(IllegalArgumentException.class,
+                () -> Retry.call(2, Duration.ofMillis(-1), () -> "nope"));
+    }
+
+    @Test
+    void collectionZipPairsAndSumsDecimals() {
+        Collection<String> pairs = Collection.of(1, 2, 3)
+                .zip(List.of("a", "b"), (number, letter) -> number + letter);
+
+        assertEquals(List.of("1a", "2b"), pairs.values());
+
+        Collection<String> empty = Collection.<Integer>empty()
+                .zip(Collection.of("a"), (number, letter) -> number + letter);
+        assertTrue(empty.isEmpty());
+
+        assertThrows(NullPointerException.class,
+                () -> Collection.of(1).zip(List.of("a"), null));
+
+        Collection<BigDecimal> amounts = Collection.of(
+                new BigDecimal("0.10"),
+                new BigDecimal("0.20"));
+
+        assertEquals(new BigDecimal("0.30"), amounts.sumBigDecimal());
+        assertEquals(new BigDecimal("0.30"),
+                Collection.of("0.10", "0.20").sumBigDecimal(BigDecimal::new));
+        assertEquals(BigDecimal.ZERO, Collection.empty().sumBigDecimal());
+        assertEquals(new BigDecimal("0.10"),
+                Collection.of(new BigDecimal("0.10"), null).sumBigDecimal());
+        assertThrows(IllegalStateException.class, () -> Collection.of("x").sumBigDecimal());
     }
 
     private static String decodeForm(String body) {        return java.util.Arrays.stream(body.split("&"))

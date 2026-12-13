@@ -2,7 +2,7 @@
 
 Artifact: `io.github.memran:javelin-support`
 
-`javelin-support` provides small, strict helper facades for common collection, pagination, number, string, array, file, image, HTTP client, AI client, object, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
+`javelin-support` provides small, strict helper facades for common collection, pagination, number, retry, string, array, file, image, HTTP client, AI client, object, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
 
 ## Collection
 
@@ -63,6 +63,14 @@ Collection<String> sortedBy = Collection.of("aaa", "a", "bb")
 Collection<Integer> merged = Collection.of(1, 2).concat(Collection.of(3, 4)); // [1, 2, 3, 4]
 ```
 
+### Zipping
+
+```java
+Collection<String> pairs = Collection.of(1, 2, 3)
+    .zip(List.of("a", "b"), (number, letter) -> number + letter);
+// ["1a", "2b"] — stops at the shorter collection
+```
+
 ### Reduction
 
 ```java
@@ -80,6 +88,11 @@ String joined = Collection.of("a", "b", "c").join(", "); // "a, b, c"
 
 Integer reduced = nums.reduce(0, (acc, n) -> acc + n); // 15
 Optional<Integer> reduced2 = nums.reduce((a, b) -> a + b); // Optional[15]
+
+// Exact decimal totals (0.1 + 0.2 == 0.3, where double sum drifts):
+BigDecimal exact = Collection.of(new BigDecimal("0.10"), new BigDecimal("0.20")).sumBigDecimal();
+BigDecimal mapped = Collection.of("0.10", "0.20").sumBigDecimal(BigDecimal::new);
+BigDecimal zero = Collection.empty().sumBigDecimal(); // BigDecimal.ZERO
 ```
 
 ### Plucking and grouping
@@ -747,6 +760,26 @@ Num.parseInt("abc", 7);   // 7 (fallback)
 Num.parseLong("1234567890123"); // Optional[1234567890123]
 Num.parseLong("12.5");          // Optional.empty()
 Num.parseDouble("2.5");         // Optional[2.5]
+```
+
+## Retry
+
+Retries flaky operations with a constant backoff. For HTTP calls prefer `Http.Handle.retry(...)`, which also understands retryable statuses and circuit breakers; use this for everything else (queue handlers, file imports, ad-hoc remote calls).
+
+```java
+// Succeeds on the third attempt; throws the last failure when attempts run out.
+String result = Retry.call(3, Duration.ofMillis(200), () -> remote.fetch());
+
+// Retry only matching failures; anything else rethrows immediately.
+String result = Retry.call(3, Duration.ofMillis(200),
+    e -> e instanceof IOException,
+    () -> remote.fetch());
+
+// Void operations:
+Retry.run(3, Duration.ofMillis(200), () -> importer.run());
+
+// Interrupts are never retried: the thread flag is restored and the
+// InterruptedException propagates as-is.
 ```
 
 ## Obj
