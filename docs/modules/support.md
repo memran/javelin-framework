@@ -2,7 +2,7 @@
 
 Artifact: `io.github.memran:javelin-support`
 
-`javelin-support` provides small, strict helper facades for common collection, pagination, number, retry, string, array, file, image, HTTP client, AI client, object, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
+`javelin-support` provides small, strict helper facades for common collection, pagination, number, retry, string, array, csv, file, image, HTTP client, AI client, object, validation, HTML, and security tasks. All helpers are stateless and JDK-only.
 
 ## Collection
 
@@ -475,6 +475,28 @@ List<String> listChunk = Arr.chunk(List.of("a", "b", "c", "d"), 2);
 // [["a", "b"], ["c", "d"]]
 ```
 
+## Csv
+
+Strict RFC-4180 parsing and rendering: quoted fields, escaped quotes (`""`), commas and line breaks inside quotes, CRLF or LF endings. Malformed input throws instead of guessing. Blank lines parse as a single empty field — filter them when importing user files.
+
+```java
+List<List<String>> rows = Csv.parse("name,age\r\nAlice,30\n\"Bob \"\"B\"\"\",25");
+// [["name", "age"], ["Alice", "30"], ["Bob \"B\"", "25"]]
+
+// First row as headers; short rows get "" for missing columns,
+// extra values and duplicate headers throw (usually a misaligned file):
+List<Map<String, String>> users = Csv.parseWithHeader("email,age\nann@x.io,30\n");
+// [{email=ann@x.io, age=30}]
+
+List<List<String>> fromFile = Csv.read(Path.of("import/users.csv"));
+List<Map<String, String>> mapped = Csv.readWithHeader(Path.of("import/users.csv"));
+
+// Rendering (LF endings, trailing newline, null renders as empty):
+String out = Csv.render(List.of(List.of("email", "note"), List.of("a@x.io", "says \"hi\"")));
+Csv.write(Path.of("export/users.csv"), rows); // creates parent dirs
+// Round-trips: Csv.parse(Csv.render(rows)) returns the input (nulls as "").
+```
+
 ## File
 
 File system utilities.
@@ -531,14 +553,32 @@ handle.isImage();      // boolean
 handle.path();         // Path
 handle.width();        // int
 handle.height();       // int
-handle.format();       // String ("JPEG", "PNG", ...)
+handle.format();       // String ("jpeg", "png", ...)
 handle.info();         // Optional<Image.Info>
 handle.dimensions();   // Image.Dimensions
 handle.read();         // BufferedImage
+handle.resize(300, 200); // BufferedImage, exact dimensions
+handle.thumbnail(Path.of("thumb.png"), 300, 300); // aspect-fit thumbnail file
 
 Image.Handle checked = Image.of(imagePath)
     .when(isProduction, img -> img /* validate dimensions */)
     .unless(isProduction, img -> img /* skip check in dev */);
+```
+
+### Resizing and thumbnails
+
+```java
+// Exact dimensions, bicubic interpolation (pure Java2D, works headless):
+BufferedImage scaled = Image.resize(Image.read(imagePath), 300, 200);
+
+// Aspect-preserving fit inside a box; never upscales small images:
+Image.Dimensions fitted = Image.fit(new Image.Dimensions(800, 400), 300, 300);
+// Dimensions[width=300, height=150]
+
+// Read, fit and write in one call. The format comes from the target
+// extension ("thumb.webp"); an extensionless target writes PNG:
+Path thumb = Image.thumbnail(imagePath, Path.of("thumb.png"), 300, 300);
+Image.write(scaled, Path.of("exact.jpg"));
 ```
 
 ## Http

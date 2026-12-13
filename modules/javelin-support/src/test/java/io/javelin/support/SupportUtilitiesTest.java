@@ -495,6 +495,76 @@ final class SupportUtilitiesTest {
         assertThrows(IllegalStateException.class, () -> Collection.of("x").sumBigDecimal());
     }
 
+    @Test
+    void csvParsesRendersAndReadsHeadersStrictly() throws Exception {
+        assertEquals(List.of(), Csv.parse(""));
+
+        List<List<String>> rows = Csv.parse("name,age,city\r\nAlice,30,\"New, York\"\n\"Bob \"\"B\"\"\",25,Paris\n");
+        assertEquals(List.of("name", "age", "city"), rows.get(0));
+        assertEquals(List.of("Alice", "30", "New, York"), rows.get(1));
+        assertEquals(List.of("Bob \"B\"", "25", "Paris"), rows.get(2));
+
+        List<List<String>> multiline = Csv.parse("a,\"line one\nline two\",c");
+        assertEquals(List.of(List.of("a", "line one\nline two", "c")), multiline);
+
+        assertThrows(IllegalArgumentException.class, () -> Csv.parse("a,\"unterminated"));
+        assertThrows(IllegalArgumentException.class, () -> Csv.parse("ab\"cd,ef"));
+
+        String rendered = Csv.render(Arrays.asList(
+                List.of("name", "note"),
+                List.of("Alice", "says \"hi\", twice"),
+                Arrays.asList("Bob", null)));
+        assertEquals("name,note\nAlice,\"says \"\"hi\"\", twice\"\nBob,\n", rendered);
+        assertEquals(List.of(List.of("name", "note"), List.of("Alice", "says \"hi\", twice"), List.of("Bob", "")),
+                Csv.parse(rendered));
+
+        Path file = Files.createTempDirectory("javelin-csv").resolve("nested").resolve("data.csv");
+        Csv.write(file, List.of(List.of("email", "age"), List.of("a@x.io", "30")));
+        assertEquals(List.of(List.of("email", "age"), List.of("a@x.io", "30")), Csv.read(file));
+
+        List<Map<String, String>> mapped = Csv.readWithHeader(file);
+        assertEquals(List.of(Map.of("email", "a@x.io", "age", "30")), mapped);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> Csv.parseWithHeader("a,a\n1,2"));
+        assertThrows(IllegalArgumentException.class,
+                () -> Csv.parseWithHeader("a\n1,2"));
+        assertEquals(List.of(Map.of("a", "1", "b", "")), Csv.parseWithHeader("a,b\n1"));
+        assertEquals(List.of(), Csv.parseWithHeader(""));
+    }
+
+    @Test
+    void imageResizeScalesWritesAndThumbnails() throws Exception {
+        Path root = Files.createTempDirectory("javelin-image");
+        Path source = root.resolve("source.png");
+        BufferedImage original = new BufferedImage(8, 4, BufferedImage.TYPE_INT_RGB);
+        ImageIO.write(original, "png", source.toFile());
+
+        BufferedImage scaled = Image.resize(original, 4, 2);
+        assertEquals(4, scaled.getWidth());
+        assertEquals(2, scaled.getHeight());
+        assertThrows(IllegalArgumentException.class, () -> Image.resize(original, 0, 2));
+
+        assertEquals(new Image.Dimensions(3, 1), Image.fit(new Image.Dimensions(8, 4), 3, 3));
+        assertEquals(new Image.Dimensions(2, 2), Image.fit(new Image.Dimensions(2, 2), 10, 10));
+        assertThrows(IllegalArgumentException.class, () -> Image.fit(new Image.Dimensions(2, 2), 0, 10));
+
+        Path thumb = root.resolve("out").resolve("thumb.png");
+        assertEquals(thumb, Image.thumbnail(source, thumb, 3, 3));
+        Image.Dimensions written = Image.dimensions(thumb);
+        assertEquals(new Image.Dimensions(3, 1), written);
+
+        Path direct = root.resolve("exact.jpg");
+        Image.write(scaled, direct);
+        assertEquals("jpeg", Image.info(direct).orElseThrow().format());
+        assertThrows(IllegalArgumentException.class, () -> Image.thumbnail(root.resolve("missing.png"), root.resolve("t.png"), 3, 3));
+
+        assertEquals(4, Image.of(source).resize(4, 2).getWidth());
+        Path second = root.resolve("out2").resolve("t.png");
+        assertEquals(second, Image.of(source).thumbnail(second, 3, 3));
+        assertEquals(new Image.Dimensions(3, 1), Image.dimensions(second));
+    }
+
     private static String decodeForm(String body) {        return java.util.Arrays.stream(body.split("&"))
                 .map(part -> part.split("=", 2))
                 .map(pair -> pair.length == 2
