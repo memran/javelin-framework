@@ -34,34 +34,30 @@ jobs:
           set -euo pipefail
           pip install markdown
           # Every v* tag becomes a pinned snapshot at docs/<tag>/; main becomes
-          # docs/next/; the newest tag is also mirrored at docs/ (latest stable).
+          # docs/next/. The newest tag is also built a second time straight
+          # into docs/ (latest stable) so its relative links are root-correct.
+          build_one() { # src out version ref canonical-prefix
+            python scripts/build-docs-site.py \
+              --src "$1" --out "$2" \
+              --version "$3" --source-ref "$4" \
+              --canonical-prefix "$5" --no-sitemap
+          }
           TAGS="$(git tag --list 'v*' | sort -V)"
           mkdir -p /tmp/dsrc
           for TAG in $TAGS; do
             rm -rf "/tmp/dsrc/$TAG"
             mkdir -p "/tmp/dsrc/$TAG"
             git archive "$TAG" docs | tar -x -C "/tmp/dsrc/$TAG"
-            python scripts/build-docs-site.py \
-              --src "/tmp/dsrc/$TAG/docs" \
-              --out "site/docs/$TAG" \
-              --version "$TAG" \
-              --source-ref "$TAG" \
-              --canonical-prefix "docs/$TAG" \
-              --no-sitemap
+            build_one "/tmp/dsrc/$TAG/docs" "site/docs/$TAG" "$TAG" "$TAG" "docs/$TAG"
           done
-          python scripts/build-docs-site.py \
-            --out site/docs/next \
-            --version next \
-            --source-ref main \
-            --canonical-prefix docs/next \
-            --no-sitemap
+          build_one docs site/docs/next next main docs/next
           LATEST="$(echo "$TAGS" | tail -n 1)"
           if [ -n "$LATEST" ]; then
-            cp -R "site/docs/$LATEST/." site/docs/
+            build_one "/tmp/dsrc/$LATEST/docs" site/docs "$LATEST" "$LATEST" "docs/$LATEST"
           else
-            LATEST="next"
+            build_one docs site/docs next main docs
           fi
-          python scripts/build-docs-site.py --finalize --docs-root site/docs --latest "$LATEST"
+          python scripts/build-docs-site.py --finalize --docs-root site/docs --latest "${LATEST:-next}"
       - name: Stage site
         shell: bash
         run: |

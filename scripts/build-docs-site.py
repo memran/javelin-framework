@@ -43,6 +43,8 @@ CANONICAL_PREFIX = "docs"
 # Filesystem root the --src tree was extracted from (repo root for local
 # builds, the temp dir for archived tags). Escape-links resolve against it.
 SRC_TREE_ROOT = ROOT
+# Levels OUT sits below site/ (1 for site/docs, 2 for site/docs/v1.1).
+EXTRA_DEPTH = 1
 
 # Reading order for the Guides group; anything else sorts alphabetically.
 GUIDE_ORDER = [
@@ -281,13 +283,16 @@ def main():
     if args.finalize:
         finalize(args.docs_root.resolve(), args.latest)
         return
-    global DOCS, OUT, VERSION_LABEL, SOURCE_REF, CANONICAL_PREFIX, SRC_TREE_ROOT
+    global DOCS, OUT, VERSION_LABEL, SOURCE_REF, CANONICAL_PREFIX, SRC_TREE_ROOT, EXTRA_DEPTH
     DOCS = args.src.resolve()
     OUT = args.out.resolve()
     VERSION_LABEL = args.version
     SOURCE_REF = args.source_ref
     CANONICAL_PREFIX = args.canonical_prefix
     SRC_TREE_ROOT = DOCS.parent
+    # How many levels OUT sits below site/: 1 for site/docs, 2 for
+    # site/docs/v1.1. Relative asset/home links must climb that many extra.
+    EXTRA_DEPTH = len(OUT.relative_to(SITE).parts)
     build_site(emit_sitemap=not args.no_sitemap)
 
 
@@ -339,12 +344,22 @@ def build_site(emit_sitemap):
     print(f"docs site [{VERSION_LABEL}]: {len(pages)} pages -> {OUT}")
 
 
+def up_prefix(levels):
+    """Relative prefix climbing `levels` directories, or ./ at zero."""
+    return "./" if levels <= 0 else "/".join([".."] * levels) + "/"
+
+
 def render_page(source, rel, pages, current, canonical=None):
     depth = len(rel.parts) - 1
-    assets = "/".join([".."] * (depth + 1)) + "/assets"
-    home = "/".join([".."] * (depth + 1)) + "/"
-    docs_root = "/".join([".."] * depth) + "/" if depth else "./"
-    versions_rel = "versions.json" if depth == 0 else "/".join([".."] * depth) + "/versions.json"
+    # Pages under a version dir (site/docs/v1.1/...) sit EXTRA_DEPTH - 1
+    # levels deeper than the classic site/docs layout.
+    up = depth + EXTRA_DEPTH
+    assets = "/".join([".."] * up) + "/assets"
+    home = "/".join([".."] * up) + "/"
+    # docs_root stays inside this build (the version's own index), while
+    # versions.json is shared at the global docs root.
+    docs_root = "./" if depth == 0 else up_prefix(depth)
+    versions_rel = "versions.json" if up - 1 <= 0 else "/".join([".."] * (up - 1)) + "/versions.json"
     return PAGE_TEMPLATE.format(
         title=html.escape(title_of(source, rel.stem)),
         base=BASE_URL,
@@ -387,16 +402,18 @@ def write_group_indexes(pages):
         )
         body = f"<h1>Modules</h1>\n<p>One page per Javelin module: public API with usage examples.</p>\n<ul>\n{items}\n</ul>"
         index_rel = pathlib.Path("modules/index.html")
+        # Group indexes sit at depth 1 inside OUT; assets climb past OUT too.
+        up = 1 + EXTRA_DEPTH
         (OUT / index_rel).write_text(
             PAGE_TEMPLATE.format(
                 title="Modules",
                 base=BASE_URL,
                 page=f"{CANONICAL_PREFIX}/modules/",
-                assets="../../assets",
-                home="../../",
+                assets="/".join([".."] * up) + "/assets",
+                home="/".join([".."] * up) + "/",
                 docs_root="../",
                 version=html.escape(VERSION_LABEL),
-                versions_rel="../versions.json",
+                versions_rel="/".join([".."] * (up - 1)) + "/versions.json",
                 sidebar=sidebar(pages, index_rel, 1),
                 crumb='<a href="../index.html">Docs</a> / Modules',
                 body=body,
