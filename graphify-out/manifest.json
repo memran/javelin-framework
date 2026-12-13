@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "docs/tutorials/README.md": {
-    "mtime": 1797145184.8777218,
-    "seen": 1797145211.8634186,
-    "ast_hash": "b39bed73defd61c18e20784d0605523f",
+    "mtime": 1797150262.993461,
+    "seen": 1797150293.669313,
+    "ast_hash": "6f2e057813bbb2a27b0e76dc2fdfa255",
     "semantic_hash": ""
   },
   "docs/tutorials/secure-web-app.md": {
@@ -3216,9 +3216,9 @@
     "semantic_hash": ""
   },
   "scripts/build-docs-site.py": {
-    "mtime": 1797149748.0491793,
-    "seen": 1797149800.1712842,
-    "ast_hash": "27ac09b712aec232864fc9e3374b3e5c",
+    "mtime": 1797150277.9578094,
+    "seen": 1797150293.6692553,
+    "ast_hash": "d2e1bf7af6d606b8391463ece7b619ae",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/RowMapper.java": {
@@ -3525,6 +3525,12 @@
     "mtime": 1797148771.6382544,
     "seen": 1797148938.2958703,
     "ast_hash": "b8e7cf19efee1351073fb05640f76549",
+    "semantic_hash": ""
+  },
+  "docs/tutorials/ai-chatbot.md": {
+    "mtime": 1797150253.969867,
+    "seen": 1797150293.6693149,
+    "ast_hash": "86daf47c1c85c5e9119e69e8bd415176",
     "semantic_hash": ""
   }
 }

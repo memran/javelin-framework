@@ -10,6 +10,7 @@ Step-by-step guides for building with Javelin:
 - [Sending mail](mail.md) — templates, attachments, SMTP transports and queued delivery.
 - [Testing your app](testing.md) — unit tests, in-process route tests, container wiring and pre-ship checks.
 - [AI integration](ai-integration.md) — agents, CLI AI helpers, the chat client and MCP tools.
+- [AI chatbot](ai-chatbot.md) — browser chatbot on any OpenAI-compatible API: history, sessions and tests.
 - [Distributing providers](provider-distribution.md) — manifests, generators, install and diagnostics.
 - [Production deployment](production-deployment.md) — observability, validation, service packaging and benchmarking.
 

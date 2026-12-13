@@ -292,7 +292,11 @@ def main():
     SRC_TREE_ROOT = DOCS.parent
     # How many levels OUT sits below site/: 1 for site/docs, 2 for
     # site/docs/v1.1. Relative asset/home links must climb that many extra.
-    EXTRA_DEPTH = len(OUT.relative_to(SITE).parts)
+    # Out-of-tree preview dirs fall back to the classic layout.
+    try:
+        EXTRA_DEPTH = len(OUT.relative_to(SITE).parts)
+    except ValueError:
+        EXTRA_DEPTH = 1
     build_site(emit_sitemap=not args.no_sitemap)
 
 
