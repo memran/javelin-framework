@@ -341,8 +341,91 @@ final class SupportUtilitiesTest {
         }
     }
 
-    private static String decodeForm(String body) {
-        return java.util.Arrays.stream(body.split("&"))
+    @Test
+    void pageMapTransformsItemsKeepingTotals() {
+        Page<Integer> page = new Page<>(List.of(1, 2), 5, 1, 2);
+
+        Page<String> mapped = page.map(n -> "n:" + n);
+
+        assertEquals(List.of("n:1", "n:2"), mapped.items());
+        assertEquals(5, mapped.total());
+        assertEquals(1, mapped.page());
+        assertEquals(2, mapped.perPage());
+        assertEquals(3L, mapped.totalPages());
+    }
+
+    @Test
+    void strRandomProducesAlphanumericOfLength() {
+        String code = Str.random(16);
+
+        assertEquals(16, code.length());
+        assertTrue(code.matches("[A-Za-z0-9]+"));
+        assertEquals("", Str.random(0));
+        assertThrows(IllegalArgumentException.class, () -> Str.random(-1));
+    }
+
+    @Test
+    void dateExtrasCoverInstantPatternsAndDaysBetween() {
+        assertNotNull(Date.nowInstant());
+        assertTrue(Date.parseInstant("2024-01-15T10:30:00Z").isPresent());
+        assertTrue(Date.parseInstant("not-a-date").isEmpty());
+        assertEquals("2024-01-15T10:30:00Z",
+                Date.format(java.time.Instant.parse("2024-01-15T10:30:00Z")));
+
+        assertEquals(Optional.of(LocalDate.of(2024, 1, 15)), Date.parseDate("15/01/2024", "dd/MM/yyyy"));
+        assertTrue(Date.parseDate("2024-01-15", "dd/MM/yyyy").isEmpty());
+        assertEquals("15/01/2024", Date.format(LocalDate.of(2024, 1, 15), "dd/MM/yyyy"));
+        assertEquals(Optional.of(LocalDateTime.of(2024, 1, 15, 10, 30)),
+                Date.parseDateTime("15-01-2024 10:30", "dd-MM-yyyy HH:mm"));
+
+        assertEquals(9, Date.daysBetween(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 10)));
+        assertEquals(0, Date.daysBetween(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 1)));
+        assertThrows(NullPointerException.class, () -> Date.daysBetween(null, LocalDate.of(2024, 1, 10)));
+    }
+
+    @Test
+    void inputReadsLongAndDecimalValues() {
+        Input input = Input.from(Map.of("count", "42", "price", "19.99", "junk", "abc"));
+
+        assertEquals(Optional.of(42L), input.longValue("count"));
+        assertEquals(42L, input.longValue("count", 0L));
+        assertTrue(input.longValue("junk").isEmpty());
+        assertEquals(7L, input.longValue("missing", 7L));
+        assertEquals(Optional.of(19.99), input.decimal("price"));
+        assertEquals(19.99, input.decimal("price", 0.0));
+        assertTrue(input.decimal("junk").isEmpty());
+        assertEquals(1.5, input.decimal("missing", 1.5));
+    }
+
+    @Test
+    void httpFakeServesScriptedResponses() {
+        Http.Response first = new Http.Response(200, Map.of(), "one".getBytes(StandardCharsets.UTF_8));
+        Http.Response second = new Http.Response(201, Map.of(), "two".getBytes(StandardCharsets.UTF_8));
+
+        Http.Handle fake = Http.fake(List.of(first, second));
+
+        assertEquals("one", fake.get("/anything").bodyText());
+        assertEquals(201, fake.query("q", "x").postText("/other", "body").status());
+        assertEquals("two", fake.get("/again").bodyText());
+        assertThrows(IllegalArgumentException.class, () -> Http.fake(List.of()));
+    }
+
+    @Test
+    void aiFakeRepliesWithoutNetwork() {
+        Ai.Handle fake = Ai.fake(List.of("hello", "world"));
+
+        assertEquals("hello", fake.chat("hi").text());
+        List<String> tokens = new ArrayList<>();
+        Ai.Reply streamed = fake.stream("hi", tokens::add);
+
+        assertTrue(streamed.streamed());
+        assertEquals("world", streamed.text());
+        assertEquals(List.of("world"), tokens);
+        assertEquals("world", fake.chat("again").text());
+        assertThrows(IllegalArgumentException.class, () -> Ai.fake(List.of()));
+    }
+
+    private static String decodeForm(String body) {        return java.util.Arrays.stream(body.split("&"))
                 .map(part -> part.split("=", 2))
                 .map(pair -> pair.length == 2
                         ? URLDecoder.decode(pair[0], StandardCharsets.UTF_8) + "=" + URLDecoder.decode(pair[1], StandardCharsets.UTF_8)

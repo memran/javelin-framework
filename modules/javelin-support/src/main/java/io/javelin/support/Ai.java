@@ -15,13 +15,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public final class Ai {
@@ -31,7 +34,7 @@ public final class Ai {
     }
 
     public static Handle client() {
-        return new Handle(HttpClient.newHttpClient(), null, Map.of(), null, "/v1/chat/completions", null, null, null, null);
+        return new Handle(HttpClient.newHttpClient(), null, Map.of(), null, "/v1/chat/completions", null, null, null, null, null);
     }
 
     public static Handle of(String baseUrl) {
@@ -40,6 +43,33 @@ public final class Ai {
 
     public static Handle of(URI baseUrl) {
         return client().baseUrl(baseUrl);
+    }
+
+    /**
+     * Returns a handle that serves canned replies without touching the network,
+     * for unit tests. Replies are served in order; once exhausted, the last
+     * one repeats. Streaming delivers the whole reply as a single token.
+     */
+    public static Handle fake(String reply) {
+        return fake(List.of(reply));
+    }
+
+    public static Handle fake(List<String> replies) {
+        Objects.requireNonNull(replies, "replies");
+        if (replies.isEmpty()) {
+            throw new IllegalArgumentException("replies must not be empty");
+        }
+        ArrayDeque<String> remaining = new ArrayDeque<>(replies);
+        AtomicReference<String> last = new AtomicReference<>(replies.getLast());
+        Supplier<String> script = () -> {
+            String next = remaining.poll();
+            if (next != null) {
+                last.set(next);
+            }
+            return last.get();
+        };
+        return new Handle(HttpClient.newHttpClient(), null, Map.of(), null, "/v1/chat/completions",
+                null, null, null, null, script);
     }
 
     public static Handle from(Path configFile) {
@@ -98,8 +128,9 @@ public final class Ai {
         private final String model;
         private final String system;
         private final Double temperature;
+        private final Supplier<String> fake;
 
-        private Handle(HttpClient client, URI baseUrl, Map<String, String> headers, Duration timeout, String chatPath, String provider, String model, String system, Double temperature) {
+        private Handle(HttpClient client, URI baseUrl, Map<String, String> headers, Duration timeout, String chatPath, String provider, String model, String system, Double temperature, Supplier<String> fake) {
             this.client = Objects.requireNonNull(client, "client");
             this.baseUrl = baseUrl;
             this.headers = Map.copyOf(headers);
@@ -109,6 +140,7 @@ public final class Ai {
             this.model = model;
             this.system = system;
             this.temperature = temperature;
+            this.fake = fake;
         }
 
         public Handle baseUrl(String baseUrl) {
@@ -116,40 +148,40 @@ public final class Ai {
         }
 
         public Handle baseUrl(URI baseUrl) {
-            return new Handle(client, normalizeBaseUrl(baseUrl), headers, timeout, chatPath, provider, model, system, temperature);
+            return new Handle(client, normalizeBaseUrl(baseUrl), headers, timeout, chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle chatPath(String chatPath) {
             Objects.requireNonNull(chatPath, "chatPath");
-            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature);
+            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle provider(String provider) {
-            return new Handle(client, baseUrl, headers, timeout, chatPath, normalize(provider), model, system, temperature);
+            return new Handle(client, baseUrl, headers, timeout, chatPath, normalize(provider), model, system, temperature, fake);
         }
 
         public Handle model(String model) {
-            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, normalize(model), system, temperature);
+            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, normalize(model), system, temperature, fake);
         }
 
         public Handle system(String system) {
-            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, normalize(system), temperature);
+            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, normalize(system), temperature, fake);
         }
 
         public Handle apiKey(String apiKey) {
             String normalized = normalize(apiKey);
             if (normalized == null) {
-                return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature);
+                return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature, fake);
             }
             return withHeader("Authorization", "Bearer " + normalized);
         }
 
         public Handle temperature(double temperature) {
-            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature);
+            return new Handle(client, baseUrl, headers, timeout, chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle timeout(Duration timeout) {
-            return new Handle(client, baseUrl, headers, Objects.requireNonNull(timeout, "timeout"), chatPath, provider, model, system, temperature);
+            return new Handle(client, baseUrl, headers, Objects.requireNonNull(timeout, "timeout"), chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle withHeader(String name, String value) {
@@ -157,7 +189,7 @@ public final class Ai {
             Objects.requireNonNull(value, "value");
             Map<String, String> next = new LinkedHashMap<>(headers);
             next.put(name, value);
-            return new Handle(client, baseUrl, next, timeout, chatPath, provider, model, system, temperature);
+            return new Handle(client, baseUrl, next, timeout, chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle withHeaders(Map<String, String> values) {
@@ -168,7 +200,7 @@ public final class Ai {
                     next.put(name, value);
                 }
             });
-            return new Handle(client, baseUrl, next, timeout, chatPath, provider, model, system, temperature);
+            return new Handle(client, baseUrl, next, timeout, chatPath, provider, model, system, temperature, fake);
         }
 
         public Handle when(boolean condition, UnaryOperator<Handle> callback) {
@@ -214,6 +246,13 @@ public final class Ai {
             Objects.requireNonNull(messages, "messages");
             if (messages.isEmpty()) {
                 throw new IllegalArgumentException("messages must not be empty");
+            }
+            if (fake != null) {
+                String text = fake.get();
+                if (stream && onToken != null) {
+                    onToken.accept(text);
+                }
+                return new Reply(provider, model, text, text, stream);
             }
             ensureConfigured();
             List<Map<String, Object>> payloadMessages = new ArrayList<>();

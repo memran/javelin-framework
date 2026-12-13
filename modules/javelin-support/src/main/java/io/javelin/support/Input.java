@@ -94,6 +94,22 @@ public final class Input {
         return integer(key).orElse(fallback);
     }
 
+    public Optional<Long> longValue(String key) {
+        return raw(key).flatMap(Num::parseLong);
+    }
+
+    public long longValue(String key, long fallback) {
+        return longValue(key).orElse(fallback);
+    }
+
+    public Optional<Double> decimal(String key) {
+        return raw(key).flatMap(Num::parseDouble);
+    }
+
+    public double decimal(String key, double fallback) {
+        return decimal(key).orElse(fallback);
+    }
+
     public Optional<Boolean> bool(String key) {
         return raw(key)
                 .map(Str::trimToNull)

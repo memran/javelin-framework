@@ -13,11 +13,14 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public final class Http {
@@ -25,7 +28,34 @@ public final class Http {
     }
 
     public static Handle client() {
-        return new Handle(null, HttpClient.newHttpClient(), Map.of(), Map.of(), null, 1, null, null);
+        return new Handle(null, HttpClient.newHttpClient(), Map.of(), Map.of(), null, 1, null, null, null);
+    }
+
+    /**
+     * Returns a handle that serves canned responses without touching the
+     * network, for unit tests. Responses are served in order; once exhausted,
+     * the last one repeats. Query, headers, retry and circuit-breaker
+     * configuration is accepted but ignored by the fake.
+     */
+    public static Handle fake(Response response) {
+        return fake(List.of(response));
+    }
+
+    public static Handle fake(List<Response> responses) {
+        Objects.requireNonNull(responses, "responses");
+        if (responses.isEmpty()) {
+            throw new IllegalArgumentException("responses must not be empty");
+        }
+        ArrayDeque<Response> remaining = new ArrayDeque<>(responses);
+        AtomicReference<Response> last = new AtomicReference<>(responses.getLast());
+        Supplier<Response> script = () -> {
+            Response next = remaining.poll();
+            if (next != null) {
+                last.set(next);
+            }
+            return last.get();
+        };
+        return new Handle(null, HttpClient.newHttpClient(), Map.of(), Map.of(), null, 1, null, null, script);
     }
 
     public static Handle of(String baseUrl) {
@@ -45,10 +75,11 @@ public final class Http {
         private final int maxAttempts;
         private final Duration backoff;
         private final CircuitBreaker breaker;
+        private final Supplier<Response> fake;
 
         private Handle(URI baseUrl, HttpClient client, Map<String, String> headers,
                 Map<String, List<String>> queryParams, Duration timeout,
-                int maxAttempts, Duration backoff, CircuitBreaker breaker) {
+                int maxAttempts, Duration backoff, CircuitBreaker breaker, Supplier<Response> fake) {
             this.baseUrl = baseUrl;
             this.client = Objects.requireNonNull(client, "client");
             this.headers = Map.copyOf(headers);
@@ -62,6 +93,7 @@ public final class Http {
             this.maxAttempts = maxAttempts;
             this.backoff = backoff;
             this.breaker = breaker;
+            this.fake = fake;
         }
 
         public Handle baseUrl(String baseUrl) {
@@ -69,12 +101,12 @@ public final class Http {
         }
 
         public Handle baseUrl(URI baseUrl) {
-            return new Handle(normalizeBaseUrl(baseUrl), client, headers, queryParams, timeout, maxAttempts, backoff, breaker);
+            return new Handle(normalizeBaseUrl(baseUrl), client, headers, queryParams, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         public Handle timeout(Duration timeout) {
             return new Handle(baseUrl, client, headers, queryParams, Objects.requireNonNull(timeout, "timeout"),
-                    maxAttempts, backoff, breaker);
+                    maxAttempts, backoff, breaker, fake);
         }
 
         /**
@@ -86,7 +118,7 @@ public final class Http {
             Objects.requireNonNull(connectTimeout, "connectTimeout");
             return new Handle(baseUrl,
                     HttpClient.newBuilder().connectTimeout(connectTimeout).build(),
-                    headers, queryParams, timeout, maxAttempts, backoff, breaker);
+                    headers, queryParams, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         /**
@@ -99,7 +131,7 @@ public final class Http {
             if (backoff.isNegative()) {
                 throw new IllegalArgumentException("backoff must not be negative");
             }
-            return new Handle(baseUrl, client, headers, queryParams, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, headers, queryParams, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         /**
@@ -108,7 +140,7 @@ public final class Http {
          */
         public Handle circuitBreaker(CircuitBreaker breaker) {
             return new Handle(baseUrl, client, headers, queryParams, timeout, maxAttempts, backoff,
-                    Objects.requireNonNull(breaker, "breaker"));
+                    Objects.requireNonNull(breaker, "breaker"), fake);
         }
 
         public Handle withHeader(String name, String value) {
@@ -116,7 +148,7 @@ public final class Http {
             Objects.requireNonNull(value, "value");
             Map<String, String> next = new LinkedHashMap<>(headers);
             next.put(name, value);
-            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         public Handle withHeaders(Map<String, String> values) {
@@ -127,7 +159,7 @@ public final class Http {
                     next.put(name, value);
                 }
             });
-            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, next, queryParams, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         /**
@@ -140,7 +172,7 @@ public final class Http {
             Objects.requireNonNull(value, "value");
             Map<String, List<String>> next = copyQueryParams();
             next.computeIfAbsent(name, ignored -> new ArrayList<>()).add(value);
-            return new Handle(baseUrl, client, headers, next, timeout, maxAttempts, backoff, breaker);
+            return new Handle(baseUrl, client, headers, next, timeout, maxAttempts, backoff, breaker, fake);
         }
 
         public Handle query(Map<String, String> params) {
@@ -214,6 +246,9 @@ public final class Http {
         public Response send(String method, String path, String body, String contentType) {
             Objects.requireNonNull(method, "method");
             Objects.requireNonNull(path, "path");
+            if (fake != null) {
+                return fake.get();
+            }
             if (breaker != null && !breaker.allowCall()) {
                 throw new IllegalStateException("Circuit is open for " + resolve(path).getHost());
             }

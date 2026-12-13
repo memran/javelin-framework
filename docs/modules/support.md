@@ -202,6 +202,9 @@ page.offset();      // 2 — feed straight into .offset(page.offset())
 
 Page<String> empty = Page.empty(1, 10); // zero-result page
 
+// Map items (entities to DTOs) while keeping the totals:
+Page<Integer> lengths = page.map(String::length); // items [1, 1], total still 5
+
 // In-memory slicing (1-based pages; past the end returns empty):
 Collection<String> slice = Collection.of("a", "b", "c", "d", "e").forPage(2, 2);
 // ["c", "d"]
@@ -246,6 +249,10 @@ Collection<String> tags = input.array("tags"); // Collection["java", "clojure", 
 // Typed:
 Optional<Integer> age = input.integer("age");
 int age = input.integer("age", 0);
+Optional<Long> count = input.longValue("count");
+long count = input.longValue("count", 0L);
+Optional<Double> price = input.decimal("price");
+double price = input.decimal("price", 0.0);
 Optional<Boolean> active = input.bool("active");
 boolean active = input.bool("active", false);
 ```
@@ -424,6 +431,9 @@ Str.toCamelCase("user_name");       // "userName"
 Str.capitalize("hello");            // "Hello"
 Str.repeat("ab", 3);                // "ababab"
 
+Str.random(16); // e.g. "k7QaZ9mP2xRtY4wWs" — [A-Za-z0-9], for non-secret identifiers
+// For tokens that guard access, use Security.randomToken instead (Base64URL).
+
 Str.mask("alice@example.com", 2, 4, '*');
 // "al***********.com" — first 2 and last 4 chars kept, 11 chars masked
 // when prefix + suffix >= length, the original value is returned unchanged
@@ -583,6 +593,16 @@ Http.Handle resilient = Http.of("https://api.example.com")
     .timeout(Duration.ofSeconds(10))       // per-attempt bound
     .retry(3, Duration.ofMillis(200))      // IO failures + 408/429/502/503/504
     .circuitBreaker(new CircuitBreaker(5, Duration.ofSeconds(30)));
+
+// Unit tests: scripted fakes, no network. Responses serve in order;
+// once exhausted, the last one repeats. Query and headers are
+// accepted but ignored by the fake.
+Http.Handle fake = Http.fake(List.of(
+    new Http.Response(200, Map.of(), "one".getBytes()),
+    new Http.Response(201, Map.of(), "two".getBytes())));
+fake.get("/anything").bodyText(); // "one"
+fake.get("/anything").bodyText(); // "two"
+fake.get("/anything").bodyText(); // "two" (repeats)
 ```
 
 - `retry(maxAttempts, backoff)` retries IO failures and statuses `408/429/502/503/504` with a constant backoff; other statuses return immediately. The default is a single attempt, so existing callers are unaffected.
@@ -651,6 +671,18 @@ reply.streamed(); // true
 Ai.Reply streamed = ai.stream(messages, System.out::print);
 ```
 
+### Unit tests
+
+```java
+// Scripted fakes, no network: replies serve in order, then the last repeats.
+// Streaming delivers the reply as a single token.
+Ai.Handle fake = Ai.fake(List.of("hello", "world"));
+
+fake.chat("hi").text();              // "hello"
+fake.stream("hi", System.out::print) // prints "world", streamed() is true
+    .text();                         // "world"
+```
+
 ### Conditional configuration
 
 ```java
@@ -668,10 +700,14 @@ Date utility methods (all UTC-based).
 ```java
 LocalDate today = Date.today();
 LocalDateTime now = Date.now();
+Instant instant = Date.nowInstant();
 
 // Parsing
 Optional<LocalDate> parsed = Date.parseDate("2024-01-15");
+Optional<LocalDate> eu = Date.parseDate("15/01/2024", "dd/MM/yyyy");
 Optional<LocalDateTime> parsedDt = Date.parseDateTime("2024-01-15T10:30:00");
+Optional<LocalDateTime> euDt = Date.parseDateTime("15-01-2024 10:30", "dd-MM-yyyy HH:mm");
+Optional<Instant> parsedInstant = Date.parseInstant("2024-01-15T10:30:00Z");
 
 LocalDate required = Date.requireDate("2024-01-15", "Invalid date");
 LocalDateTime requiredDt = Date.requireDateTime("2024-01-15T10:30:00", "Invalid datetime");
@@ -679,6 +715,8 @@ LocalDateTime requiredDt = Date.requireDateTime("2024-01-15T10:30:00", "Invalid 
 // Formatting
 String formatted = Date.format(LocalDate.now());       // "2024-01-15"
 String formattedDt = Date.format(LocalDateTime.now()); // "2024-01-15T10:30:00"
+String iso = Date.format(instant);                     // "2024-01-15T10:30:00Z"
+String euFmt = Date.format(LocalDate.of(2024, 1, 15), "dd/MM/yyyy"); // "15/01/2024"
 
 // Manipulation
 LocalDate later = Date.addDays(today, 7);
@@ -687,6 +725,7 @@ LocalDate earlier = Date.subtractDays(today, 3);
 // Comparison
 boolean past = Date.isPast(today.minusDays(1));   // true
 boolean future = Date.isFuture(today.plusDays(1)); // true
+long days = Date.daysBetween(today, today.plusDays(10)); // 10
 ```
 
 ## Num

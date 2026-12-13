@@ -1,10 +1,14 @@
 package io.javelin.support;
 
+import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Objects;
 
 public final class Str {
+    private static final String ALPHANUMERIC =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
     private Str() {
     }
 
@@ -83,6 +87,23 @@ public final class Str {
             throw new IllegalArgumentException("count must be greater than or equal to zero");
         }
         return value.repeat(count);
+    }
+
+    /**
+     * Returns a random {@code [A-Za-z0-9]} string of the given length, for
+     * example invite codes and non-secret identifiers. For tokens that guard
+     * access, use {@link Security#randomToken(int)} instead.
+     */
+    public static String random(int length) {
+        if (length < 0) {
+            throw new IllegalArgumentException("length must be greater than or equal to zero");
+        }
+        SecureRandom random = new SecureRandom();
+        StringBuilder result = new StringBuilder(length);
+        for (int index = 0; index < length; index++) {
+            result.append(ALPHANUMERIC.charAt(random.nextInt(ALPHANUMERIC.length())));
+        }
+        return result.toString();
     }
 
     public static String mask(String value, int visiblePrefix, int visibleSuffix, char maskChar) {

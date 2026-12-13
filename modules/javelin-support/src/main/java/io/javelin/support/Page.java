@@ -1,7 +1,9 @@
 package io.javelin.support;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * A single page of results: the items on this page plus the totals needed to
@@ -26,6 +28,19 @@ public record Page<T>(List<T> items, long total, int page, int perPage) {
 
     public static <T> Page<T> empty(int page, int perPage) {
         return new Page<>(List.of(), 0, page, perPage);
+    }
+
+    /**
+     * Transforms the items (for example entities to DTOs) while keeping the
+     * pagination metadata untouched.
+     */
+    public <R> Page<R> map(Function<? super T, ? extends R> mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        List<R> mapped = new ArrayList<>(items.size());
+        for (T item : items) {
+            mapped.add(mapper.apply(item));
+        }
+        return new Page<>(mapped, total, page, perPage);
     }
 
     public long totalPages() {
