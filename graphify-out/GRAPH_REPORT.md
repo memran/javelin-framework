@@ -1,17 +1,17 @@
-# Graph Report - javelin-framework  (2026-12-07)
+# Graph Report - javelin-framework  (2026-12-13)
 
 ## Corpus Check
-- 574 files · ~157,231 words
+- 577 files · ~153,468 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 81 file(s) not represented in the graph (top: .stub 57, (none) 11, .xml 3)
 
 ## Summary
-- 5943 nodes · 15076 edges · 340 communities (196 shown, 144 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 2162 edges (avg confidence: 0.87)
+- 5961 nodes · 15080 edges · 328 communities (199 shown, 129 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 2155 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `533ccfc8`
+- Built from commit: `177c14f8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,33 +27,33 @@
 - StaticAssetResolver
 - .from
 - path
-- Override
+- Middleware
 - Override
 - Model
-- ServiceProvider
+- .send
 - CLI Reference
 - Date
 - MemoryApiTokenStore
-- GenerateCommandSupport
+- MakeMigrationCommand.java
 - ProviderRegistry
 - .imageSupportDetectsAndReadsImageMetadata
-- .handle
+- MemorySession
 - Validation
 - NettyHttpServer
 - io.javelin.core.ServiceProvider
 - MigrationRunner
-- Application.java
+- .run
 - JdkHttpServerIntegrationTest
-- CapturingQueue
+- MultipartData
 - Support Module
 - DefaultValidator
-- .withAttribute
+- .handle
 - Input
 - app.yaml
-- XFileDisk
+- StorageServiceProvider
 - Container
 - Console Module
-- BcryptStrategy
+- PasswordHashStrategy
 - docker-app.yaml
 - with
 - Javelin Framework
@@ -62,7 +62,7 @@
 - .text
 - Route
 - Override
-- Javelin.java
+- Application
 - MemoryIdempotencyStore
 - HealthRegistry
 - JobQueue
@@ -75,7 +75,7 @@
 - .resolve
 - Response
 - ValidationRule
-- jobs
+- UploadedFile
 - caddy
 - package.json
 - with
@@ -94,11 +94,11 @@
 - HtmlResponse
 - Quick Start
 - build-docs-site.py
-- com.fasterxml.jackson.databind.ObjectMapper
+- JsonMapper
 - .stringify
 - YamlConfig
 - Env
-- MultipartData
+- Request
 - ApplicationTest
 - NettyHttpServer
 - WorkspaceStarterRule
@@ -109,50 +109,51 @@
 - JdbcQueryBuilder
 - Config
 - JsonLogEncoder
-- .handle
+- XFileDisk
 - io.javelin.core.Application
 - install.sh script
 - install.ps1
 - ScheduledTask
-- Security Module
+- .handle
 - Slf4jLogger
 - steps
 - Config
 - with
 - NatsQueue.java
-- Provider Loader Module
+- EventDispatcher
+- .output
 - CaffeineCache
-- .run
-- Tracer
+- InMemoryQueue
+- OpenTelemetryTracerTest.java
 - Installation Guide
-- Application
+- .boot
 - db
 - SupportUtilitiesTest
 - dev.mjs
-- .measure
+- .ok
 - depends_on
 - healthcheck
 - RetryPolicy
-- TestConfig
+- Tracer
 - JdbcDatabase
 - services
-- Javelin CLI
+- CommandRegistry
 - app
 - nats
 - valkey
 - Architecture
 - .lookup
 - ScheduleSpec
-- locale
+- Docker Tutorial
 - .sustainsLoopbackThroughputThroughTheJdkAdapter
-- .metricsResponse
+- AppProfile
 - MailComposer
 - TestConfig
 - TaskDefinition
 - Handle
 - .Handle
 - RabbitMqQueue
-- .header
+- .handle
 - primary
 - worker
 - build.sh script
@@ -168,7 +169,7 @@
 - org.junit.jupiter.api.Test
 - DefaultValidator
 - queue
-- JwtTokenResolverTest
+- .login
 - .manager
 - Deployment Module
 - ValkeyCache
@@ -177,26 +178,25 @@
 - log
 - Logger
 - ContainerTest
+- SensitiveDataRedactor
 - .handle
-- RecordingLogger
 - GraalvmConfigGenerator
 - tutorials/README.md
-- MailMessage
-- Production Performance Tuning
+- DeveloperWorkflowTest
+- Cache
 - database
 - Obj
 - Override
 - Override
 - session
-- path
 - Arr
 - NettyHttpServerIntegrationTest
 - File
 - security
-- Core Module
+- Database
 - SqlTimer
 - TestMailTransport
-- Mail Module
+- StubSession
 - security
 - list
 - cache
@@ -206,12 +206,12 @@
 - Cache Valkey Module
 - io.javelin.core.Env
 - scheduler
-- ConsoleKernel
+- .handle
 - scheduler
 - CronExpression
 - Config
-- CapturingQueue
-- PasswordHashStrategy
+- io.javelin.core.queue.Job
+- InMemoryFileRecorder
 - SystemdUnit
 - .rollbackCommandReplaysYamlDownStatements
 - JdbcDatabaseServiceProvider
@@ -219,141 +219,136 @@
 - otel-collector
 - StubSession
 - MailManager
-- ProviderInstallCommand
+- CliOutputTest
 - Session
-- DatabaseExecutionHistory
+- com.fasterxml.jackson.databind.ObjectMapper
 - .instance
 - .application
-- WorkspaceAgeRule
+- inputs
 - MigrateCommand
 - AdultAgeRule
-- native
-- steps
+- CorePerformanceRegressionTest
+- .handle
 - .register
 - Config
-- VersionCommand
+- UpdateCommand
 - io.javelin.core.Request
 - errors
 - PrometheusText
-- Sending mail
+- Mail Module
 - mail
 - mail
 - PebbleViewExtensions
+- Storage Module
 - AI Commands
-- env
+- with
 - .database
 - observability
 - MailMessage
-- templates
+- maven-release.yml
 - session
-- on
+- ConfigurableExceptionHandler
 - CommandContext
 - Deployment
 - provider
-- Full Worked Example
+- Build a secure web app and API
 - io.github.memran:javelin-bom
 - io.github.memran:javelin-parent
 - cors
 - errors
 - observability
-- Files and caching
-- ProviderRegistryTest
+- env
+- .typedCacheAccessConvertsJsonBackToTheRequestedType
 - Distributing providers
-- ProviderVersion
+- Observability Module
 - .load
 - server
 - Database JDBC Module
 - ModuleManager
 - need_command
 - JacksonJsonServiceProvider.java
-- HttpServerAdapter
+- HttpServerDriverProvider.java
 - InMemorySchedulerLock
 - JdkHttpServer
 - ProductionValidator
-- ConsoleOutput
+- steps
 - Agent Guide
 - .resolve
 - Exception Module
-- Console Command Lifecycle
-- ProviderListCommand
+- Database Queue Module
+- include_dependencies
 - Production deployment
-- Json.java
-- StubSession
-- DbIdentifiers
+- map
+- .handle
+- .select
 - HTTP Common Module
 - migrate — Run pending migrations
-- Operator
-- JavelinVersion
+- modules
+- publish
 - .increment
 - MemoryRateLimitStore
 - Using Kotlin in your app
 - TestConfig
 - TestConfig
 - Config
-- Javelin Docs
+- application-flow.md
 - InMemoryCache
-- .handle
+- Json.java
 - Docker Compose
-- ModuleCatalog
-- .run
+- DefaultJsonMapper
+- NoopTracer
 - Config
-- .tryLock
+- CloseableResource
 - Reliable background jobs
 - AdultAgeRule
-- EventServiceProvider
+- Scheduling and events
 - Config Module
-- LimitedInputStream
-- Pbdkdf2Strategy
-- ValidationRuleRegistry
-- SchedulerLock
+- Status
 - Testing your app
-- .read
-- .shutdown
-- .selectsTheSameConstructorWhenSeveralHaveTheSameArity
-- Queue NATS Module
+- Scheduler Module
 - NoopLogger
-- .composerViewAndQueueDispatch
-- Generator Helpers
 - CircularA
-- FileErrorPageResolver
-- DemoScheduleJob
 
 ## God Nodes (most connected - your core abstractions)
 1. `Application` - 84 edges
 2. `Response` - 82 edges
 3. `Request` - 81 edges
 4. `Collection` - 63 edges
-5. `CommandContext` - 54 edges
-6. `Router` - 54 edges
-7. `ServiceProvider` - 54 edges
-8. `Database` - 51 edges
-9. `JobQueue` - 44 edges
-10. `Config` - 44 edges
+5. `Router` - 56 edges
+6. `CommandContext` - 54 edges
+7. `Database` - 52 edges
+8. `ServiceProvider` - 52 edges
+9. `Config` - 44 edges
+10. `CLI Reference` - 44 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Router` --references--> `Router`  [INFERRED]
-  docs/modules/core.md → modules/javelin-core/src/main/java/io/javelin/core/Router.java
-- `Routes` --references--> `Router`  [INFERRED]
-  docs/modules/core.md → modules/javelin-core/src/main/java/io/javelin/core/Router.java
-- `ProviderLoader` --references--> `ProviderLoader`  [INFERRED]
-  docs/modules/core.md → modules/javelin-core/src/main/java/io/javelin/core/ProviderLoader.java
-- `Notes` --references--> `ServiceProvider`  [INFERRED]
-  docs/modules/core.md → modules/javelin-core/src/main/java/io/javelin/core/ServiceProvider.java
+- `Architecture Intent` --references--> `ServiceProvider`  [INFERRED]
+  agents.md → modules/javelin-core/src/main/java/io/javelin/core/ServiceProvider.java
+- `Command dispatch` --references--> `HttpServerAdapter`  [INFERRED]
+  docs/application-flow.md → modules/javelin-core/src/main/java/io/javelin/core/HttpServerAdapter.java
 - `TemplateEngine` --references--> `TemplateEngine`  [INFERRED]
   docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/cli/generator/TemplateEngine.java
+- `ConsoleServiceProvider` --references--> `ConsoleServiceProvider`  [INFERRED]
+  docs/modules/console.md → modules/javelin-console/src/main/java/io/javelin/console/ConsoleServiceProvider.java
+- `Trusted proxy configuration` --references--> `JdkHttpServiceProvider`  [INFERRED]
+  docs/deployment.md → modules/javelin-http-jdk/src/main/java/io/javelin/http/jdk/JdkHttpServiceProvider.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (340 total, 144 thin omitted)
+## Communities (328 total, 129 thin omitted)
 
 ### Community 0 - "ServiceProvider"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (8): ProviderSorter, ProviderSorterTest, CycleA, CycleB, FirstProvider, NeedsFirstProvider, SecondProvider, ThirdProvider
 
 ### Community 2 - "Disk"
-Cohesion: 0.10
-Nodes (5): Disk, StorageManager, StoredFile, Storage, StorageTest
+Cohesion: 0.11
+Nodes (5): Disk, DownloadPolicy, StorageManager, StoredFile, Storage
+
+### Community 4 - "Override"
+Cohesion: 0.15
+Nodes (4): Config, Env, RecordingDatabase, RecordingQueryBuilder
 
 ### Community 5 - "McpServer"
 Cohesion: 0.10
@@ -368,88 +363,88 @@ Cohesion: 0.06
 Nodes (4): Collection, Group, Keyed, Partition
 
 ### Community 13 - "org.junit.jupiter.api.Test"
-Cohesion: 0.09
-Nodes (9): HtmlResponse, JsonResponse, RedirectResponse, Response, Response instance methods, Response static factories, DefaultExceptionHandlerTest, ResponseTest, StaticAssetResolverTest, CorsAndCsrfTest (+1 more)
+Cohesion: 0.10
+Nodes (8): HtmlResponse, JsonResponse, RedirectResponse, Response, Response instance methods, Response static factories, DefaultExceptionHandlerTest, ResponseTest, ValidationErrorsTest, StaticAssetResolverTest
 
 ### Community 15 - "StaticAssetResolver"
-Cohesion: 0.18
-Nodes (5): HttpAdapterConfig, StaticAssetResolver, ByteRange, EtagEntry, StaticCachePolicy
+Cohesion: 0.21
+Nodes (4): StaticAssetResolver, ByteRange, EtagEntry, StaticCachePolicy
 
 ### Community 17 - ".from"
-Cohesion: 0.18
+Cohesion: 0.22
 Nodes (3): LoggingConfig, LoggingConfigTest, MapConfig
 
 ### Community 18 - "path"
 Cohesion: 0.04
-Nodes (20): BenchCommand, ConfigCacheCommand, DeployNativeConfigCommand, DeployServiceCommand, DeployValidateCommand, DevCommand, DockerCommand, DoctorCommand (+12 more)
+Nodes (20): BenchCommand, ConfigCacheCommand, DeployNativeConfigCommand, DeployValidateCommand, DevCommand, DockerCommand, DoctorCommand, LogsCommand (+12 more)
+
+### Community 21 - "Middleware"
+Cohesion: 0.09
+Nodes (13): Layer 0 — Foundation, Layer 1 — Contracts, Layer 2 — Adapters, Layer 3 — Toolchain, Layer 4 — Aggregator, Module Dependency Graph, Bearer authentication and authorization, Middleware (+5 more)
 
 ### Community 22 - "Override"
 Cohesion: 0.15
 Nodes (4): DatabaseRateLimitStoreTest, FakeDatabase, FakeQueryBuilder, MutableClock
 
 ### Community 24 - "Model"
-Cohesion: 0.06
-Nodes (14): Behavior, Configuration, Database Queue Module, Programmatic use, Database, Model, ModelTest, CastedArticle (+6 more)
+Cohesion: 0.09
+Nodes (10): Model overridable methods, IdempotencyMiddleware, IdempotencyStore, Database, Model, ModelTest, CastedArticle, RecordingDatabase (+2 more)
 
-### Community 25 - "ServiceProvider"
-Cohesion: 0.11
-Nodes (13): Checklist for new modules, Module type matrix, Pattern Reference, Phase 1: `register(Application app)`, Phase 2: `boot(Application app)`, Standard service provider template, The ServiceProvider Contract, ConfigServiceProvider (+5 more)
+### Community 25 - ".send"
+Cohesion: 0.13
+Nodes (4): 3. Browser login with CSRF, What happens on a bad CSRF token, Message, Reply
 
 ### Community 26 - "CLI Reference"
 Cohesion: 0.05
-Nodes (42): bench — Small HTTP load test, build — Package the application, cache:clear — Clear framework cache files, CLI Reference, Command summary, Config, config:cache — Cache configuration, deploy:native-config — Generate GraalVM metadata (+34 more)
+Nodes (43): bench — Small HTTP load test, build — Package the application, cache:clear — Clear framework cache files, CLI Reference, Command summary, Config, config:cache — Cache configuration, deploy:native-config — Generate GraalVM metadata (+35 more)
 
 ### Community 28 - "MemoryApiTokenStore"
 Cohesion: 0.09
 Nodes (8): ApiTokenResolver, ApiTokenStore, CreatedToken, MemoryApiTokenStore, Entry, Parsed, MemoryApiTokenStoreTest, MutableClock
 
-### Community 29 - "GenerateCommandSupport"
-Cohesion: 0.06
-Nodes (9): AiGenerateModuleCommand, GenerateCommandSupport, MakeControllerCommand, MakeJobCommand, MakeMiddlewareCommand, MakeModelCommand, MakeModuleCommand, MakeProviderCommand (+1 more)
+### Community 29 - "MakeMigrationCommand.java"
+Cohesion: 0.07
+Nodes (8): GenerateCommandSupport, MakeJobCommand, MakeMigrationCommand, MakeModuleCommand, MakeProviderCommand, FileGenerator, Names, TemplateEngine
+
+### Community 30 - "ProviderRegistry"
+Cohesion: 0.05
+Nodes (17): Configuration, Diagnostics, Distribution, Java API, Manifest, Provider Loader Module, Service provider, ProviderInstallCommand (+9 more)
 
 ### Community 31 - ".imageSupportDetectsAndReadsImageMetadata"
 Cohesion: 0.15
 Nodes (7): Example, Javelin Support, Public API, Image, Dimensions, Handle, Info
 
-### Community 34 - "NettyHttpServer"
-Cohesion: 0.17
-Nodes (3): ExceptionConfig, NettyHttpServer, UndertowHttpServer
-
 ### Community 35 - "io.javelin.core.ServiceProvider"
-Cohesion: 0.07
-Nodes (22): Secret providers, CSRF, Session authentication, CaffeineCacheServiceProvider, SecretsServiceProvider, ExceptionHandlerServiceProvider, HttpDriverConfig, StaticFallbackConfig (+14 more)
+Cohesion: 0.05
+Nodes (33): Cache, Cache Module, CacheServiceProvider, InMemoryCache, Notes, Transactional outbox, CORS, CSRF (+25 more)
 
 ### Community 36 - "MigrationRunner"
-Cohesion: 0.10
-Nodes (10): Backward compatibility, Database Migration Module, Dialects, MigrationRunner, MigrationDialect, MigrationDialects, MigrationRunner, MigrationFile (+2 more)
+Cohesion: 0.12
+Nodes (9): Backward compatibility, Database Migration Module, Dialects, MigrationRunner, MigrationDialect, MigrationRunner, MigrationFile, MigrationRecord (+1 more)
 
 ### Community 40 - "Support Module"
 Cohesion: 0.05
 Nodes (40): Ad-hoc rules, Ai, Arr, Collection, Conditional chaining and debugging, Conditional configuration, Converting to Map, Creating collections (+32 more)
 
 ### Community 41 - "DefaultValidator"
-Cohesion: 0.09
-Nodes (13): Notes, 1. Enable the providers, 2. Build and start the demo, 4. Validation and error rendering, 5. JWT for the API, 6. CORS preflight, 7. Secrets, Build a secure web app and API (+5 more)
-
-### Community 42 - ".withAttribute"
-Cohesion: 0.12
-Nodes (7): Bearer authentication and authorization, Middleware, RequiresAuthenticationMiddleware, CookieAndSessionContractTest, RequestAttributesTest, AuthorizationMiddlewareTest, SessionAuthMiddlewareTest
+Cohesion: 0.14
+Nodes (6): Notes, 7. Secrets, CompositeSecretProvider, FileSecretProvider, SecretProvider, SecretProviderTest
 
 ### Community 44 - "app.yaml"
 Cohesion: 0.14
 Nodes (13): app, env, name, javelin, starter, json, fail_on_unknown_properties, indent_output (+5 more)
 
-### Community 46 - "XFileDisk"
-Cohesion: 0.06
-Nodes (12): Configuration, File recorder, Safety, Service provider, Startup logging, Storage Module, InMemoryFileRecorder, StorageConfig (+4 more)
-
-### Community 48 - "Container"
-Cohesion: 0.16
-Nodes (3): Container, Binding, InstanceService
+### Community 46 - "StorageServiceProvider"
+Cohesion: 0.20
+Nodes (3): StorageConfig, DiskConfig, StorageServiceProvider
 
 ### Community 49 - "Console Module"
-Cohesion: 0.13
-Nodes (12): AbstractCommand, CLI Commands, CliException, Command, CommandContext, Console Module, ConsoleKernel (cli package), ConsoleOutput (+4 more)
+Cohesion: 0.11
+Nodes (16): AbstractCommand, CLI Commands, CliException, Command, CommandContext, Console Module, ConsoleKernel (cli package), ConsoleOutput (+8 more)
+
+### Community 50 - "PasswordHashStrategy"
+Cohesion: 0.11
+Nodes (6): Password hashing, BcryptStrategy, PasswordHasher, PasswordHashStrategy, Pbdkdf2Strategy, PasswordHashStrategyTest
 
 ### Community 51 - "docker-app.yaml"
 Cohesion: 0.11
@@ -460,40 +455,40 @@ Cohesion: 0.07
 Nodes (34): runs-on, steps, strategy, jobs, cli-e2e, native-cli, verify, os (+26 more)
 
 ### Community 53 - "Javelin Framework"
-Cohesion: 0.07
-Nodes (27): Architecture at a glance, Boot Flow, Build And Test, Built-in `bench` CLI and regression suite, Cache And Queues, CLI, Create a workspace, Database (+19 more)
+Cohesion: 0.22
+Nodes (9): Build and test, Documentation, Javelin Framework, License, Maven coordinates, Quick start, Releasing, Requirements (+1 more)
 
 ### Community 54 - "io.javelin.core.Config"
-Cohesion: 0.09
-Nodes (8): Service provider, CaffeineCacheConfig, Config, DatabaseConfig, Connection, DatabaseConfigTest, ValidationIssue, JacksonJsonConfig
+Cohesion: 0.08
+Nodes (10): Service provider, CaffeineCacheConfig, Config, DatabaseConfig, Connection, DatabaseConfigTest, ValidationIssue, ExceptionConfig (+2 more)
 
 ### Community 55 - "Application Flow"
-Cohesion: 0.18
-Nodes (11): Application Flow, Configuration Resolution, Container Resolution, Content Negotiation on 404, Error Handling, HTTP Request Lifecycle, HttpKernel Dispatch (Step 4 detailed), Lifecycle Diagram (Full) (+3 more)
+Cohesion: 0.25
+Nodes (8): Application Flow, Command dispatch, Design guarantees, HTTP request, Middleware, Read next, Routing, Shutdown
 
 ### Community 56 - ".text"
-Cohesion: 0.10
-Nodes (10): Router, ResolvedRoute, HttpKernelTest, RouterTest, CorePerformanceRegressionTest, DeepService, FactoryService, LeafService (+2 more)
+Cohesion: 0.14
+Nodes (4): Router, ResolvedRoute, HttpKernelTest, RouterTest
 
 ### Community 57 - "Route"
-Cohesion: 0.07
-Nodes (24): make:middleware — Generate middleware, Core interfaces you can implement, Example: Implementing `Cache` (javelin-cache), Implementing a Core Interface, Route, RouteHandler, Router, Routes (+16 more)
+Cohesion: 0.08
+Nodes (21): File Uploads, Request, Route, RouteHandler, Router, Routes, Routing, UploadedFile (+13 more)
 
 ### Community 58 - "Override"
-Cohesion: 0.20
-Nodes (3): MigrationRunnerTest, RecordingDatabase, RecordingQueryBuilder
+Cohesion: 0.13
+Nodes (4): TransactionCallback, MigrationRunnerTest, RecordingDatabase, RecordingQueryBuilder
 
-### Community 59 - "Javelin.java"
-Cohesion: 0.06
-Nodes (31): Main, Boot Sequence, Phase 1: Entry Point, Phase 2: Boot, Phase 3: Dispatch, System property overrides, Adding to the hardcoded provider list, Integrating with Starter (+23 more)
+### Community 59 - "Application"
+Cohesion: 0.04
+Nodes (42): Phase 1: `register(Application app)`, Phase 2: `boot(Application app)`, Registration order matters, The ServiceProvider Contract, JavelinConsole, Config, Core Module, DefaultExceptionHandler (+34 more)
 
 ### Community 60 - "MemoryIdempotencyStore"
 Cohesion: 0.12
 Nodes (11): IdempotencyMiddleware, IdempotencyStore, Lookup, Hit, InProgress, Miss, MemoryIdempotencyStore, Entry (+3 more)
 
 ### Community 61 - "HealthRegistry"
-Cohesion: 0.09
-Nodes (9): Health, HealthIndicator, HealthRegistry, MetricsRegistry, Observability, ObservabilityConfig, ObservabilityMiddleware, ObservabilityTest (+1 more)
+Cohesion: 0.07
+Nodes (10): Health, HealthIndicator, HealthRegistry, MetricsRegistry, ObservabilityConfig, ObservabilityMiddleware, RuntimeSnapshot, StartupProfile (+2 more)
 
 ### Community 62 - "JobQueue"
 Cohesion: 0.07
@@ -504,24 +499,28 @@ Cohesion: 0.12
 Nodes (15): driver, pebble, allow_override_core_operators, auto_escaping, cache, default_escaping_strategy, default_locale, greedy_match_method (+7 more)
 
 ### Community 65 - "Agent Notes"
-Cohesion: 0.13
-Nodes (14): Agent Notes, Architect Guidelines, Architecture Intent, Coding Principles, Current MVP Boundaries, Do, Do / Don’t, Don’t (+6 more)
+Cohesion: 0.22
+Nodes (8): Agent Notes, Architecture Intent, Commands, Docs and Generators, Next Useful Work, Releases, Stack, Tests
 
 ### Community 66 - ".write"
-Cohesion: 0.13
+Cohesion: 0.11
 Nodes (4): GeneratorSupport, MakeControllerCommand, MakeModelCommand, MakeProviderCommand
 
+### Community 67 - "ValidationRule"
+Cohesion: 0.22
+Nodes (3): ValidationRuleLoader, ValidationRule, ValidationRuleRegistry
+
 ### Community 70 - ".resolve"
-Cohesion: 0.16
-Nodes (4): ProxyAddressMatcher, ProxyNetwork, TrustedProxyResolver, TrustedProxyResolverTest
+Cohesion: 0.26
+Nodes (3): ProxyAddressMatcher, ProxyNetwork, TrustedProxyResolver
 
 ### Community 71 - "Response"
-Cohesion: 0.05
-Nodes (9): DefaultExceptionHandler, JsonResponse, Next, RedirectResponse, Response, SecurityResponses, RequestLoggingMiddlewareTest, RequestSizeLimitMiddleware (+1 more)
+Cohesion: 0.09
+Nodes (4): DefaultExceptionHandler, RedirectResponse, Response, LimitedInputStream
 
-### Community 73 - "jobs"
+### Community 72 - "ValidationRule"
 Cohesion: 0.15
-Nodes (14): jobs, publish-maven, release, verify, name, permissions, contents, needs (+6 more)
+Nodes (3): AbstractWorkspaceRule, WorkspaceAgeRule, ValidationRule
 
 ### Community 74 - "caddy"
 Cohesion: 0.29
@@ -536,88 +535,84 @@ Cohesion: 0.05
 Nodes (44): GH_REPO, GH_TOKEN, GPG_PASSPHRASE, GPG_PRIVATE_KEY, asset, os, version, jobs (+36 more)
 
 ### Community 77 - "Override"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (3): FakeDatabase, FakeQueryBuilder, MutableClock
 
+### Community 78 - "DatabaseQueue"
+Cohesion: 0.10
+Nodes (4): DatabaseQueue, DatabaseQueueTest, DatabaseExecutionHistory, DatabaseSchedulerLock
+
 ### Community 81 - "Module Authoring"
-Cohesion: 0.07
-Nodes (28): Adding Tests, Adding the module to the parent POM, `bind(A, B)` — reusable factory, Binding Strategies, Config-Driven Modules, Config-List Provider Loading, Creating a New Interface, Creating your own facade (+20 more)
+Cohesion: 0.05
+Nodes (44): 1. Create the directory structure, 2. pom.xml, 3. Interface, 4. Implementation, 5. Service provider, 6. Optional middleware, 7. Tests, 8. Add to parent POM (+36 more)
 
 ### Community 82 - "nginx"
 Cohesion: 0.29
 Nodes (7): depends_on, image, ports, profiles, restart, volumes, nginx
 
 ### Community 83 - ".pruneDeletesOnlyOldPublishedRows"
-Cohesion: 0.18
-Nodes (5): Outbox, OutboxRelay, OutboxTest, FakeDatabase, OrderPlaced
+Cohesion: 0.10
+Nodes (7): Outbox, OutboxRelay, OutboxTest, FakeDatabase, FakeQueryBuilder, MutableClock, OrderPlaced
 
 ### Community 84 - "otel-collector-config.yml"
 Cohesion: 0.09
 Nodes (22): verbosity, exporters, debug, endpoint, endpoint, exporters, processors, receivers (+14 more)
-
-### Community 86 - "Handle"
-Cohesion: 0.10
-Nodes (6): 3. Browser login with CSRF, What happens on a bad CSRF token, Ai, Handle, Message, Reply
 
 ### Community 87 - "environment"
 Cohesion: 0.12
 Nodes (16): environment, APP_ENV, CACHE_DRIVER, DATABASE_HOST, DATABASE_NAME, DATABASE_PASSWORD, DATABASE_PORT, DATABASE_USERNAME (+8 more)
 
 ### Community 88 - "QueryBuilder"
-Cohesion: 0.12
-Nodes (3): QueryBuilder, RecordingDatabase, RecordingQueryBuilder
+Cohesion: 0.08
+Nodes (3): QueryBuilder, EditableUser, RecordingQueryBuilder
 
 ### Community 89 - "HtmlResponse"
-Cohesion: 0.14
-Nodes (6): HtmlResponse, ValidationErrors, View, ViewRenderer, ValidationErrorsTest, ViewTest
+Cohesion: 0.17
+Nodes (6): View, ViewRenderer, HtmlResponse, View, ViewRenderer, ViewTest
 
 ### Community 90 - "Quick Start"
-Cohesion: 0.15
-Nodes (13): 10. Full stack with Docker (optional), 1. Prerequisites, 2. Install the CLI, 3. Create an app, 4. Build the frontend assets, 5. Verify the workspace, 6. Run the app, 7. Add a route (+5 more)
+Cohesion: 0.33
+Nodes (6): 1. Install the CLI, 2. Create and run an app, 3. Add a route, 4. Choose a template, Next steps, Quick Start
 
 ### Community 91 - "build-docs-site.py"
-Cohesion: 0.18
-Nodes (12): blurb_of(), collect_pages(), convert_links(), convert_page(), crumb(), main(), order_key(), render_page() (+4 more)
+Cohesion: 0.14
+Nodes (13): blurb_of(), collect_pages(), convert_links(), convert_page(), crumb(), main(), order_key(), render_page() (+5 more)
 
-### Community 92 - "com.fasterxml.jackson.databind.ObjectMapper"
-Cohesion: 0.11
-Nodes (9): Json, API, Backward compatibility, Configuration, JSON Jackson Module, Registration, DefaultJsonMapper, JsonMapper (+1 more)
+### Community 92 - "JsonMapper"
+Cohesion: 0.22
+Nodes (7): Json, API, Backward compatibility, Configuration, JSON Jackson Module, Registration, JsonMapper
 
-### Community 96 - "MultipartData"
-Cohesion: 0.06
-Nodes (10): HomeController, UserController, ExceptionHandler, HttpKernel, Request, MultipartData, PartDisposition, UploadedFile (+2 more)
+### Community 96 - "Request"
+Cohesion: 0.12
+Nodes (6): UserController, Startup, ExceptionHandler, HttpKernel, Request, RequestInputTest
 
 ### Community 97 - "ApplicationTest"
 Cohesion: 0.15
 Nodes (6): ApplicationTest, BaseProvider, DependentProvider, FirstResource, RecordingProvider, SecondResource
 
 ### Community 100 - "DefaultEventDispatcher"
-Cohesion: 0.12
-Nodes (6): DefaultEventDispatcher, EventDispatcher, EventListener, Events, EventDispatcherTest, UserRegistered
+Cohesion: 0.22
+Nodes (6): Developer API, DefaultEventDispatcher, EventListener, QueuedEvent, EventDispatcherTest, UserRegistered
 
 ### Community 101 - "private"
 Cohesion: 0.12
 Nodes (17): private, public, temporary, domain, driver, public, root, domain (+9 more)
 
 ### Community 102 - "ExecutionRecord"
-Cohesion: 0.22
-Nodes (4): ExecutionHistory, ExecutionRecord, InMemoryExecutionHistory, SchedulerConfig
+Cohesion: 0.21
+Nodes (3): DemoScheduleJob, ExecutionRecord, InMemoryExecutionHistory
 
 ### Community 104 - "JdbcQueryBuilder"
-Cohesion: 0.20
-Nodes (3): JdbcQueryBuilder, Condition, Order
+Cohesion: 0.11
+Nodes (9): DbIdentifiers, JdbcQueryBuilder, Condition, Operator, EQUAL, IN, IS_NOT_NULL, IS_NULL (+1 more)
 
 ### Community 106 - "JsonLogEncoder"
 Cohesion: 0.21
 Nodes (4): JsonLogEncoder, RequestLoggingMiddleware, JsonLogEncoder, JsonLogEncoderTest
 
-### Community 107 - ".handle"
-Cohesion: 0.24
-Nodes (4): RateLimitMiddleware, RateLimitStore, RateLimitMiddleware, RateLimitStore
-
 ### Community 108 - "io.javelin.core.Application"
 Cohesion: 0.05
-Nodes (12): web, Developer API, OutboxServiceProvider, MailServiceProvider, McpServiceProvider, McpServiceProviderTest, DbPoolStats, ObservabilityServiceProvider (+4 more)
+Nodes (12): BackendController, web, CaffeineCacheServiceProvider, ValkeyCacheServiceProviderTest, MailServiceProvider, McpServiceProvider, McpServiceProviderTest, DbPoolStats (+4 more)
 
 ### Community 109 - "install.sh script"
 Cohesion: 0.42
@@ -627,53 +622,53 @@ Nodes (10): add_path(), check_dependencies(), detect_platform(), fail(), need_co
 Cohesion: 0.38
 Nodes (3): Get-Platform(), Get-Tag(), Write-Fail()
 
-### Community 114 - "Security Module"
-Cohesion: 0.13
-Nodes (15): Bearer authentication, CORS, HSTS and CSP, IdempotencyMiddleware, IdempotencyStore, JWT adapter, PasswordHasher, RequestSizeLimitMiddleware (+7 more)
+### Community 114 - ".handle"
+Cohesion: 0.08
+Nodes (16): Bearer authentication, JWT adapter, Revocable API tokens, Safety, 1. Disks and cache are configured explicitly, 2. Write and read files, 3. Private downloads, 4. S3 or MinIO (+8 more)
 
 ### Community 118 - "steps"
 Cohesion: 0.07
 Nodes (27): concurrency, cancel-in-progress, group, environment, runs-on, steps, name, url (+19 more)
 
 ### Community 122 - "with"
-Cohesion: 0.11
-Nodes (18): with, cache, components, distribution, fail_on_unmatched_files, files, generate_release_notes, github-token (+10 more)
+Cohesion: 0.05
+Nodes (49): GPG_PASSPHRASE, GPG_PRIVATE_KEY, asset, os, jobs, native, release, templates (+41 more)
 
-### Community 124 - "Provider Loader Module"
+### Community 123 - "NatsQueue.java"
+Cohesion: 0.09
+Nodes (6): NatsQueue, NatsQueueServiceProvider, Notes, Queue NATS Module, NatsQueue, DelayedEnvelope
+
+### Community 124 - "EventDispatcher"
 Cohesion: 0.18
-Nodes (8): Configuration, Diagnostics, Distribution, Java API, Manifest, Provider Loader Module, Service provider, ProviderConflict
+Nodes (3): UserRegisteredEvent, EventDispatcher, Events
 
 ### Community 127 - "CaffeineCache"
 Cohesion: 0.16
 Nodes (7): Cache Caffeine Module, Configuration, Developer API, CaffeineCache, Expiry<String, Entry>, Entry, CaffeineCacheTest
 
-### Community 128 - ".run"
-Cohesion: 0.17
-Nodes (3): MakeMigrationCommand, FileGenerator, TemplateEngine
-
-### Community 129 - "Tracer"
-Cohesion: 0.06
-Nodes (9): Endpoints, Health checks, Metrics, Observability Module, Tracing, NoopTracer, OpenTelemetryTracer, Tracer (+1 more)
-
 ### Community 130 - "Installation Guide"
 Cohesion: 0.17
 Nodes (12): 1. Requirements, 2. Install the `javelin` CLI, 3. Framework dependencies, 4. Create and verify a workspace, 5. Docker install (optional), 6. Troubleshooting, 7. Updating, 8. Maven Central and the BOM (+4 more)
 
-### Community 131 - "Application"
-Cohesion: 0.05
-Nodes (17): JavelinConsole, Application Profile, Programmatic use, Selecting the profile, What changes, Application profile, JavelinConsole, RouteListCommand (+9 more)
+### Community 131 - ".boot"
+Cohesion: 0.10
+Nodes (6): Main, System property overrides, Javelin, JavelinStarterServiceProviderTest, TestConfig, TestEnv
 
 ### Community 132 - "db"
 Cohesion: 0.25
 Nodes (8): environment, image, restart, volumes, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, db
 
 ### Community 133 - "SupportUtilitiesTest"
-Cohesion: 0.31
-Nodes (3): SupportUtilitiesTest, Person, Profile
+Cohesion: 0.21
+Nodes (4): Html, SupportUtilitiesTest, Person, Profile
 
 ### Community 134 - "dev.mjs"
 Cohesion: 0.25
 Nodes (3): bin, env, watchers
+
+### Community 135 - ".ok"
+Cohesion: 0.22
+Nodes (3): HomeController, Json, JsonResponse
 
 ### Community 136 - "depends_on"
 Cohesion: 0.22
@@ -684,20 +679,20 @@ Cohesion: 0.57
 Nodes (7): healthcheck, interval, retries, test, timeout, healthcheck, healthcheck
 
 ### Community 138 - "RetryPolicy"
-Cohesion: 0.08
-Nodes (17): make:job — Generate a queued job, Queue contracts, Configuration, Contracts, Developer API, Contracts (javelin-core), Queue Module, Reliability (+9 more)
+Cohesion: 0.09
+Nodes (18): make:job — Generate a queued job, Queue contracts, Errors, Events Module, Queued listeners, Service provider, Configuration, Contracts (+10 more)
 
-### Community 139 - "TestConfig"
-Cohesion: 0.24
-Nodes (3): BillingProvider, CoreProvider, TestConfig
+### Community 139 - "Tracer"
+Cohesion: 0.16
+Nodes (3): Observability, OpenTelemetryTracer, Tracer
 
 ### Community 141 - "services"
 Cohesion: 0.40
 Nodes (4): volumes, natsdata, pgdata, valkeydata
 
-### Community 142 - "Javelin CLI"
-Cohesion: 0.29
-Nodes (6): AI Commands, Architecture, Build, Core Commands, Javelin CLI, Native Image
+### Community 142 - "CommandRegistry"
+Cohesion: 0.15
+Nodes (8): CommandRegistry, AI Commands, Architecture, Build, Core Commands, Javelin CLI, Native Image, CommandRegistry
 
 ### Community 143 - "app"
 Cohesion: 0.29
@@ -712,32 +707,48 @@ Cohesion: 0.33
 Nodes (6): valkey, command, image, ports, restart, volumes
 
 ### Community 146 - "Architecture"
-Cohesion: 0.11
-Nodes (18): Architecture, Container (DI), Core Abstractions, Core owns contracts; adapters implement them, Guiding Principles, Key Design Decisions, Layer 0 — Foundation, Layer 1 — Contracts (+10 more)
+Cohesion: 0.15
+Nodes (12): Architecture, Container (DI), Core Abstractions, Core owns contracts; adapters implement them, Guiding Principles, Key Design Decisions, Middleware pipeline, Module Boundaries (+4 more)
 
 ### Community 148 - "ScheduleSpec"
 Cohesion: 0.15
-Nodes (5): Cron, Daily, Monthly, Weekly, ScheduleSpec
+Nodes (6): Cron, Daily, Interval, Monthly, Weekly, ScheduleSpec
+
+### Community 149 - "Docker Tutorial"
+Cohesion: 0.13
+Nodes (15): 1. Create the application, 2. Start the stack, 3. Configure local values, 4. Rebuild and inspect, 5. Add a reverse proxy, 6. Run without Docker, App exits while services are starting, Database password changed after the first run (+7 more)
 
 ### Community 150 - ".sustainsLoopbackThroughputThroughTheJdkAdapter"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (3): HttpThroughputRegressionTest, PerformanceReport, Measurement
 
+### Community 151 - "AppProfile"
+Cohesion: 0.16
+Nodes (8): Application Profile, Programmatic use, Selecting the profile, What changes, AppProfile, DEV, PROD, ChannelInitializer<SocketChannel>
+
+### Community 152 - "MailComposer"
+Cohesion: 0.11
+Nodes (4): AutomationExampleController, Attachment, MailComposer, MailTest
+
 ### Community 154 - "TaskDefinition"
-Cohesion: 0.20
-Nodes (5): Scheduler, SchedulerLock, Interval, TaskDefinition, SchedulerTest
+Cohesion: 0.13
+Nodes (7): ExecutionHistory, Scheduler, SchedulerConfig, SchedulerLock, TaskDefinition, SchedulerTest, SchedulerLock
+
+### Community 155 - "Handle"
+Cohesion: 0.12
+Nodes (3): Http, Handle, Response
 
 ### Community 156 - ".Handle"
-Cohesion: 0.15
-Nodes (4): Http, HttpResilienceTest, Fixture, Handler
+Cohesion: 0.26
+Nodes (3): HttpResilienceTest, Fixture, Handler
 
 ### Community 157 - "RabbitMqQueue"
 Cohesion: 0.18
 Nodes (4): RabbitMqQueue, Claim, RabbitMqQueueIntegrationTest, ClaimedJob
 
-### Community 158 - ".header"
-Cohesion: 0.09
-Nodes (4): RequestLoggingMiddleware, CorsConfig, CorsMiddleware, CsrfMiddleware
+### Community 158 - ".handle"
+Cohesion: 0.18
+Nodes (3): CorsConfig, CorsMiddleware, CorsAndCsrfTest
 
 ### Community 159 - "primary"
 Cohesion: 0.20
@@ -760,7 +771,7 @@ Cohesion: 0.25
 Nodes (8): database, connections, default, migrations_dir, query, log_all, slow_ms, timing
 
 ### Community 164 - "io.javelin.core.QueryBuilder"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (3): FakeDatabase, FakeQueryBuilder, MutableClock
 
 ### Community 166 - "server"
@@ -772,11 +783,11 @@ Cohesion: 0.23
 Nodes (4): ProjectLauncher, BuildPlan, Invocation, ParsedArgs
 
 ### Community 169 - "CliException.java"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (7): NewCommand, ProjectTemplate, API, MINIMAL, SAAS, WEB, ProviderRegistration
 
 ### Community 171 - "DatabaseApiTokenStore"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (3): DatabaseApiTokenStore, Parsed, DatabaseApiTokenStoreTest
 
 ### Community 172 - "private"
@@ -785,26 +796,26 @@ Nodes (17): private, public, temporary, domain, driver, public, root, domain (+9
 
 ### Community 173 - "org.junit.jupiter.api.Test"
 Cohesion: 0.08
-Nodes (8): CliOutputTest, CommandGenerationTest, DeveloperWorkflowTest, NativeImageConfigTest, HttpTimeoutConfig, HttpTimeoutConfigTest, RateLimitMiddlewareTest, PebbleViewRendererTest
+Nodes (8): NativeImageConfigTest, BearerAuthMiddlewareTest, HttpTimeoutConfig, HttpTimeoutConfigTest, TrustedProxyResolverTest, ApiTokenResolverTest, RateLimitMiddlewareTest, PebbleViewRendererTest
 
 ### Community 174 - "DefaultValidator"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (8): Relationship to `javelin-support`, Service provider, Supported rules, Validation Module, Validator, DefaultValidator, Validator, DefaultValidatorTest
 
 ### Community 175 - "queue"
 Cohesion: 0.11
 Nodes (19): dir, queue, driver, file, retry, stream, url, valkey (+11 more)
 
-### Community 178 - "Deployment Module"
-Cohesion: 0.17
-Nodes (11): Benchmarks, CI/CD, Deployment Module, GitHub Pages website, GraalVM metadata, Linux service, Performance regression suite, Publishing to Maven Central (+3 more)
+### Community 176 - ".login"
+Cohesion: 0.11
+Nodes (4): SecurityExampleController, ValidationErrors, RequestAttributesTest, JwtTokenIssuer
 
-### Community 179 - "ValkeyCache"
-Cohesion: 0.10
-Nodes (5): Cache, Cache, ValkeyCache, ValkeyCacheTest, Cache
+### Community 178 - "Deployment Module"
+Cohesion: 0.15
+Nodes (12): Benchmarks, CI/CD, Deployment Module, GitHub Pages website, GraalVM metadata, Linux service, Performance regression suite, Publishing to Maven Central (+4 more)
 
 ### Community 180 - "CircuitBreaker"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (7): CircuitBreaker, State, CLOSED, HALF_OPEN, OPEN, CircuitBreakerTest, MutableClock
 
 ### Community 181 - "primary"
@@ -816,27 +827,23 @@ Cohesion: 0.20
 Nodes (10): netty, io, root, log, channel, correlation_id_header, level, path (+2 more)
 
 ### Community 183 - "Logger"
-Cohesion: 0.20
+Cohesion: 0.16
 Nodes (10): Log, Logger, Logging SLF4J Module, LoggingConfig, Notes, Slf4jLogger, Slf4jLogServiceProvider, StructuredLogger (+2 more)
 
 ### Community 185 - "ContainerTest"
 Cohesion: 0.20
-Nodes (8): 5. Container auto-wiring and default arguments, ContainerTest, CloseableResource, DefaultConstructorMarker, Dependency, Failing, KotlinLike, Service
+Nodes (8): ContainerTest, Alpha, Ambiguous, Dependency, Failing, KotlinLike, Service, Zeta
 
-### Community 186 - ".handle"
-Cohesion: 0.15
-Nodes (5): ConfigurableExceptionHandler, ErrorPageResolver, SensitiveDataRedactor, ConfigurableExceptionHandlerTest, SensitiveDataRedactorTest
-
-### Community 191 - "Production Performance Tuning"
-Cohesion: 0.22
-Nodes (9): Connection pool (HikariCP), JMX monitoring, JVM flags, Native image (GraalVM), Production Performance Tuning, Rate limiting, Request size limit, Template caching (+1 more)
+### Community 187 - ".handle"
+Cohesion: 0.16
+Nodes (3): RequestLoggingMiddleware, RequestLoggingMiddlewareTest, RecordingLogger
 
 ### Community 192 - "database"
 Cohesion: 0.25
 Nodes (8): database, connections, default, migrations_dir, query, log_all, slow_ms, timing
 
 ### Community 194 - "Override"
-Cohesion: 0.22
+Cohesion: 0.16
 Nodes (3): MigrationDialectsTest, RecordingDatabase, QueryBuilder
 
 ### Community 196 - "session"
@@ -847,17 +854,13 @@ Nodes (6): session, cookie_name, http_only, same_site, secure, ttl_seconds
 Cohesion: 0.14
 Nodes (14): enabled, audience, issuer, secret, ttl_seconds, bcrypt_cost, hash, security (+6 more)
 
-### Community 202 - "Core Module"
-Cohesion: 0.11
-Nodes (18): Config, Core Module, Database, DefaultExceptionHandler, Env, ExceptionHandler, File Uploads, HttpKernel (+10 more)
+### Community 202 - "Database"
+Cohesion: 0.67
+Nodes (3): Database, QueryBuilder, TransactionCallback
 
 ### Community 203 - "SqlTimer"
-Cohesion: 0.24
-Nodes (3): QueryTimingConfig, SqlTimer, SqlTimerTest
-
-### Community 205 - "Mail Module"
-Cohesion: 0.20
-Nodes (7): Address validation, Configuration, Logging, Mail Module, Queued delivery and failures, Test transport, MailSubmissionLogger
+Cohesion: 0.14
+Nodes (5): QueryTimingConfig, SqlTimer, SqlTimerTest, RecordingLogger, LoggingTracer
 
 ### Community 206 - "security"
 Cohesion: 0.15
@@ -876,84 +879,72 @@ Cohesion: 0.40
 Nodes (5): cache, caffeine, driver, default_ttl_seconds, maximum_size
 
 ### Community 214 - "Cache Valkey Module"
-Cohesion: 0.50
+Cohesion: 0.33
 Nodes (4): Cache Valkey Module, Notes, ValkeyCache, ValkeyCacheServiceProvider
 
 ### Community 215 - "io.javelin.core.Env"
-Cohesion: 0.24
+Cohesion: 0.23
 Nodes (3): EnvSecretProvider, TypeReference<>, TypeReference<>
 
 ### Community 216 - "scheduler"
 Cohesion: 0.25
 Nodes (8): scheduler, enabled, history, lock, lock_ttl_seconds, owner, poll_interval_ms, timezone
 
-### Community 217 - "ConsoleKernel"
-Cohesion: 0.25
-Nodes (3): CommandRegistry, CommandRegistry, ConsoleKernel
-
 ### Community 218 - "scheduler"
 Cohesion: 0.25
 Nodes (8): scheduler, enabled, history, lock, lock_ttl_seconds, owner, poll_interval_ms, timezone
 
-### Community 219 - "CronExpression"
-Cohesion: 0.19
-Nodes (6): Configuration, Developer API, Dispatching to queues, Scheduler Module, Schedules, CronExpression
-
-### Community 221 - "CapturingQueue"
-Cohesion: 0.23
-Nodes (3): QueueFacadeTest, CapturingQueue, SendEmailJob
-
-### Community 222 - "PasswordHashStrategy"
-Cohesion: 0.24
-Nodes (3): Password hashing, PasswordHasher, PasswordHashStrategy
-
-### Community 224 - ".rollbackCommandReplaysYamlDownStatements"
-Cohesion: 0.31
-Nodes (3): MigrationCommandTest, Env, RecordingDatabase
+### Community 221 - "io.javelin.core.queue.Job"
+Cohesion: 0.11
+Nodes (5): CapturingQueue, Queue, QueueFacadeTest, CapturingQueue, SendEmailJob
 
 ### Community 225 - "JdbcDatabaseServiceProvider"
-Cohesion: 0.16
-Nodes (4): DatabaseManager, JdbcDatabaseServiceProvider, NoopLogger, JdbcDatabaseServiceProviderTest
+Cohesion: 0.12
+Nodes (5): DatabaseManager, JdbcDatabaseServiceProvider, NoopLogger, JdbcDatabaseServiceProviderTest, MigrationDialects
 
 ### Community 226 - "Database CRUD, step by step"
-Cohesion: 0.14
-Nodes (14): Model, Model instance methods, Model overridable methods, Model static methods, 1. Pick a database, 2. Create the table with a migration, 3. Generate the model, 4. Write the controller (+6 more)
+Cohesion: 0.15
+Nodes (13): Model, Model instance methods, Model static methods, 1. Pick a database, 2. Create the table with a migration, 3. Generate the model, 4. Write the controller, 5. Register the routes (+5 more)
 
 ### Community 227 - "otel-collector"
 Cohesion: 0.33
 Nodes (6): command, image, ports, restart, volumes, otel-collector
 
 ### Community 229 - "MailManager"
-Cohesion: 0.24
-Nodes (3): MailManager, MailTransport, Mail
+Cohesion: 0.15
+Nodes (5): Logging, MailManager, MailSubmissionLogger, MailTransport, Mail
 
 ### Community 231 - "Session"
-Cohesion: 0.05
-Nodes (11): Cookies and sessions, Cookie-backed sessions, Cookie, Session, SessionStore, StubSession, InMemorySessionStore, MemorySession (+3 more)
+Cohesion: 0.09
+Nodes (8): Cookies and sessions, Cookie-backed sessions, Cookie, Session, SessionStore, SessionConfig, SessionMiddleware, SessionMiddlewareTest
 
 ### Community 233 - ".instance"
-Cohesion: 0.15
+Cohesion: 0.12
 Nodes (5): ValidationRuleLoader, ValidationRuleLoaderTest, EmptyValidationConfig, TestConfig, TestEnv
 
-### Community 238 - "native"
-Cohesion: 0.22
-Nodes (9): asset, os, native, include, needs, runs-on, strategy, fail-fast (+1 more)
+### Community 235 - "inputs"
+Cohesion: 0.20
+Nodes (10): description, required, type, confirm, version, workflow_dispatch, description, required (+2 more)
 
-### Community 239 - "steps"
-Cohesion: 0.56
-Nodes (9): steps, steps, steps, name, run, shell, uses, steps (+1 more)
+### Community 238 - "CorePerformanceRegressionTest"
+Cohesion: 0.24
+Nodes (7): CorePerformanceRegressionTest, DeepService, FactoryService, InstanceService, LeafService, MiddleService, SingletonService
+
+### Community 243 - "UpdateCommand"
+Cohesion: 0.13
+Nodes (4): ScheduleRunCommand, UpdateCommand, VersionCommand, Provider
 
 ### Community 244 - "io.javelin.core.Request"
-Cohesion: 0.10
-Nodes (8): AutomationExampleController, BackendController, QueueExampleController, SecurityExampleController, StorageExampleController, UserRegisteredEvent, InvoiceJob, SendEmailJob
+Cohesion: 0.06
+Nodes (6): QueueExampleController, StorageExampleController, InvoiceJob, SendEmailJob, FileErrorPageResolver, SecureHeadersMiddleware
 
 ### Community 245 - "errors"
 Cohesion: 0.50
 Nodes (4): errors, pages_dir, redact, redact_keys
 
-### Community 247 - "Sending mail"
-Cohesion: 0.33
-Nodes (5): 1. Compose and send, 2. Plain text, attachments and inline images, 3. Production SMTP, 4. Reliability and safety, Sending mail
+### Community 247 - "Mail Module"
+Cohesion: 0.15
+Nodes (11): Address validation, Configuration, Developer API, Mail Module, Queued delivery and failures, Test transport, 1. Compose and send, 2. Plain text, attachments and inline images (+3 more)
 
 ### Community 248 - "mail"
 Cohesion: 0.25
@@ -967,49 +958,49 @@ Nodes (8): mail, driver, from, retry, test, backoff_ms, max_attempts, dir
 Cohesion: 0.07
 Nodes (16): JavelinViewExtension, HeadlineFilter, JavelinVersionFunction, Automatic escaping, Layouts, includes and components, Options and caching, Rendering, Service provider (+8 more)
 
+### Community 251 - "Storage Module"
+Cohesion: 0.22
+Nodes (6): Configuration, Developer API, File recorder, Service provider, Startup logging, Storage Module
+
 ### Community 252 - "AI Commands"
 Cohesion: 0.40
 Nodes (5): ai:chat — Chat with AI, AI Commands, ai:explain — Explain code, ai:generate — Generate a module, ai:install — Configure AI
 
-### Community 253 - "env"
-Cohesion: 0.29
-Nodes (7): CENTRAL_PASSWORD, CENTRAL_USERNAME, GPG_PASSPHRASE, GPG_PRIVATE_KEY, MAVEN_GPG_PASSPHRASE, VERSION, env
+### Community 253 - "with"
+Cohesion: 0.22
+Nodes (9): with, cache, distribution, gpg-passphrase, gpg-private-key, java-version, server-id, server-password (+1 more)
 
 ### Community 255 - "observability"
 Cohesion: 0.33
 Nodes (6): observability, enabled, health_path, metrics_path, ready_path, tracing
 
 ### Community 256 - "MailMessage"
-Cohesion: 0.13
-Nodes (3): SmtpConfig, SmtpTransport, Authenticator
+Cohesion: 0.12
+Nodes (4): MailMessage, SmtpConfig, SmtpTransport, Authenticator
 
-### Community 257 - "templates"
-Cohesion: 0.67
-Nodes (3): templates, needs, runs-on
+### Community 257 - "maven-release.yml"
+Cohesion: 0.25
+Nodes (7): concurrency, cancel-in-progress, group, name, on, permissions, contents
 
 ### Community 258 - "session"
 Cohesion: 0.33
 Nodes (6): session, cookie_name, http_only, same_site, secure, ttl_seconds
 
-### Community 259 - "on"
-Cohesion: 0.67
-Nodes (3): on, push, tags
-
 ### Community 260 - "CommandContext"
-Cohesion: 0.06
-Nodes (15): AbstractCommand, CommandContext, AiChatCommand, AiExplainCommand, AiInstallCommand, BuildCommand, CacheClearCommand, MigrateCommand (+7 more)
+Cohesion: 0.05
+Nodes (20): AbstractCommand, CliException, CommandContext, AiChatCommand, AiExplainCommand, AiGenerateModuleCommand, AiInstallCommand, BuildCommand (+12 more)
 
 ### Community 261 - "Deployment"
-Cohesion: 0.20
-Nodes (10): Caddy alternative, Deployment, Graceful Shutdown, Health Checks, Logging And Error Handling, Migration Strategy, Performance Benchmarks, Reverse Proxy (+2 more)
+Cohesion: 0.11
+Nodes (19): Caddy alternative, Connection pool (HikariCP), Deployment, Graceful Shutdown, Health Checks, JMX monitoring, JVM flags, Logging And Error Handling (+11 more)
 
 ### Community 262 - "provider"
 Cohesion: 0.40
 Nodes (5): provider, directory, disabled, enabled, strict
 
-### Community 264 - "Full Worked Example"
-Cohesion: 0.20
-Nodes (10): 1. Create the directory structure, 2. pom.xml, 3. Interface, 4. Implementation, 5. Service provider, 6. Optional middleware, 7. Tests, 8. Add to parent POM (+2 more)
+### Community 264 - "Build a secure web app and API"
+Cohesion: 0.29
+Nodes (7): 1. Enable the providers, 2. Build and start the demo, 4. Validation and error rendering, 5. JWT for the API, 6. CORS preflight, Build a secure web app and API, Where to go next
 
 ### Community 267 - "cors"
 Cohesion: 0.50
@@ -1023,13 +1014,17 @@ Nodes (4): errors, pages_dir, redact, redact_keys
 Cohesion: 0.33
 Nodes (6): observability, enabled, health_path, metrics_path, ready_path, tracing
 
-### Community 270 - "Files and caching"
-Cohesion: 0.25
-Nodes (6): 1. Disks and cache are configured explicitly, 2. Write and read files, 4. S3 or MinIO, 5. Caching, Files and caching, Notes
+### Community 270 - "env"
+Cohesion: 0.29
+Nodes (7): CENTRAL_PASSWORD, CENTRAL_USERNAME, INPUT_CONFIRM, INPUT_MODULES, INPUT_VERSION, MAVEN_GPG_PASSPHRASE, env
 
 ### Community 272 - "Distributing providers"
-Cohesion: 0.33
+Cohesion: 0.25
 Nodes (6): 1. Generate a provider, 2. Enable or disable it, 3. Inspect and diagnose, 4. Install a versioned provider JAR, 5. CLI used by a distributed app, Distributing providers
+
+### Community 273 - "Observability Module"
+Cohesion: 0.33
+Nodes (5): Endpoints, Health checks, Metrics, Observability Module, Tracing
 
 ### Community 275 - ".load"
 Cohesion: 0.31
@@ -1040,116 +1035,124 @@ Cohesion: 0.50
 Nodes (4): server, host, port, static_after_routes
 
 ### Community 277 - "Database JDBC Module"
-Cohesion: 0.17
+Cohesion: 0.20
 Nodes (10): Connection configuration, Database JDBC Module, Database operations, JdbcDatabase, JdbcDatabaseServiceProvider, Migration YAML format, MigrationRunner, Named connections and timing (+2 more)
 
-### Community 281 - "HttpServerAdapter"
-Cohesion: 0.06
-Nodes (20): HttpServerAdapter, HTTP JDK Module, JdkHttpServer, JdkHttpServiceProvider, Notes, Static file serving, Trusted proxy resolution, Behavior (+12 more)
+### Community 278 - "ModuleManager"
+Cohesion: 0.13
+Nodes (3): ModuleCatalog, ModuleInfo, ModuleManager
+
+### Community 281 - "HttpServerDriverProvider.java"
+Cohesion: 0.07
+Nodes (23): Adding to the hardcoded provider list, Core interfaces you can implement, Integrating with Starter, Provider registration order, TrustedProxyResolver, JdkHttpServiceProvider, Configuration, Configuration (+15 more)
 
 ### Community 285 - "ProductionValidator"
 Cohesion: 0.25
 Nodes (3): deploy:validate — Check production configuration, Production validation, ProductionValidator
+
+### Community 286 - "steps"
+Cohesion: 0.33
+Nodes (6): steps, if, name, run, shell, uses
 
 ### Community 287 - "Agent Guide"
 Cohesion: 0.33
 Nodes (6): 1. Read the docs before writing code, 2. Bootstrap a project, 3. How to write Javelin code, 4. Before you finish, 5. When something is unclear, Agent Guide
 
 ### Community 290 - "Exception Module"
-Cohesion: 0.40
+Cohesion: 0.33
 Nodes (5): ConfigurableExceptionHandler, Configuration, Error pages, Exception Module, Service provider
 
-### Community 291 - "Console Command Lifecycle"
-Cohesion: 0.33
-Nodes (6): CLI Dispatch, Console Command Lifecycle, Dev Command (Development), Generator Commands, Migration Commands, Serve Command (Production)
+### Community 291 - "Database Queue Module"
+Cohesion: 0.40
+Nodes (4): Behavior, Configuration, Database Queue Module, Programmatic use
+
+### Community 292 - "include_dependencies"
+Cohesion: 0.40
+Nodes (5): default, description, required, type, include_dependencies
 
 ### Community 293 - "Production deployment"
 Cohesion: 0.29
 Nodes (7): 1. Observe the application, 2. Validate configuration, 3. Package and run, 4. Linux service, 5. Benchmark before release, 6. CI/CD and native images, Production deployment
 
+### Community 296 - ".handle"
+Cohesion: 0.13
+Nodes (3): CsrfMiddleware, SessionAuthMiddlewareTest, StubSession
+
 ### Community 298 - "HTTP Common Module"
-Cohesion: 0.20
-Nodes (8): HTTP Common Module, HttpAdapterConfig, HttpDriverConfig, StaticAssetResolver, StaticCachePolicy, TrustedProxyResolver, Trusted proxy configuration, EtagStats
+Cohesion: 0.29
+Nodes (6): HTTP Common Module, HttpAdapterConfig, HttpDriverConfig, StaticAssetResolver, StaticCachePolicy, EtagStats
 
 ### Community 299 - "migrate — Run pending migrations"
 Cohesion: 0.67
 Nodes (3): migrate — Run pending migrations, On first run, What happens
 
-### Community 300 - "Operator"
-Cohesion: 0.40
-Nodes (5): Operator, EQUAL, IN, IS_NOT_NULL, IS_NULL
+### Community 300 - "modules"
+Cohesion: 0.50
+Nodes (4): modules, description, required, type
+
+### Community 301 - "publish"
+Cohesion: 0.50
+Nodes (4): jobs, publish, environment, runs-on
 
 ### Community 303 - "MemoryRateLimitStore"
-Cohesion: 0.18
-Nodes (4): MemoryRateLimitStore, Bucket, MemoryRateLimitStoreTest, MutableClock
+Cohesion: 0.11
+Nodes (8): RateLimitMiddleware, RateLimitStore, MemoryRateLimitStore, Bucket, RateLimitMiddleware, RateLimitStore, MemoryRateLimitStoreTest, MutableClock
 
 ### Community 305 - "Using Kotlin in your app"
-Cohesion: 0.25
-Nodes (8): 1. Requirements, 2. Add Kotlin to a generated app, 3. Routes and middleware are just lambdas, 4. Providers are plain classes, 6. Nullability, 7. Test it, Not yet supported, Using Kotlin in your app
+Cohesion: 0.18
+Nodes (11): Gotchas (verified, do not re-learn the hard way), 1. Requirements, 2. Add Kotlin to a generated app, 3. Routes and middleware are just lambdas, 4. Providers are plain classes, 5. Container auto-wiring and default arguments, 6. Nullability, 7. Test it (+3 more)
 
-### Community 310 - "Javelin Docs"
-Cohesion: 0.67
-Nodes (3): Javelin Docs, Module Index, Reading Order
-
-### Community 312 - ".handle"
-Cohesion: 0.14
-Nodes (7): 3. Private downloads, RowMapper, SessionAuthMiddleware, SessionPrincipalResolver, AuthenticatedDownloadPolicy, DownloadPolicy, Features
+### Community 310 - "application-flow.md"
+Cohesion: 0.10
+Nodes (14): HTTP JDK Module, JdkHttpServer, Notes, Static file serving, Trusted proxy resolution, Behavior, HTTP Netty Module, Programmatic use (+6 more)
 
 ### Community 313 - "Docker Compose"
-Cohesion: 0.11
-Nodes (17): AppServiceProvider, Docker Compose, Dockerfile, .dockerignore, Environment file, Full stack (with nginx reverse proxy and Redis), Minimal setup, nginx configuration (+9 more)
+Cohesion: 0.15
+Nodes (11): AppServiceProvider, Docker Compose, Dockerfile, .dockerignore, Environment file, Full stack (with nginx reverse proxy and Redis), Minimal setup, nginx configuration (+3 more)
 
 ### Community 318 - "Reliable background jobs"
 Cohesion: 0.33
 Nodes (6): 1. Configure the queue, 2. Define and dispatch a job, 3. Register a handler, 4. Worker behavior, 5. Switch backend without changing code, Reliable background jobs
 
-### Community 320 - "EventServiceProvider"
-Cohesion: 0.15
-Nodes (14): Developer API, Errors, Events Module, Queued listeners, Service provider, Transactional outbox, 1. Configure, 2. Schedule tasks (+6 more)
+### Community 320 - "Scheduling and events"
+Cohesion: 0.33
+Nodes (5): 2. Schedule tasks, 3. Dispatch events, 4. Multi-instance deployments, 5. Manual runs, Scheduling and events
 
 ### Community 321 - "Config Module"
-Cohesion: 0.29
-Nodes (7): Config interface methods, Config Module, ConfigServiceProvider, DotenvEnv, Environment expression resolution, Notes, YamlConfig
+Cohesion: 0.25
+Nodes (8): Config interface methods, Config Module, ConfigServiceProvider, DotenvEnv, Environment expression resolution, Notes, Secret providers, YamlConfig
+
+### Community 322 - "Status"
+Cohesion: 0.67
+Nodes (3): Status, DRAFT, PUBLISHED
 
 ### Community 326 - "Testing your app"
 Cohesion: 0.40
 Nodes (5): 1. Unit-test framework pieces directly, 2. Test routes without a server, 3. Test with a container when you need wiring, 4. What to run before you ship, Testing your app
 
-### Community 328 - ".shutdown"
-Cohesion: 0.33
-Nodes (5): Application, Container, Container, Worker, Reliability
-
-### Community 329 - ".selectsTheSameConstructorWhenSeveralHaveTheSameArity"
-Cohesion: 0.40
-Nodes (3): Alpha, Ambiguous, Zeta
-
-### Community 330 - "Queue NATS Module"
-Cohesion: 0.40
-Nodes (4): NatsQueue, NatsQueueServiceProvider, Notes, Queue NATS Module
-
-### Community 333 - "Generator Helpers"
-Cohesion: 0.50
-Nodes (4): FileGenerator, Generator Helpers, Names, TemplateEngine
+### Community 328 - "Scheduler Module"
+Cohesion: 0.20
+Nodes (8): Container, Container, Worker, Configuration, Dispatching to queues, Reliability, Scheduler Module, Schedules
 
 ## Knowledge Gaps
 - **24 isolated node(s):** `DEV`, `PROD`, `API`, `MINIMAL`, `SAAS` (+19 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1340 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **144 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1349 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **129 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Application` connect `Application` to `ServiceProvider`, `CommandContext`, `HttpServerAdapter`, `ServiceProvider`, `ConsoleOutput`, `io.javelin.core.ServiceProvider`, `Application.java`, `assertequals`, `Container`, `io.javelin.core.Config`, `Javelin.java`, `path`, `.shutdown`, `.rollbackCommandReplaysYamlDownStatements`, `ApplicationTest`, `.instance`, `.application`, `io.javelin.core.Application`, `.register`, `optional`, `.output`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `Database` connect `Model` to `Override`, `JdbcDatabase`, `Database JDBC Module`, `Middleware`, `Override`, `HttpServerDriverProvider.java`, `io.javelin.core.ServiceProvider`, `MigrationRunner`, `Database Queue Module`, `map`, `.select`, `DatabaseApiTokenStore`, `assertequals`, `.increment`, `MemoryRateLimitStore`, `Using Kotlin in your app`, `Override`, `Application`, `Scheduling and events`, `Override`, `Scheduler Module`, `Database`, `DatabaseQueue`, `list`, `QueryBuilder`, `Database CRUD, step by step`, `.handle`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `DEV`, `PROD`, `API` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ServiceProvider` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `Database` connect `Model` to `CommandContext`, `JdbcDatabase`, `Architecture`, `.lookup`, `Database JDBC Module`, `Override`, `MigrationRunner`, `DatabaseApiTokenStore`, `assertequals`, `.increment`, `Route`, `Override`, `Javelin.java`, `.run`, `EventServiceProvider`, `Core Module`, `DatabaseQueue`, `list`, `QueryBuilder`, `CronExpression`, `.rollbackCommandReplaysYamlDownStatements`, `Database CRUD, step by step`, `.handle`, `Security Module`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _Cohesion score 0.13793103448275862 - nodes in this community are weakly interconnected._
+- **Why does `Router` connect `.text` to `Request`, `UndertowHttpServerIntegrationTest`, `Testing your app`, `io.javelin.core.Application`, `org.junit.jupiter.api.Test`, `org.junit.jupiter.api.Test`, `list`, `Middleware`, `Application Flow`, `Docker Compose`, `NettyHttpServerIntegrationTest.java`, `Route`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `Disk` be split into smaller, more focused modules?**
-  _Cohesion score 0.1024390243902439 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10695187165775401 - nodes in this community are weakly interconnected._
+- **Why does `Application` connect `Application` to `.rollbackCommandReplaysYamlDownStatements`, `ApplicationTest`, `ServiceProvider`, `.boot`, `CommandContext`, `path`, `Scheduler Module`, `.instance`, `.application`, `io.javelin.core.Application`, `list`, `Container`, `.register`, `io.javelin.core.Config`, `AppProfile`, `HttpServerDriverProvider.java`, `.output`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `McpServer` be split into smaller, more focused modules?**
   _Cohesion score 0.09797979797979799 - nodes in this community are weakly interconnected._
-- **Should `Collection` be split into smaller, more focused modules?**
-  _Cohesion score 0.05505952380952381 - nodes in this community are weakly interconnected._

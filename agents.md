@@ -1,107 +1,57 @@
 # Agent Notes
 
+## Stack
+
+- JDK 25+ and Maven 3.9+. CI uses Temurin 25 (GraalVM 25 for the native CLI).
+- Local pom version stays `0.1.0-SNAPSHOT`. Releases set the version from `v*` tags via `versions:set` — never bump versions by hand.
+
+## Commands
+
+- Full check (what CI runs): `mvn -B clean verify`
+- Single module: `mvn -pl :<artifactId> -am test` — when combining `-Dtest=...` with `-am`, also pass `-Dsurefire.failIfNoSpecifiedTests=false` or unrelated modules fail.
+- Demo app: `mvn -pl demo-app -am package -DskipTests`
+- CLI development: `mvn -pl :javelin-console -am package -DskipTests`, then `./javelin` (Linux/macOS) or `.\javelin.cmd` (Windows).
+- Docs preview: `pip install markdown`, then `python scripts/build-docs-site.py` from the repo root and serve `site/`.
+- Codebase questions: run `graphify query "<question>"` (or `explain`/`path`/`section`) before grepping or reading raw files. After changing source, docs, or repo structure: `python -m graphify update .` from the repo root. Never hand-edit `graphify-out/` outputs; regenerate them.
+
 ## Architecture Intent
 
-Javelin is not Spring Boot. Keep behavior explicit, modular, and cheap to start. Avoid annotation-heavy discovery, broad reflection, hidden global state, and ORM-style abstractions.
+Javelin is not Spring Boot. Keep behavior explicit, modular, and cheap to start. Core owns contracts; adapters implement them; starter wires defaults; app routes load through configured `ServiceProvider` classes.
 
-## Coding Principles
-
-- MUST keep classes small, composable, and single-purpose.
-- MUST keep public APIs explicit and predictable.
-- MUST favor provider registration over automatic scanning or implicit discovery.
+- MUST favor provider registration over scanning or implicit discovery.
 - MUST use JDK types and the standard library first when they are enough.
-- MUST keep names direct and stable.
-- NEVER introduce broad reflection, hidden singletons, or magic configuration parsing.
-- NEVER add clever abstractions that make the flow harder to follow.
-- PRESERVE backward compatibility for shared APIs unless a breaking change is clearly required.
-
-## Current MVP Boundaries
-
-- `javelin-core` owns contracts, container, providers, routing, request/response, kernel, and facades.
-- Runtime integrations live in adapter modules.
-- `javelin-starter` wires the default stack.
-- Application routes are loaded through configured `ServiceProvider` classes.
-
-## Tests Principles
-
-- MUST add tests whenever shared contracts, request flow, database behavior, generators, or service-provider wiring changes.
-- MUST prefer focused unit tests for contracts and adapters.
-- MUST add integration-style tests when changes cross module boundaries.
-- MUST keep test fixtures minimal and explicit.
-- MUST test the public behavior that consumers rely on, not private implementation details.
-- MUST verify generated file contents and command results when generated output changes.
-- MUST keep tests deterministic and fast enough to run with the normal module suite.
-
-## Project Guidelines
-
-- MUST keep module boundaries clear. Core owns contracts; adapters implement them; starter wires defaults.
-- NEVER add Spring, Hibernate, or annotation scanning.
-- MUST keep security defaults on in starter wiring.
-- MUST prefer explicit configuration keys and documented defaults.
-- MUST keep generated project templates aligned with the runtime API.
-- MUST update docs alongside code when public usage changes.
-- MUST refresh graphify after source, docs, or repository structure changes.
-
-## Architect Guidelines
-
-- MUST design around explicit composition, not framework magic.
+- MUST keep classes small, single-purpose, and names direct and stable.
 - MUST keep startup cheap and dependency graphs shallow.
-- MUST add new behavior behind interfaces or service providers when possible.
-- NEVER add hidden cross-module coupling.
-- MUST treat runtime adapters as replaceable boundaries.
-- MUST keep model and helper APIs lightweight; do not drift into ORM-style or framework-heavy behavior.
-- MUST make the minimal coherent addition and document the usage path when a feature expands the public shape.
+- NEVER add Spring, Hibernate, annotation scanning, broad reflection, hidden singletons, hidden cross-module coupling, ORM-style behavior, or magic config parsing.
+- PRESERVE backward compatibility for shared APIs unless a break is clearly required.
 
-## Engineering Rules
+## Gotchas (verified, do not re-learn the hard way)
 
-- Prefer interface-first APIs and provider-based registration.
-- Keep constructor auto-resolution simple and deterministic.
-- Do not introduce Spring, Hibernate, or annotation scanning.
-- Use JDK features directly when they are enough.
-- Keep security defaults on in starter wiring.
-- Add tests when touching shared contracts or request flow.
+- `Container` auto-wires the widest **non-synthetic** constructor and skips Kotlin `DefaultConstructorMarker` overloads — but it does **not** apply Kotlin default values. Prefer explicit `singleton`/`factory` bindings when a parameter has no meaningful binding.
+- `TemplateEngine` replaces only spaced `{{ key }}` for keys in the values map (Pebble `{{ name }}` vars survive generation — a test locks this).
+- `${VAR:default}` in `config/app.yaml` falls back only when the variable is absent; empty `.env` values do NOT trigger it.
+- `serve` blocks on a latch; bare `javelin` prints the command list, and `CliOutputTest` locks quoted CLI output — update it when help text changes.
+- `cli-bundle` is `activeByDefault`: plain `package` attaches the `all` classifier uber-jar (the templates job needs it). Central deploys must exclude it with `-P '!cli-bundle'`. Do not reintroduce phase or property overrides for this — `<phase>` is not Maven-interpolated and same-POM child config wins.
+- New `QueryBuilder`/`Database` additions MUST be `default` methods so existing test doubles still compile; `MemoryRateLimitStore` preserves the exact old middleware behavior.
 
-## Graphify Workflow
+## Docs and Generators
 
-- When a question is about this repository, query `graphify` first before answering.
-- Prefer `graphify query`, `graphify explain`, or `graphify path` to inspect the existing graph instead of guessing from memory.
-- After finishing changes that affect source, docs, or repo structure, refresh the graph with `python -m graphify update .` from the repo root.
-- If the change only affects generated graph outputs, do not hand-edit them; regenerate through `graphify`.
+- `docs/` is the single source of truth. `site/docs/` is gitignored and CI-built — never edit generated HTML.
+- MUST update docs alongside code when public usage changes; MUST keep generated project templates aligned with the runtime API.
+- MUST verify generated file contents and command results in tests when generated output changes.
+
+## Tests
+
+- MUST add tests when shared contracts, request flow, database behavior, generators, or provider wiring changes; prefer focused unit tests, add integration-style tests only when changes cross module boundaries.
+- MUST test public behavior consumers rely on, not private implementation; keep fixtures minimal and deterministic.
+
+## Releases
+
+- Pushing a `v*` tag runs `release.yml`: validates, tests, builds native CLI binaries and template zips, creates the GitHub Release. **Tag pushes never publish to Maven Central.**
+- Central publishing is the manual **Actions → Maven Release** workflow: explicit module list plus typing `publish` in the confirm field. Publish **at most one release per calendar month** (Sonatype free Central limits are monthly per org; December 2026 burned ~196 MB / 1,350 files on two releases).
+- `maven-release.yml` publishes with `-P 'release,!cli-bundle'` and polls `repo1.maven.org` until the artifacts resolve — check it before announcing a release.
 
 ## Next Useful Work
 
-- Publish at most one release per calendar month: Sonatype's free Central limits (currently ~80 MB release size, ~1,000 files) are evaluated monthly per organization, and December 2026 already burned ~196 MB / 1,350 files on v1.0.0 (font-bloated javadocs) + v1.1.0. The `all` classifier uber-jar is excluded from Central deploys via `-P '!cli-bundle'` in release.yml; plain `package` builds still attach it.
 - WebSocket support.
 - OAuth / external identity providers.
-
-## Do / Don’t
-
-### Do
-
-- Do keep changes small and focused.
-- Do update tests when public behavior changes.
-- Do keep docs and generated stubs aligned with code.
-- Do prefer explicit wiring through service providers.
-- Do run graphify after repo, source, or doc updates.
-
-### Don’t
-
-- Don’t add broad reflection or hidden discovery.
-- Don’t introduce Spring-style or ORM-style behavior.
-- Don’t leave generator output and docs out of sync.
-- Don’t change shared APIs without checking compatibility.
-- Don’t skip tests for shared contracts, adapters, or generators.
-
-## graphify
-
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-
-Rules:
-- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
