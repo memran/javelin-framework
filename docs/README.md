@@ -2,6 +2,8 @@
 
 This folder documents the public API of each Javelin module with small usage examples and short function-usage notes. It is the single source of truth — the browsable site at <https://memran.github.io/javelin-framework/docs/> is generated from these files by `scripts/build-docs-site.py`, so edit the Markdown here, never the generated HTML.
 
+Docs are versioned: every `v*` tag is published as a pinned snapshot at `docs/<tag>/` (for example `docs/v1.1.0/`), the newest tag is mirrored at `docs/` (latest stable), and `main` is served at `docs/next/`. Pushing a new `v*` tag publishes its snapshot automatically — no manual step. Each page carries a version badge and a switcher fed by `docs/versions.json`; page footers link the exact tag their Markdown came from.
+
 - [Quick Start](quick-start.md) — Create, build and run your first Javelin app
 - [Docker Tutorial](docker.md) — Run an app with PostgreSQL, Valkey, NATS and OpenTelemetry
 - [Installation](installation.md) — Prerequisites, CLI install, Maven Central/BOM, Docker, troubleshooting

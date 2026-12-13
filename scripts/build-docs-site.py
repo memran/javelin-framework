@@ -6,11 +6,19 @@ Pages workflow before the site is staged, so the rendered site can never drift
 from the Markdown. For a local preview: `pip install markdown`, run this
 script from the repo root, then serve `site/` with any static server.
 
+Modes:
+  default (no flags)   build --src docs --out site/docs (local preview of main)
+  --src/--out/...      build one version snapshot into its own directory
+  --finalize           write docs/versions.json and the combined sitemap.xml
+                       covering every built version (run after all builds)
+
 Requires the `markdown` package (`pip install markdown`); everything else is
 stdlib. Runtime output has no external dependencies (no CDN, no JS libs).
 """
 
+import argparse
 import html
+import json
 import pathlib
 import re
 import shutil
@@ -26,6 +34,15 @@ DOCS = ROOT / "docs"
 SITE = ROOT / "site"
 OUT = SITE / "docs"
 BASE_URL = "https://memran.github.io/javelin-framework"
+
+# Overridden from CLI flags in main(): which version is being built, which git
+# ref its footer links at, and the URL prefix its canonical links use.
+VERSION_LABEL = "next"
+SOURCE_REF = "main"
+CANONICAL_PREFIX = "docs"
+# Filesystem root the --src tree was extracted from (repo root for local
+# builds, the temp dir for archived tags). Escape-links resolve against it.
+SRC_TREE_ROOT = ROOT
 
 # Reading order for the Guides group; anything else sorts alphabetically.
 GUIDE_ORDER = [
@@ -48,14 +65,15 @@ GROUPS = [
 ]
 
 MD_LINK = re.compile(r"\]\(([^)]+)\)")
-GITHUB_BLOB = "https://github.com/memran/javelin-framework/blob/main"
+GITHUB_BLOB = "https://github.com/memran/javelin-framework/blob"
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
 
 def convert_links(text, source):
     """Rewrite relative .md links to .html so converted pages link to each other.
 
-    Links that escape docs/ (e.g. ../README.md) become GitHub blob URLs.
+    Links that escape docs/ (e.g. ../README.md) become GitHub blob URLs at the
+    built ref. Links pointing entirely outside the source tree are left alone.
     """
 
     def fix(match):
@@ -69,8 +87,11 @@ def convert_links(text, source):
         try:
             resolved.relative_to(DOCS)
         except ValueError:
-            repo_rel = resolved.relative_to(ROOT).as_posix()
-            return f"]({GITHUB_BLOB}/{repo_rel}{sep}{anchor})"
+            try:
+                tree_rel = resolved.relative_to(SRC_TREE_ROOT).as_posix()
+            except ValueError:
+                return match.group(0)
+            return f"]({GITHUB_BLOB}/{SOURCE_REF}/{tree_rel}{sep}{anchor})"
         return f"]({path[:-3]}.html{sep}{anchor})"
 
     return MD_LINK.sub(fix, text)
@@ -142,6 +163,12 @@ PAGE_TEMPLATE = """<!doctype html>
         <a href="{docs_root}">Docs</a>
         <a href="https://github.com/memran/javelin-framework">GitHub</a>
       </nav>
+      <span class="docs-version-wrap">
+        <span class="docs-version-badge">{version}</span>
+        <select id="docs-version" class="docs-version" aria-label="Documentation version" data-versions="{versions_rel}" data-current="{version}">
+          <option value="">{version}</option>
+        </select>
+      </span>
     </div>
   </header>
   <div class="wrap docs-layout">
@@ -153,7 +180,7 @@ PAGE_TEMPLATE = """<!doctype html>
       <nav class="docs-crumb" aria-label="Breadcrumb">{crumb}</nav>
       <article class="docs-article">{body}</article>
       <footer class="docs-foot">
-        <p>Generated from <a href="https://github.com/memran/javelin-framework/tree/main/{source}">docs/{source}</a> — Markdown is the single source of truth.</p>
+        <p>Version {version} — generated from <a href="https://github.com/memran/javelin-framework/tree/{source_ref}/{source}">docs/{source}</a> — Markdown is the single source of truth.</p>
       </footer>
     </main>
   </div>
@@ -175,6 +202,30 @@ PAGE_TEMPLATE = """<!doctype html>
         }}
         h.style.display = any ? "" : "none";
       }});
+    }});
+  }})();
+  (function () {{
+    var select = document.getElementById("docs-version");
+    if (!select) return;
+    fetch(select.getAttribute("data-versions")).then(function (r) {{
+      if (!r.ok) return null;
+      return r.json();
+    }}).then(function (data) {{
+      if (!data || !data.versions) return;
+      var current = select.getAttribute("data-current");
+      select.innerHTML = "";
+      var add = function (label, url) {{
+        var opt = document.createElement("option");
+        opt.value = url;
+        opt.textContent = label;
+        if (label === current) opt.selected = true;
+        select.appendChild(opt);
+      }};
+      data.versions.forEach(function (v) {{ add(v.version, v.url); }});
+      if (data.next) add("next (" + data.next.ref + ")", data.next.url);
+    }}).catch(function () {{}});
+    select.addEventListener("change", function () {{
+      if (select.value) window.location.href = select.value;
     }});
   }})();
   </script>
@@ -225,9 +276,47 @@ def sidebar(pages, current, depth):
 
 
 def main():
+    args = parse_args()
+    if args.finalize:
+        finalize(args.docs_root.resolve(), args.latest)
+        return
+    global DOCS, OUT, VERSION_LABEL, SOURCE_REF, CANONICAL_PREFIX, SRC_TREE_ROOT
+    DOCS = args.src.resolve()
+    OUT = args.out.resolve()
+    VERSION_LABEL = args.version
+    SOURCE_REF = args.source_ref
+    CANONICAL_PREFIX = args.canonical_prefix
+    SRC_TREE_ROOT = DOCS.parent
+    build_site(emit_sitemap=not args.no_sitemap)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Build the versioned Javelin docs site.")
+    parser.add_argument("--src", type=pathlib.Path, default=ROOT / "docs",
+                        help="Markdown source directory (default: docs/)")
+    parser.add_argument("--out", type=pathlib.Path, default=SITE / "docs",
+                        help="HTML output directory (default: site/docs/)")
+    parser.add_argument("--version", default="next",
+                        help="Version label shown in the badge and footer (default: next)")
+    parser.add_argument("--source-ref", default="main",
+                        help="Git ref the footer source links point at (default: main)")
+    parser.add_argument("--canonical-prefix", default="docs",
+                        help="URL prefix for canonical links, e.g. docs/v1.1 (default: docs)")
+    parser.add_argument("--no-sitemap", action="store_true",
+                        help="Skip sitemap.xml (used for per-version builds; finalize writes it)")
+    parser.add_argument("--finalize", action="store_true",
+                        help="Write docs/versions.json and the combined sitemap.xml instead of building")
+    parser.add_argument("--docs-root", type=pathlib.Path, default=SITE / "docs",
+                        help="Built docs root to finalize (default: site/docs/)")
+    parser.add_argument("--latest", default="next",
+                        help="Version directory mirrored at docs/ (default: next)")
+    return parser.parse_args()
+
+
+def build_site(emit_sitemap):
     pages = collect_pages()
     if not pages:
-        sys.exit("error: no Markdown files found under docs/")
+        sys.exit(f"error: no Markdown files found under {DOCS}/")
     for _group, _source, rel in pages:
         (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
     for group, source, rel in pages:
@@ -243,9 +332,10 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(asset, target)
 
-    write_sitemap(pages)
+    if emit_sitemap:
+        write_sitemap(pages)
     write_group_indexes(pages)
-    print(f"docs site: {len(pages)} pages -> {OUT}")
+    print(f"docs site [{VERSION_LABEL}]: {len(pages)} pages -> {OUT}")
 
 
 def render_page(source, rel, pages, current, canonical=None):
@@ -253,17 +343,21 @@ def render_page(source, rel, pages, current, canonical=None):
     assets = "/".join([".."] * (depth + 1)) + "/assets"
     home = "/".join([".."] * (depth + 1)) + "/"
     docs_root = "/".join([".."] * depth) + "/" if depth else "./"
+    versions_rel = "versions.json" if depth == 0 else "/".join([".."] * depth) + "/versions.json"
     return PAGE_TEMPLATE.format(
         title=html.escape(title_of(source, rel.stem)),
         base=BASE_URL,
-        page=canonical or f"docs/{rel.as_posix()}",
+        page=canonical or f"{CANONICAL_PREFIX}/{rel.as_posix()}",
         assets=assets,
         home=home,
         docs_root=docs_root,
+        version=html.escape(VERSION_LABEL),
+        versions_rel=versions_rel,
         sidebar=sidebar(pages, current, depth),
         crumb=crumb(source, depth),
         body=convert_page(source),
         source=source.relative_to(DOCS).as_posix(),
+        source_ref=SOURCE_REF,
     )
 
 
@@ -274,7 +368,8 @@ def write_group_indexes(pages):
         _group, source, _rel = readme
         index_rel = pathlib.Path("tutorials/index.html")
         (OUT / index_rel).write_text(
-            render_page(source, index_rel, pages, readme[2], canonical="docs/tutorials/"),
+            render_page(source, index_rel, pages, readme[2],
+                        canonical=f"{CANONICAL_PREFIX}/tutorials/"),
             encoding="utf-8",
         )
     # modules/ gets an auto-generated index (no curated README exists).
@@ -295,17 +390,72 @@ def write_group_indexes(pages):
             PAGE_TEMPLATE.format(
                 title="Modules",
                 base=BASE_URL,
-                page="docs/modules/",
+                page=f"{CANONICAL_PREFIX}/modules/",
                 assets="../../assets",
                 home="../../",
                 docs_root="../",
+                version=html.escape(VERSION_LABEL),
+                versions_rel="../versions.json",
                 sidebar=sidebar(pages, index_rel, 1),
                 crumb='<a href="../index.html">Docs</a> / Modules',
                 body=body,
-                source="(generated index)",
+                source="modules/",
+                source_ref=SOURCE_REF,
             ),
             encoding="utf-8",
         )
+
+
+def semver_key(name):
+    """Sortable key for version directories like v1.0.0 (numeric parts first)."""
+    key = []
+    for part in name.lstrip("v").split("."):
+        key.append((0, int(part)) if part.isdigit() else (1, part))
+    return key
+
+
+def finalize(docs_root, latest):
+    """Write docs/versions.json and the combined sitemap.xml for all built versions.
+
+    Version directories are `v*` (git tag name, e.g. v1.1.0) plus `next` for
+    main. Runs after every per-version build and the latest-stable copy.
+    """
+    versions = sorted(
+        (d.name for d in docs_root.iterdir() if d.is_dir() and d.name.startswith("v")),
+        key=semver_key,
+    )
+    manifest = {
+        "latest": latest,
+        "versions": [
+            {"version": v, "ref": v, "url": f"{BASE_URL}/docs/{v}/"} for v in versions
+        ],
+    }
+    if (docs_root / "next").is_dir():
+        manifest["next"] = {"version": "next", "ref": "main", "url": f"{BASE_URL}/docs/next/"}
+    (docs_root / "versions.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    urls = [f"  <url>\n    <loc>{BASE_URL}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>"]
+    for html_file in sorted(docs_root.rglob("*.html")):
+        rel = html_file.relative_to(docs_root)
+        if rel.name == "index.html":
+            parent = rel.parent.as_posix()
+            loc = f"{BASE_URL}/docs/" if parent == "." else f"{BASE_URL}/docs/{parent}/"
+            priority = "0.9"
+        else:
+            loc = f"{BASE_URL}/docs/{rel.as_posix()}"
+            priority = "0.8"
+        urls.append(
+            f"  <url>\n    <loc>{loc}</loc>\n"
+            f"    <changefreq>monthly</changefreq>\n    <priority>{priority}</priority>\n  </url>"
+        )
+    (SITE / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n",
+        encoding="utf-8",
+    )
+    print(f"docs versions: latest={latest} versions={versions} -> {docs_root / 'versions.json'}")
 
 
 def write_sitemap(pages):

@@ -3,6 +3,7 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -22,14 +23,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Build docs site
+      - name: Build versioned docs site
         shell: bash
         run: |
+          set -euo pipefail
           pip install markdown
-          python scripts/build-docs-site.py
+          # Every v* tag becomes a pinned snapshot at docs/<tag>/; main becomes
+          # docs/next/; the newest tag is also mirrored at docs/ (latest stable).
+          TAGS="$(git tag --list 'v*' | sort -V)"
+          mkdir -p /tmp/dsrc
+          for TAG in $TAGS; do
+            rm -rf "/tmp/dsrc/$TAG"
+            mkdir -p "/tmp/dsrc/$TAG"
+            git archive "$TAG" docs | tar -x -C "/tmp/dsrc/$TAG"
+            python scripts/build-docs-site.py \
+              --src "/tmp/dsrc/$TAG/docs" \
+              --out "site/docs/$TAG" \
+              --version "$TAG" \
+              --source-ref "$TAG" \
+              --canonical-prefix "docs/$TAG" \
+              --no-sitemap
+          done
+          python scripts/build-docs-site.py \
+            --out site/docs/next \
+            --version next \
+            --source-ref main \
+            --canonical-prefix docs/next \
+            --no-sitemap
+          LATEST="$(echo "$TAGS" | tail -n 1)"
+          if [ -n "$LATEST" ]; then
+            cp -R "site/docs/$LATEST/." site/docs/
+          else
+            LATEST="next"
+          fi
+          python scripts/build-docs-site.py --finalize --docs-root site/docs --latest "$LATEST"
       - name: Stage site
         shell: bash
         run: |
