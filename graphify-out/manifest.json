@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1797144466.7668862,
-    "seen": 1797144487.2716448,
-    "ast_hash": "0a9dc28a05f43cb7210e850db6e6d451",
+    "mtime": 1797145191.7496145,
+    "seen": 1797145211.863371,
+    "ast_hash": "95b67fa251112f93e12b10db752f48b4",
     "semantic_hash": ""
   },
   "docs/application-flow.md": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "docs/modules/core.md": {
-    "mtime": 1796662831.368268,
-    "seen": 1796662849.2030473,
-    "ast_hash": "2be10214cbd7c3a14bbd648dfbe1e9f8",
+    "mtime": 1797145171.9679978,
+    "seen": 1797145211.863388,
+    "ast_hash": "95132bfbe6707a1b30092fd475ec78bc",
     "semantic_hash": ""
   },
   "docs/modules/db-jdbc.md": {
@@ -1542,9 +1542,9 @@
     "semantic_hash": ""
   },
   "docs/quick-start.md": {
-    "mtime": 1797063609.1972318,
-    "seen": 1797143434.4185507,
-    "ast_hash": "c924644d2bfcf64d62e00728cc99ceeb",
+    "mtime": 1797145184.8777218,
+    "seen": 1797145211.8634176,
+    "ast_hash": "1f8e401cd195e840ddbcd5615c6a5ba0",
     "semantic_hash": ""
   },
   "modules/javelin-http-common/src/main/java/io/javelin/http/common/HttpTimeoutConfig.java": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "docs/tutorials/README.md": {
-    "mtime": 1796662430.903712,
-    "seen": 1796662518.4573874,
-    "ast_hash": "db51206bb255eabd74252f893e5cba4a",
+    "mtime": 1797145184.8777218,
+    "seen": 1797145211.8634186,
+    "ast_hash": "b39bed73defd61c18e20784d0605523f",
     "semantic_hash": ""
   },
   "docs/tutorials/secure-web-app.md": {
@@ -3216,9 +3216,9 @@
     "semantic_hash": ""
   },
   "scripts/build-docs-site.py": {
-    "mtime": 1797144498.1781433,
-    "seen": 1797144524.6241055,
-    "ast_hash": "daabfb653f3eda8671b644d767326e9f",
+    "mtime": 1797145184.8777218,
+    "seen": 1797145211.863361,
+    "ast_hash": "f4d48fbf66297baf0c792a5d178d4b42",
     "semantic_hash": ""
   },
   "modules/javelin-core/src/main/java/io/javelin/core/RowMapper.java": {
@@ -3473,12 +3473,6 @@
     "ast_hash": "42e9e2e7b929dfb8ff1213d7d8517a04",
     "semantic_hash": ""
   },
-  "docs/tutorials/kotlin.md": {
-    "mtime": 1796662423.5292697,
-    "seen": 1796662518.4573941,
-    "ast_hash": "bfb9444650aa5d0cb41ffc54d6594e76",
-    "semantic_hash": ""
-  },
   ".github/workflows/maven-release.yml": {
     "mtime": 1797062160.4791906,
     "seen": 1797143434.4147875,
@@ -3513,6 +3507,12 @@
     "mtime": 1797144826.5075085,
     "seen": 1797145073.4774094,
     "ast_hash": "129b3cf5a3ca47f1549e2ef51aa3af53",
+    "semantic_hash": ""
+  },
+  "docs/kotlin.md": {
+    "mtime": 1797145171.972518,
+    "seen": 1797145211.8633804,
+    "ast_hash": "e2362a5ae205fa317872f37adb389635",
     "semantic_hash": ""
   }
 }

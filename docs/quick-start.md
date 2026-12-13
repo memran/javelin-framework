@@ -108,6 +108,7 @@ Every generated project includes a local `README.md`, `install.sh` / `install.ps
 - [Application Flow](application-flow.md) — boot sequence and request lifecycle.
 - [CLI Reference](cli-reference.md) — generators, migrations, diagnostics, and queue commands.
 - [Database CRUD](tutorials/database-crud.md) — migration, controller, and routes for a JSON resource.
+- [Kotlin](kotlin.md) — write the app in Kotlin: setup, SAM handlers, providers and container interop.
 - [Deployment](deployment.md) — Docker, config, proxies, and health checks.
 - [Module reference](README.md) — public API and examples for every module.
 - [Working on the framework from source](installation.md#working-on-the-framework-from-source) — build and run the framework itself.

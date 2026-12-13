@@ -56,6 +56,7 @@ GUIDE_ORDER = [
     "module-authoring.md",
     "cli-reference.md",
     "deployment.md",
+    "kotlin.md",
 ]
 
 GROUPS = [

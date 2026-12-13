@@ -1,6 +1,6 @@
 # Using Kotlin in your app
 
-Javelin itself stays Java — no `kotlin-stdlib` in any `javelin-*` artifact — but apps can be written in Kotlin today with no framework fork. The framework's explicit style (provider registration, SAM handler interfaces, no annotation processing) maps cleanly onto Kotlin. For the full API reference see [Core](../modules/core.md) and the [Agent Guide](../agent-guide.md).
+Javelin itself stays Java — no `kotlin-stdlib` in any `javelin-*` artifact — but apps can be written in Kotlin today with no framework fork. The framework's explicit style (provider registration, SAM handler interfaces, no annotation processing) maps cleanly onto Kotlin. For the full API reference see [Core](modules/core.md) and the [Agent Guide](agent-guide.md).
 
 ## 1. Requirements
 
@@ -106,7 +106,7 @@ Core APIs (`Request`, `Response`, `Container`) carry no nullability annotations 
 
 ## 7. Test it
 
-Unit-test Kotlin handlers and providers with plain JUnit 5 + `kotlin-test` (or plain JUnit assertions); route tests run in-process exactly as in [Testing your app](testing.md):
+Unit-test Kotlin handlers and providers with plain JUnit 5 + `kotlin-test` (or plain JUnit assertions); route tests run in-process exactly as in [Testing your app](tutorials/testing.md):
 
 ```kotlin
 @Test

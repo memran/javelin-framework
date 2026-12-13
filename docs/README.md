@@ -16,6 +16,7 @@ Docs are versioned: every `v*` tag is published as a pinned snapshot at `docs/<t
 - [Application Flow](application-flow.md) — Startup, command dispatch, HTTP request lifecycle, middleware order and shutdown
 - [Module Authoring](module-authoring.md) — How to create, structure, test, and integrate a Javelin module
 - [CLI Reference](cli-reference.md) — Every `javelin` command with examples and output
+- [Kotlin](kotlin.md) — Write the app in Kotlin: setup, SAM handlers, providers and container interop
 - [Agent Guide](agent-guide.md) — How AI agents read these docs, bootstrap an app and write Javelin code (`javelin new` generates an `AGENTS.md` that points here)
 
 ## Module Index
