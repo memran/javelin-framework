@@ -755,7 +755,10 @@ return Response.text("ok").withCookie(Cookie.session("sid", "abc123"));
 Session session = request.session().orElseThrow();
 boolean valid = session.isValid();
 Object marker = Session.ATTRIBUTE;
+session.regenerate(); // rotate the id after login/2FA/OAuth; the middleware writes the new cookie
 ```
+
+`regenerate()` is a `default` method: it throws `UnsupportedOperationException` unless the store implements rotation. `InMemorySessionStore` does; custom stores should override it to keep the fixation protection.
 
 Error pages and 422 negotiation live on `Response` and `ValidationErrors`:
 

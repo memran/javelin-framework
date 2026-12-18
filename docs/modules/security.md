@@ -286,6 +286,15 @@ session.save();                 // optional: middleware also saves after the han
 session.invalidate();            // middleware sends an expired cookie
 ```
 
+Rotate the id once authentication succeeds, so a pre-login id cannot be reused (session fixation):
+
+```java
+session.put("javelin.user", principal);
+session.regenerate(); // new id, same data; the middleware writes the new cookie
+```
+
+`regenerate()` keeps the data and issues a new id. It is a `default` on the `Session` contract that throws `UnsupportedOperationException`; `InMemorySessionStore` implements it, and a custom `SessionStore` should override it for the same protection.
+
 Core also provides the `Cookie` value type and response helpers:
 
 ```java

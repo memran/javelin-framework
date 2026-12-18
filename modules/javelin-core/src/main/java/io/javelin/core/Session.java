@@ -24,6 +24,16 @@ public interface Session {
     /** Removes all state; the middleware issues an expired cookie. */
     void invalidate();
 
+    /**
+     * Issues a new session id while keeping the data, for rotation after
+     * login, 2FA or OAuth (prevents session fixation). The middleware writes
+     * the new id as the cookie after the handler. Stores that cannot rotate
+     * IDs reject this; {@code InMemorySessionStore} supports it.
+     */
+    default void regenerate() {
+        throw new UnsupportedOperationException("Session does not support id rotation");
+    }
+
     /** False after {@link #invalidate()}. */
     default boolean isValid() {
         return true;

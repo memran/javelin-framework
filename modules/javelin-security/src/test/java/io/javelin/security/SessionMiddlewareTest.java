@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class SessionMiddlewareTest {
@@ -45,6 +46,29 @@ final class SessionMiddlewareTest {
         });
 
         assertTrue(response.headers().get("Set-Cookie").contains("Max-Age=0"));
+    }
+
+    @Test
+    void regenerationRotatesTheCookieIdAndKeepsData() throws Exception {
+        InMemorySessionStore store = new InMemorySessionStore(60);
+        SessionMiddleware middleware = new SessionMiddleware(store,
+                new SessionConfig("javelin_session", 60, true, true, "Lax"));
+        String[] oldId = new String[1];
+
+        Response response = middleware.handle(request(null), attached -> {
+            Session session = attached.session().orElseThrow();
+            session.put("user", "alice");
+            oldId[0] = session.id();
+            session.regenerate();
+            assertNotEquals(oldId[0], session.id());
+            return Response.text("ok");
+        });
+
+        String cookie = response.headers().get("Set-Cookie");
+        String newId = cookie.substring("javelin_session=".length(), cookie.indexOf(';'));
+        assertNotEquals(oldId[0], newId);
+        assertTrue(store.find(oldId[0]).isEmpty(), "the pre-rotation id must not resolve");
+        assertEquals("alice", middlewareSession(middleware, newId).get("user"));
     }
 
     private Session middlewareSession(SessionMiddleware middleware, String id) throws Exception {

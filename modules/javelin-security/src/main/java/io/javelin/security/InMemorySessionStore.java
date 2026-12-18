@@ -65,9 +65,19 @@ public final class InMemorySessionStore implements SessionStore {
         return values.computeIfAbsent(id, ignored -> new ConcurrentHashMap<>());
     }
 
+    /** Moves a session to a fresh id and returns it; the old id stops resolving. */
+    String rotate(String id) {
+        Map<String, Object> attributes = attributes(id);
+        String freshId = UUID.randomUUID().toString().replace("-", "");
+        values.put(freshId, new ConcurrentHashMap<>(attributes));
+        expirations.put(freshId, System.currentTimeMillis() + ttlMillis);
+        remove(id);
+        return freshId;
+    }
+
     private static final class MemorySession implements Session {
         private final SessionStore store;
-        private final String id;
+        private String id;
         private boolean valid = true;
 
         private MemorySession(SessionStore store, String id) {
@@ -86,6 +96,12 @@ public final class InMemorySessionStore implements SessionStore {
             store.remove(id);
             attributes().clear();
             valid = false;
+        }
+        @Override public void regenerate() {
+            if (!valid) {
+                throw new IllegalStateException("Cannot regenerate an invalidated session");
+            }
+            id = ((InMemorySessionStore) store).rotate(id);
         }
         @Override public boolean isValid() { return valid; }
 
