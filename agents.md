@@ -13,7 +13,7 @@
 - CLI development: `mvn -pl :javelin-console -am package -DskipTests`, then `./javelin` (Linux/macOS) or `.\javelin.cmd` (Windows).
 - Docs preview: `pip install markdown`, then `python scripts/build-docs-site.py` from the repo root and serve `site/`.
 - Docs are versioned: Pages builds every `v*` tag into `site/docs/<tag>/`, mirrors the newest tag at `site/docs/`, and builds `main` into `site/docs/next/` — pushing a `v*` tag publishes its snapshot with no manual step.
-- Codebase questions: run `graphify query "<question>"` (or `explain`/`path`/`section`) before grepping or reading raw files. After changing source, docs, or repo structure: `python -m graphify update .` from the repo root. Never hand-edit `graphify-out/` outputs; regenerate them.
+- Codebase questions: run `graphify query "<question>"` (or `explain`/`path`/`section`) before grepping or reading raw files. After changing source, docs, or repo structure: `graphify update .` from the repo root. Never hand-edit `graphify-out/` outputs; regenerate them. `graphify-out/` is local-only and gitignored — never commit it.
 
 ## Architecture Intent
 

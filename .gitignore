@@ -17,6 +17,9 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Local graphify knowledge graph (never committed)
+graphify-out/
+
 # Generated docs site (built by scripts/build-docs-site.py in CI)
 site/docs/
 
